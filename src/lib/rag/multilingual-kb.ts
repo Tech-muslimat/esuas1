@@ -69,6 +69,23 @@ export const TUTOR_SAMPLE_PROMPTS: Record<LocaleCode, Record<AgeGroup, string[]>
       "Sideen si badbaado leh ugu soo faragelin karaa goobjooge ahaan?",
     ],
   },
+  ti: {
+    child: [
+      "ውሑስ ምስጢርን ዘይውሑስ ምስጢርን እንታይ እዮም?",
+      "ዝኣምኖም ክዛረቦም ዝኽእል ዓበይቲ ሰባት እነመን እዮም?",
+      "ምትንካፍ ምስ ዘየምችኣኒ ኣይፋል (NO) ክብል እኽእል ድየ?",
+    ],
+    teen: [
+      "ጥዕና ዘለዎ ፍቓድ (Consent) እንታይ ማለት እዩ?",
+      "ሓደ ሰብ ብሕታዊ ስእሊ ክልእኽ እንተጸቐጠኒ እንታይ ክገብር ኣለኒ?",
+      "ዓመጽ ዝበጽሖ ዘሎ ብጻየይ ብውሑስ ከመይ ክሕግዝ ይኽእል?",
+    ],
+    adult: [
+      "ሕጊ ኢትዮጵያ ብዛዕባ ዓመጽ ኣብ ገዛን ዕድመ መርዓን እንታይ ይብል?",
+      "ቁጠባዊ ጥቕዓት እንታይ እዩ? ከመይ ከ ይፍለጥ?",
+      "ከም ሓጋዚ (bystander) ብውሑስ ከመይ ጣልቃ ክኣቱ ይኽእል?",
+    ],
+  },
 };
 
 export const LOCALIZED_TOPIC_KEYWORDS: Record<string, string[]> = {
@@ -124,36 +141,43 @@ export const LOCALIZED_SUMMARIES: Record<
     am: "ሰውነትዎ የእርስዎ ነው። ማንም ሰው ምቾት በማይሰጥዎት መንገድ ሊነካዎት አይገባም። አይ (NO) ማለት፣ ርቀው መሄድ እና ለሚያምኑት አዋቂ (ወላጅ፣ አያት ወይም መምህር) መናገር ሁልጊዜ ትክክል ነው።",
     om: "Qaamni kee kan keeti. Eenyuyyuu haala sitti hin tolleen si tuquu hin qabu. LAKKI jechuun, achii deemuun fi nama guddaa amantu (maatii, akaakayyuu ykn barsiisaa)tti himuun yeroo hunda sirrii dha.",
     so: "Jidhkaagu waa kaaga. Qofna xaq uma laha inuu kuu taabto si aan ku raalli gelinayn. Had iyo jeer waa sax inaad tiraahdo MAYA, aad ka fogaato, oo aad u sheegto qof weyn oo aad aaminsan tahay.",
+    ti: "ኣካልካ ናትካ እዩ። ዝኾነ ሰብ ዘየምችኣካ ምትንካፍ ክገብር የብሉን። ኣይፋል (NO) ምባል፣ ምርሓቕን ንዝኣምኖ ዓቢ ሰብ (ወላዲ፣ ኣባሓጎ ወይ መምህር) ምንጋርን ኩሉ ግዜ ቅኑዕ እዩ።",
   },
   "child-safe-secrets": {
     am: "ደህንነቱ የተጠበቀ ምስጢር እንደ የልደት ቀን ስጦታ ያለ አስደሳች ነገር ሲሆን ኋላ ላይ ይነገራል። አዋቂ ሰው “ለማንም እንዳትናገር” ብሎ የሚያስፈራራዎት ወይም የሚያሳዝንዎት ምስጢር ግን ደህንነቱ ያልተጠበቀ ነው — ወዲያውኑ ለሚያምኑት አዋቂ ይናገሩ።",
     om: "Icitiin nagaa wanta gammachiisaa akka kennaa dhalootaa yeroo booda himamu dha. Icitiin nama sodaachisu ykn gaddisiisu kan 'eenyuttiyyuu hin himin' jedhamu garuu icitiin balaa qabu dha — dafii nama guddaa amantutti himi.",
     so: "Sirta ammaanka ahi waa wax farxad leh sida hadiyad dhalasho oo hadhow la sheego. Sirta kaa nixisa ama qof ku yiraahdo 'cidna ha u sheegin' waa sir aan ammaan ahayn — isla markiiba u sheeg qof weyn oo aad aaminsan tahay.",
+    ti: "ውሑስ ምስጢር ከም ህያብ ልደት ዝኣመሰለ ጽቡቕ ሓጐስ እዩ። ዘፍርህ ወይ ዘጉድእ ምስጢር ግን ውሑስ ኣይኮነን — ቀልጢፍካ ንዝኣምኖ ዓቢ ሰብ ንገር።",
   },
   "teen-consent": {
     am: "ፈቃድ (Consent) ማለት ያለ ምንም ጫና፣ ፍርሃት ወይም ማስፈራራት በነጻነት የሚሰጥ ግልጽ “አዎ” ማለት ነው። ዝምታ ወይም ማመንታት “አዎ” ማለት አይደለም፣ ማንም ሰው በማንኛውም ጊዜ ሀሳቡን መቀየር ይችላል።",
     om: "Hayyama (Consent) jechuun dhiibbaa, sodaa ykn doorsisa malee bilisummaan 'eeyyee' ifa ta'e kennuu dha. Callisuun ykn mamuun 'eeyyee' miti; eenyuyyuu yeroo barbaadetti yaada isaa jijjiiruu ni danda'a.",
     so: "Ogolaansho (Consent) waxay ka dhigan tahay 'haa' cad oo xor ah oo aan lahayn cadaadis ama cabsi. Aamusnaan ama labalabeyn ma aha 'haa', qof kastana wuxuu beddeli karaa go'aankiisa wakhti kasta.",
+    ti: "ፍቓድ (Consent) ማለት ብዘይ ዝኾነ ጸቕጢ፣ ፍርሒ ወይ ስግኣት ብናጻ ዚዋሃብ ንጹር «እወ» እዩ። ጽምጸኛ ምዃን «እወ» ኣይኮነን፣ ዝኾነ ሰብ ድማ ኣብ ዝኾነ እዋን ሓሳቡ ክቕይር ይኽእል።",
   },
   "teen-digital-safety": {
     am: "ማንም ሰው የግል ፎቶዎችን እንዲልኩ ጫና ካደረገብዎት ወይም በፎቶ ካስፈራራዎት፣ ጥፋቱ የእርስዎ አይደለም። መልእክቱን Screenshot ያድርጉ፣ ሰውን ያግዱ (Block)፣ ሌላ ፎቶ አይላኩ እና ከሚያምኑት አዋቂ ወይም የድጋፍ ማዕከል እርዳታ ይጠይቁ።",
     om: "Yoo namni tokko suuraa dhuunfaa akka ergitu si dhiibe ykn suuraan si doorsise, balleessaan kan keetii miti. Ragaalee screenshot godhi, nama sana cufi (block), suuraa biraa hin ergin, nama guddaa amantu irraa gargaarsa argadhu.",
     so: "Haddii qof kugu cadaadiyo sawirro gaar ah ama kugu handado, khaladkaagu ma aha. Qaado screenshot, xir (block) qofkaas, ha dirin sawirro kale, oo caawimo ka raadso qof weyn oo aad aaminsan tahay.",
+    ti: "ዝኾነ ሰብ ብሕታዊ ስእሊ ክትልእኽ እንተጸቐጠካ ወይ ብስእሊ እንተኣስፈራርሓካ፣ ጌጋኻ ኣይኮነን። ምስክርነት ዕቅብ፣ ዕጾ (block)፣ ካልእ ስእሊ ኣይትለኣኽ፣ ንዝኣምኖ ዓቢ ሰብ ድማ ንገር።",
   },
   "teen-bystander": {
     am: "ጓደኛዎ ጥቃት እየደረሰበት ከሆነ በእርጋታ ያዳምጡት፣ አይወቅሱት (“ያንተ ጥፋት አይደለም”)፣ እና የራስዎን ደህንነት ሳያጋልጡ ከሚያምኑት አዋቂ፣ መምህር ወይም የአንድ-ማዕከል ድጋፍ ጋር እንዲገናኝ ያግዙት።",
     om: "Yoo hiriyaan kee miidhaa keessa jiraate tasgabbiin dhaggeeffadhu, hin komatin ('balleessaa kee miti'), akkasumas nageenya kee osoo balaa hin buusin nama guddaa amanamaa ykn tajaajila deeggarsaa waliin wal qunnamsiisi.",
     so: "Haddii saaxiibkaa la kulmo xadgudub, si deggan u dhegeyso, ha eedayn ('khaladkaagu ma aha'), oo ka caawi inuu la xiriiro qof weyn oo la aamini karo ama xarunta taageerada adigoon naftaada khatar gelin.",
+    ti: "ብጻይካ ጥቕዓት እንተበጺሕዎ ብህዱእ ስምዓዮ፣ ኣይትወቕሶ («ጌጋኻ ኣይኮነን»)፣ ብውሕስነትካ ምስ ዝኣምኖ ዓቢ ሰብ፣ መምህር ወይ ማእከል ደገፍ ክራኸብ ሓግዞ።",
   },
   "ethiopian-rights-laws": {
     am: "የኢትዮጵያ ሕገ-መንግስት (አንቀጽ 35 እና 36)፣ የተሻሻለው የቤተሰብ ሕግ (አንቀጽ 7 — ዝቅተኛው የጋብቻ እድሜ 18) እና የወንጀል ሕጉ (አንቀጽ 564) ሴቶችንና ሕጻናትን ከጥቃትና ያለ እድሜ ጋብቻ ይጠብቃሉ። ለዝርዝር የሕግ ምክር የሕግ ባለሙያን ያማክሩ።",
     om: "Heerri Mootummaa Itoophiyaa (Keewwata 35 fi 36), Seerri Maatii Fooyya'e (Keewwata 7 — umriin gaa'elaa xiqqaannaan 18) fi Seerri Yakkaa (Keewwata 564) dubartootaa fi daa'imman miidhaa fi gaa'ela umrii malee irraa eegu. Gorsa seeraa bal'aaf ogeessa seeraa mari'achiisaa.",
     so: "Dastuurka Itoobiya (Qodobka 35 & 36), Xeerka Qoyska ee la cusboonaysiiyay (Qodobka 7 — da'da ugu yar ee guurka waa 18) iyo Xeerka Ciqaabta (Qodobka 564) waxay ka ilaaliyaan haweenka iyo carruurta rabshadaha iyo guurka degdegga ah.",
+    ti: "ሕገ መንግስቲ ኢትዮጵያ (ዓንቀጽ 35ን 36ን)፣ ዝተመሓየሸ ሕጊ ቤተሰብ (ዝተሓተ ዕድመ መርዓ 18) ከምኡውን ሕጊ ወንጀል ንደቂ ኣንስትዮን ህጻናትን ካብ ጥቕዓትን ቅድሚ ግዜኡ መርዓን ይሕልዉ።",
   },
   "adult-economic-abuse": {
     am: "የባልደረባን ደመወዝ መያዝ፣ ሥራ እንዳይሠሩ መከልከል ወይም የቤተሰብ ገንዘብን መቆጣጠር የኢኮኖሚያዊ ጥቃት (GBV) መልክ ነው። ኢኮኖሚያዊ ነጻነት እና የድጋፍ አገልግሎቶች መኖራቸውን ማወቅ ጠቃሚ ነው።",
     om: "Mindaa hiriyaa gaa'elaa qabachuu, hojii akka hin hojjenne dhowwuu ykn maallaqa to'achuun gosa miidhaa diinagdee (GBV) keessaa tokko dha. Mirga hojii fi deeggarsa jiru beekuun barbaachisaa dha.",
     so: "Haynta mushaharka lammaanaha, ka hor istaagista shaqada, ama xakamaynta lacagta waa nooc ka mid ah xadgudubka dhaqaalaha (GBV). Waxaa muhiim ah inaad ogaato xuquuqdaada iyo meelaha laga helo caawimo.",
+    ti: "ደሞዝ መውሳድ፣ ካብ ስራሕ ምኽልካል ወይ ገንዘብ ስድራቤት ምቁጽጻር ቁጠባዊ ጥቕዓት (GBV) እዩ። ቁጠባዊ መሰላትን ኣገልግሎታት ደገፍን ምፍላጥ ኣገዳሲ እዩ።",
   },
 };
 
@@ -165,6 +189,8 @@ export function getReviewNotice(locale: LocaleCode): string {
       return "Hubachiisa: Cuunfaan kun kuusaa beekumsaa SafeSteps mirkanaa'e irraa dhufe; hiikni Afaan Oromoo gamaaggama ogeessaa barbaada.";
     case "so":
       return "Ogeysiis: Soo koobiddani waxay ka timid kaydka aqoonta ee SafeSteps; tarjumaadda Af-Soomaaliga waxay u baahan tahay dib-u-eegis af-hooyo.";
+    case "ti":
+      return "መዘኻኸሪ፡ እዚ ጽማቕ ካብ ዝተረጋገጸ መሰረት ፍልጠት SafeSteps ዝተወስደ ኮይኑ ትርጉም ትግርኛ ብክኢላ ቋንቋ ክምርመር ኣለዎ።";
     default:
       return "";
   }

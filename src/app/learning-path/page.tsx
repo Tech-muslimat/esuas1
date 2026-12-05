@@ -6,6 +6,7 @@ import { Flame, CheckCircle2, ArrowRight } from "lucide-react";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { CHILD_PATH_META } from "@/data/child-paths";
 import { ChildLearningPath } from "@/types/dashboard";
+import { ChildPathIcon } from "@/components/dashboard/Illustrations";
 import { LearningPathPreview } from "@/components/dashboard/LearningPathPreview";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -55,10 +56,9 @@ export default function LearningPathPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {ageGroup === "child" && (
-            <Badge variant="outline" className="bg-white">
-              {activePathMeta
-                ? `${activePathMeta.emoji} ${activePathMeta.title}`
-                : "🌱 Shared Foundation"}
+            <Badge variant="outline" className="bg-white gap-1.5">
+              <ChildPathIcon path={activeChild?.learningPath} className="h-3.5 w-3.5" />
+              <span>{activePathMeta ? activePathMeta.title : "Shared Foundation"}</span>
             </Badge>
           )}
           <Badge variant="amber">
@@ -75,7 +75,6 @@ export default function LearningPathPage() {
           </span>
           {managedChildren.map((child) => {
             const selected = activeChild?.id === child.id;
-            const meta = child.learningPath ? CHILD_PATH_META[child.learningPath] : null;
             return (
               <button
                 key={child.id}
@@ -87,7 +86,7 @@ export default function LearningPathPage() {
                     : "border-border bg-background text-foreground hover:border-primary/40"
                 }`}
               >
-                <span>{meta ? meta.emoji : "🌱"}</span>
+                <ChildPathIcon path={child.learningPath} className="h-3.5 w-3.5" />
                 <span>{child.nickname}</span>
               </button>
             );
@@ -114,7 +113,8 @@ export default function LearningPathPage() {
                 variant="outline"
                 onClick={() => handleChoosePath("girls")}
               >
-                {CHILD_PATH_META.girls.emoji} Girls&apos; Learning Path
+                <ChildPathIcon path="girls" className="h-3.5 w-3.5" />
+                Girls&apos; Learning Path
               </Button>
               <Button
                 type="button"
@@ -122,7 +122,8 @@ export default function LearningPathPage() {
                 variant="secondary"
                 onClick={() => handleChoosePath("boys")}
               >
-                {CHILD_PATH_META.boys.emoji} Boys&apos; Learning Path
+                <ChildPathIcon path="boys" className="h-3.5 w-3.5" />
+                Boys&apos; Learning Path
               </Button>
             </div>
           </CardContent>

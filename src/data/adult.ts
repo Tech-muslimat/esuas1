@@ -1,5 +1,92 @@
-import { AgeGroupProfile } from "@/types/dashboard";
+import { AdultTrack, AgeGroupProfile, LessonItem } from "@/types/dashboard";
 import { ADULT_TRACK_LESSONS } from "./adult-tracks";
+
+const CAMPUS_WORK_ORGANIZATION: Record<
+  string,
+  { order: number; moduleId: string; moduleTitle: string }
+> = {
+  // Module 1: Campus Life and Relationships (5)
+  "adult-1": { order: 1, moduleId: "adult-mod-cw-1", moduleTitle: "Module 1: Campus Life and Relationships" },
+  "adult-cw-5": { order: 2, moduleId: "adult-mod-cw-1", moduleTitle: "Module 1: Campus Life and Relationships" },
+  "adult-cw-6": { order: 3, moduleId: "adult-mod-cw-1", moduleTitle: "Module 1: Campus Life and Relationships" },
+  "adult-cw-7": { order: 4, moduleId: "adult-mod-cw-1", moduleTitle: "Module 1: Campus Life and Relationships" },
+  "adult-cw-8": { order: 5, moduleId: "adult-mod-cw-1", moduleTitle: "Module 1: Campus Life and Relationships" },
+
+  // Module 2: Power and Harassment at University (5)
+  "adult-cw-1": { order: 6, moduleId: "adult-mod-cw-2", moduleTitle: "Module 2: Power and Harassment at University" },
+  "adult-cw-9": { order: 7, moduleId: "adult-mod-cw-2", moduleTitle: "Module 2: Power and Harassment at University" },
+  "adult-cw-10": { order: 8, moduleId: "adult-mod-cw-2", moduleTitle: "Module 2: Power and Harassment at University" },
+  "adult-cw-11": { order: 9, moduleId: "adult-mod-cw-2", moduleTitle: "Module 2: Power and Harassment at University" },
+  "adult-2": { order: 10, moduleId: "adult-mod-cw-2", moduleTitle: "Module 2: Power and Harassment at University" },
+
+  // Module 3: Workplace Rights and Safety (5)
+  "adult-cw-12": { order: 11, moduleId: "adult-mod-cw-3", moduleTitle: "Module 3: Workplace Rights and Safety" },
+  "adult-cw-2": { order: 12, moduleId: "adult-mod-cw-3", moduleTitle: "Module 3: Workplace Rights and Safety" },
+  "adult-cw-3": { order: 13, moduleId: "adult-mod-cw-3", moduleTitle: "Module 3: Workplace Rights and Safety" },
+  "adult-cw-13": { order: 14, moduleId: "adult-mod-cw-3", moduleTitle: "Module 3: Workplace Rights and Safety" },
+  "adult-cw-14": { order: 15, moduleId: "adult-mod-cw-3", moduleTitle: "Module 3: Workplace Rights and Safety" },
+
+  // Module 4: Digital Safety (3)
+  "adult-cw-4": { order: 16, moduleId: "adult-mod-cw-4", moduleTitle: "Module 4: Digital Safety" },
+  "adult-cw-15": { order: 17, moduleId: "adult-mod-cw-4", moduleTitle: "Module 4: Digital Safety" },
+  "adult-cw-16": { order: 18, moduleId: "adult-mod-cw-4", moduleTitle: "Module 4: Digital Safety" },
+
+  // Module 5: Justice, Support and Being an Ally (2)
+  "adult-3": { order: 19, moduleId: "adult-mod-cw-5", moduleTitle: "Module 5: Justice, Support and Being an Ally" },
+  "adult-cw-17": { order: 20, moduleId: "adult-mod-cw-5", moduleTitle: "Module 5: Justice, Support and Being an Ally" },
+};
+
+const HOME_FAMILY_ORGANIZATION: Record<
+  string,
+  { order: number; moduleId: string; moduleTitle: string }
+> = {
+  // Module 1: Healthy Marriage and Equality (5)
+  "adult-1": { order: 1, moduleId: "adult-mod-hf-1", moduleTitle: "Module 1: Healthy Marriage and Equality" },
+  "adult-hf-1": { order: 2, moduleId: "adult-mod-hf-1", moduleTitle: "Module 1: Healthy Marriage and Equality" },
+  "adult-2": { order: 3, moduleId: "adult-mod-hf-1", moduleTitle: "Module 1: Healthy Marriage and Equality" },
+  "adult-hf-5": { order: 4, moduleId: "adult-mod-hf-1", moduleTitle: "Module 1: Healthy Marriage and Equality" },
+  "adult-hf-6": { order: 5, moduleId: "adult-mod-hf-1", moduleTitle: "Module 1: Healthy Marriage and Equality" },
+
+  // Module 2: Recognising Abuse at Home (5)
+  "adult-hf-2": { order: 6, moduleId: "adult-mod-hf-2", moduleTitle: "Module 2: Recognising Abuse at Home" },
+  "adult-hf-7": { order: 7, moduleId: "adult-mod-hf-2", moduleTitle: "Module 2: Recognising Abuse at Home" },
+  "adult-hf-8": { order: 8, moduleId: "adult-mod-hf-2", moduleTitle: "Module 2: Recognising Abuse at Home" },
+  "adult-hf-9": { order: 9, moduleId: "adult-mod-hf-2", moduleTitle: "Module 2: Recognising Abuse at Home" },
+  "adult-hf-10": { order: 10, moduleId: "adult-mod-hf-2", moduleTitle: "Module 2: Recognising Abuse at Home" },
+
+  // Module 3: Family, Community and Tradition (5)
+  "adult-hf-11": { order: 11, moduleId: "adult-mod-hf-3", moduleTitle: "Module 3: Family, Community and Tradition" },
+  "adult-hf-12": { order: 12, moduleId: "adult-mod-hf-3", moduleTitle: "Module 3: Family, Community and Tradition" },
+  "adult-hf-13": { order: 13, moduleId: "adult-mod-hf-3", moduleTitle: "Module 3: Family, Community and Tradition" },
+  "adult-hf-4": { order: 14, moduleId: "adult-mod-hf-3", moduleTitle: "Module 3: Family, Community and Tradition" },
+  "adult-hf-3": { order: 15, moduleId: "adult-mod-hf-3", moduleTitle: "Module 3: Family, Community and Tradition" },
+
+  // Module 4: Parenting and Children's Wellbeing (3)
+  "adult-hf-14": { order: 16, moduleId: "adult-mod-hf-4", moduleTitle: "Module 4: Parenting and Children's Wellbeing" },
+  "adult-4": { order: 17, moduleId: "adult-mod-hf-4", moduleTitle: "Module 4: Parenting and Children's Wellbeing" },
+  "adult-hf-15": { order: 18, moduleId: "adult-mod-hf-4", moduleTitle: "Module 4: Parenting and Children's Wellbeing" },
+
+  // Module 5: Getting Help and Safety (2)
+  "adult-3": { order: 19, moduleId: "adult-mod-hf-5", moduleTitle: "Module 5: Getting Help and Safety" },
+  "adult-hf-16": { order: 20, moduleId: "adult-mod-hf-5", moduleTitle: "Module 5: Getting Help and Safety" },
+};
+
+export function organizeAdultLessonsForTrack(
+  lessons: LessonItem[],
+  track: AdultTrack
+): LessonItem[] {
+  const org = track === "campus-work" ? CAMPUS_WORK_ORGANIZATION : HOME_FAMILY_ORGANIZATION;
+  return lessons
+    .filter((l) => {
+      const scope = l.adultTrackScope ?? "shared";
+      return scope === "shared" || scope === track;
+    })
+    .map((l) => {
+      const mapping = org[l.id];
+      return mapping ? { ...l, ...mapping } : l;
+    })
+    .sort((a, b) => a.order - b.order);
+}
 
 export const adultProfileData: AgeGroupProfile = {
   ageGroup: "adult",

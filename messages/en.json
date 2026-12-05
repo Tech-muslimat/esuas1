@@ -10,7 +10,8 @@
       "en": "English",
       "am": "አማርኛ",
       "om": "Afaan Oromoo",
-      "so": "Af-Soomaali"
+      "so": "Af-Soomaali",
+      "ti": "ትግርኛ"
     },
     "save": "Save",
     "cancel": "Cancel",
@@ -93,7 +94,7 @@
       "ctaSecondary": "How we keep you safe",
       "trustPrivate": "Private by design",
       "trustOffline": "Works offline",
-      "trustLanguages": "4 languages"
+      "trustLanguages": "5 languages"
     },
     "stats": {
       "stat1Value": "24%",

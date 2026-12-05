@@ -4,7 +4,7 @@ export type AdultTrack = "campus-work" | "home-family";
 
 export type ChildLearningPath = "girls" | "boys";
 
-export type LocaleCode = "en" | "am" | "om" | "so";
+export type LocaleCode = "en" | "am" | "om" | "so" | "ti";
 
 
 export type EthiopianRegion =
@@ -19,7 +19,8 @@ export type SupportedLanguage =
   | "English"
   | "Amharic"
   | "Afaan Oromoo"
-  | "Somali";
+  | "Somali"
+  | "Tigrinya";
 
 export type LessonStatus = "completed" | "current" | "locked";
 

@@ -30,6 +30,7 @@ import {
   ChildLearningPath,
   SupportedLanguage,
 } from "@/types/dashboard";
+import { ChildPathIcon } from "@/components/dashboard/Illustrations";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
@@ -536,9 +537,10 @@ export default function ParentEducatorPage() {
                             : "border-border bg-white hover:border-primary/40"
                         }`}
                       >
-                        <span className="text-lg" aria-hidden="true">
-                          {meta.emoji}
-                        </span>
+                        <ChildPathIcon
+                          path={pathKey}
+                          className={`mt-0.5 h-4 w-4 ${isGirls ? "text-[#7a2e7e]" : "text-[#0e7c86]"}`}
+                        />
                         <span>
                           <span className="block text-xs font-bold text-foreground">
                             {meta.title}
@@ -581,9 +583,7 @@ export default function ParentEducatorPage() {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-lg" aria-hidden="true">
-                          {meta ? meta.emoji : "🌱"}
-                        </span>
+                        <ChildPathIcon path={child.learningPath} className="h-4 w-4 text-primary" />
                         <h4 className="font-display text-sm font-bold text-foreground">
                           {child.nickname}
                         </h4>
@@ -631,7 +631,7 @@ export default function ParentEducatorPage() {
                             key={pathKey}
                             type="button"
                             onClick={() => setChildLearningPath(child.id, pathKey)}
-                            className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
                               active
                                 ? pathKey === "girls"
                                   ? "border-[#7a2e7e] bg-[#f1dff0] text-[#7a2e7e]"
@@ -639,7 +639,8 @@ export default function ParentEducatorPage() {
                                 : "border-border bg-white text-muted-foreground hover:border-primary/40"
                             }`}
                           >
-                            {pathMeta.emoji} {pathMeta.badgeLabel}
+                            <ChildPathIcon path={pathKey} className="h-3 w-3" />
+                            <span>{pathMeta.badgeLabel}</span>
                           </button>
                         );
                       })}

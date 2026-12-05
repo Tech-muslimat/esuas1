@@ -10,7 +10,9 @@ import React, {
 } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { AGE_PROFILES, getInitialProfileForAge } from "@/data";
+import { organizeAdultLessonsForTrack } from "@/data/adult";
 import { getLessonsForChildPath } from "@/data/child-paths";
+import { resolveLocalizedLessons } from "@/data/translations";
 import {
   detectBrowserLocale,
   getMessages,
@@ -78,7 +80,7 @@ function mergeSeedLessonsWithSaved(
     return seedLessons;
   }
   const savedById = new Map(savedLessons.map((l) => [l.id, l]));
-  return seedLessons.map((seed) => {
+  const merged = seedLessons.map((seed) => {
     const saved = savedById.get(seed.id);
     if (!saved) return seed;
     return {
@@ -86,6 +88,19 @@ function mergeSeedLessonsWithSaved(
       status: saved.status,
       progressPercent: saved.progressPercent,
     };
+  });
+
+  // Unlock any newly appended lesson directly following a completed lesson in the same module/scope
+  const prevStatusByKey: Record<string, LessonStatus> = {};
+  return merged.map((lesson) => {
+    const key = lesson.adultTrackScope ?? lesson.learningPathScope ?? lesson.moduleId;
+    const prevStatus = prevStatusByKey[key];
+    const nextLesson =
+      prevStatus === "completed" && lesson.status === "locked"
+        ? { ...lesson, status: "current" as const }
+        : lesson;
+    prevStatusByKey[key] = nextLesson.status;
+    return nextLesson;
   });
 }
 
@@ -784,22 +799,26 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
   const activeAdultProfile = useMemo<AgeGroupProfile>(() => {
     const base = profilesByAge.adult;
     const effectiveTrack = adultTrack ?? "campus-work";
-    const filteredLessons = base.lessons.filter((l) => {
-      const scope = l.adultTrackScope ?? "shared";
-      return scope === "shared" || scope === effectiveTrack;
-    });
+    const filteredLessons = organizeAdultLessonsForTrack(base.lessons, effectiveTrack);
     return {
       ...base,
       lessons: filteredLessons,
     };
   }, [adultTrack, profilesByAge.adult]);
 
-  const activeProfile =
-    ageGroup === "child"
-      ? activeChildProfile
-      : ageGroup === "adult"
-      ? activeAdultProfile
-      : profilesByAge[ageGroup];
+  const activeProfile = useMemo<AgeGroupProfile>(() => {
+    const raw =
+      ageGroup === "child"
+        ? activeChildProfile
+        : ageGroup === "adult"
+        ? activeAdultProfile
+        : profilesByAge[ageGroup];
+    if (locale === "en") return raw;
+    return {
+      ...raw,
+      lessons: resolveLocalizedLessons(raw.lessons, locale),
+    };
+  }, [activeAdultProfile, activeChildProfile, ageGroup, locale, profilesByAge]);
 
   const persistChildProgressMap = useCallback(
     (nextMap: Record<string, ChildProgressRecord>) => {
@@ -1000,24 +1019,31 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
           xpGained = wasAlreadyCompleted ? 0 : targetLesson.xpReward;
           const nextTarget =
             ageGroup === "adult"
-              ? current.lessons
-                  .slice(targetIndex + 1)
-                  .find(
-                    (l) =>
-                      (l.adultTrackScope ?? "shared") ===
-                      (targetLesson.adultTrackScope ?? "shared")
-                  )
-              : ["teen-1", "teen-2", "teen-3", "teen-4", "teen-5"].includes(
-                  targetLesson.id
-                )
-              ? current.lessons
-                  .slice(targetIndex + 1)
-                  .find((l) =>
-                    ["teen-1", "teen-2", "teen-3", "teen-4", "teen-5"].includes(l.id)
-                  )
+              ? (() => {
+                  const activeList = organizeAdultLessonsForTrack(
+                    current.lessons,
+                    adultTrack ?? "campus-work"
+                  );
+                  const idx = activeList.findIndex((l) => l.id === lessonId);
+                  if (idx === -1) return undefined;
+                  return (
+                    activeList
+                      .slice(idx + 1)
+                      .find(
+                        (l) =>
+                          l.status === "locked" &&
+                          (l.adultTrackScope ?? "shared") ===
+                            (targetLesson.adultTrackScope ?? "shared")
+                      ) ??
+                    activeList.slice(idx + 1).find((l) => l.status === "locked")
+                  );
+                })()
               : current.lessons
                   .slice(targetIndex + 1)
-                  .find((l) => l.moduleId === targetLesson.moduleId);
+                  .find((l) => l.status === "locked" && l.moduleId === targetLesson.moduleId) ??
+                current.lessons
+                  .slice(targetIndex + 1)
+                  .find((l) => l.status === "locked");
           if (nextTarget && nextTarget.status === "locked") {
             unlockedNextId = nextTarget.id;
           }
@@ -1047,20 +1073,31 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
                 .slice(targetIndex + 1)
                 .find((l) => (l.learningPathScope ?? "shared") === targetScope)
             : ageGroup === "adult"
-            ? currentLessons
-                .slice(targetIndex + 1)
-                .find(
-                  (l) =>
-                    (l.adultTrackScope ?? "shared") ===
-                    (targetLesson.adultTrackScope ?? "shared")
-                )
-            : ["teen-1", "teen-2", "teen-3", "teen-4", "teen-5"].includes(targetLesson.id)
-            ? currentLessons
-                .slice(targetIndex + 1)
-                .find((l) => ["teen-1", "teen-2", "teen-3", "teen-4", "teen-5"].includes(l.id))
+            ? (() => {
+                const activeList = organizeAdultLessonsForTrack(
+                  currentLessons,
+                  adultTrack ?? "campus-work"
+                );
+                const idx = activeList.findIndex((l) => l.id === lessonId);
+                if (idx === -1) return undefined;
+                return (
+                  activeList
+                    .slice(idx + 1)
+                    .find(
+                      (l) =>
+                        l.status === "locked" &&
+                        (l.adultTrackScope ?? "shared") ===
+                          (targetLesson.adultTrackScope ?? "shared")
+                    ) ??
+                  activeList.slice(idx + 1).find((l) => l.status === "locked")
+                );
+              })()
             : currentLessons
                 .slice(targetIndex + 1)
-                .find((l) => l.moduleId === targetLesson.moduleId);
+                .find((l) => l.status === "locked" && l.moduleId === targetLesson.moduleId) ??
+              currentLessons
+                .slice(targetIndex + 1)
+                .find((l) => l.status === "locked");
 
         const nextUnlockTargetId =
           nextTarget && nextTarget.status === "locked" ? nextTarget.id : null;
@@ -1120,6 +1157,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     [
       activeChild,
       activeChildProfile.lessons,
+      adultTrack,
       ageGroup,
       childProgressById,
       persistChildProgressMap,

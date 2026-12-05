@@ -21,6 +21,7 @@ import {
   RegisteredDemoAccount,
 } from "@/types/dashboard";
 import { CHILD_PATH_META } from "@/data/child-paths";
+import { ChildPathIcon } from "@/components/dashboard/Illustrations";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -155,12 +156,12 @@ function ChildProfilesEditor({
                     }`}
                   >
                     <span
-                      className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-lg ${
-                        isGirls ? "bg-[#f1dff0]" : "bg-[#d5eff1]"
+                      className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                        isGirls ? "bg-[#f1dff0] text-[#7a2e7e]" : "bg-[#d5eff1] text-[#0e7c86]"
                       }`}
                       aria-hidden="true"
                     >
-                      {meta.emoji}
+                      <ChildPathIcon path={pathKey} className="h-4 w-4" />
                     </span>
                     <span className="min-w-0">
                       <span
