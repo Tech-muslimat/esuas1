@@ -199,6 +199,9 @@ export function AiTutorWorkspace({
     if (!trimmed || isTutorResponding) return;
     setVoiceNotice(null);
     const reply = await sendTutorMessage(trimmed, lessonContext || undefined);
+    if (reply?.warning) {
+      setVoiceNotice(reply.warning);
+    }
     if (reply && shouldSpeakReply && accessibility.readAloudEnabled) {
       await playMessageAudio(reply.id, reply.text, reply.language);
     }

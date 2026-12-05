@@ -242,6 +242,7 @@ export interface TutorMessage {
   sources?: RagSourceCitation[];
   unavailableNotice?: boolean;
   translatedByHasab?: boolean;
+  warning?: string;
 }
 
 export interface AccessibilitySettings {

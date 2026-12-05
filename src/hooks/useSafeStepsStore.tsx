@@ -1546,6 +1546,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
         let sources: TutorMessage["sources"] = [];
         let unavailableNotice = false;
         let translatedByHasab = false;
+        let warning: string | undefined;
 
         if (isOnline) {
           try {
@@ -1569,6 +1570,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
                 sources?: TutorMessage["sources"];
                 unavailableNotice?: boolean;
                 translatedByHasab?: boolean;
+                warning?: string;
               };
               if (data.answerText) {
                 answerText = data.answerText;
@@ -1576,6 +1578,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
                 sources = data.sources ?? [];
                 unavailableNotice = Boolean(data.unavailableNotice);
                 translatedByHasab = Boolean(data.translatedByHasab);
+                warning = data.warning;
               }
             }
           } catch {
@@ -1609,6 +1612,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
           sources,
           unavailableNotice,
           translatedByHasab,
+          warning,
         };
 
         setTutorByAge((prev) => {

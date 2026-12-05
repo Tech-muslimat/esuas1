@@ -147,6 +147,17 @@ export async function translateWithHasab(
 
   if (!response.ok) {
     const errText = await response.text().catch(() => "");
+    if (response.status === 401) {
+      throw new Error("Hasab API key is invalid or unauthorized (401).");
+    }
+    if (response.status === 402) {
+      throw new Error(
+        "Hasab AI token balance is empty (402). Top up tokens in your Hasab dashboard."
+      );
+    }
+    if (response.status === 429) {
+      throw new Error("Hasab AI rate limit reached (429). Please try again shortly.");
+    }
     throw new Error(`Hasab translate failed (${response.status}): ${errText.slice(0, 200)}`);
   }
 
@@ -193,6 +204,9 @@ export async function synthesizeWithHasab(
 
   if (!response.ok) {
     const errText = await response.text().catch(() => "");
+    if (response.status === 402) {
+      throw new Error("Hasab AI token balance is empty (402).");
+    }
     throw new Error(`Hasab TTS failed (${response.status}): ${errText.slice(0, 200)}`);
   }
 

@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
       try {
         const translatedQuery = await translateWithHasab(query, language, "English");
         englishQuery = translatedQuery.translatedText;
-      } catch {
+      } catch (err) {
         // If query translation fails, still attempt local keyword match & fallback
         const localFallback = ragEngine.generateResponse({
           query,
@@ -107,6 +107,7 @@ export async function POST(req: NextRequest) {
           ...localFallback,
           translatedByHasab: false,
           fallbackReason: "translate_query_error",
+          warning: err instanceof Error ? err.message : undefined,
         });
       }
     }
@@ -137,7 +138,7 @@ export async function POST(req: NextRequest) {
           modeLabel: "Hasab AI Multilingual",
           translatedByHasab: true,
         });
-      } catch {
+      } catch (err) {
         const localFallback = ragEngine.generateResponse({
           query: englishQuery,
           ageGroup,
@@ -150,6 +151,7 @@ export async function POST(req: NextRequest) {
           ...localFallback,
           translatedByHasab: false,
           fallbackReason: "translate_answer_error",
+          warning: err instanceof Error ? err.message : undefined,
         });
       }
     }
