@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Lock,
-  KeyRound,
   CheckCircle2,
   Flame,
   HeartHandshake,
@@ -24,7 +23,6 @@ import { CHILD_PATH_META } from "@/data/child-paths";
 import { AGE_CONFIGS } from "@/lib/age-config";
 import { getFamilyClubMessages } from "@/lib/i18n";
 import {
-  AgeGroup,
   ChildAgeBand,
   ChildAvatarId,
   ChildLearningPath,
@@ -82,7 +80,6 @@ export default function ParentEducatorPage() {
   const [nickname, setNickname] = useState(parentEducator.familyNickname);
   const [avatarId, setAvatarId] = useState<ChildAvatarId>(parentEducator.childAvatarId);
   const [ageBand, setAgeBand] = useState<ChildAgeBand>(parentEducator.childAgeBand);
-  const [familyPin, setFamilyPin] = useState(parentEducator.agePasscodes.child);
   const [familySaved, setFamilySaved] = useState(false);
 
   const [showAddChild, setShowAddChild] = useState(false);
@@ -92,10 +89,6 @@ export default function ParentEducatorPage() {
   const [newChildAvatar, setNewChildAvatar] = useState<ChildAvatarId>("star");
   const [addChildError, setAddChildError] = useState<string | null>(null);
 
-  const [passcodes, setPasscodes] = useState<Record<AgeGroup, string>>(
-    parentEducator.agePasscodes
-  );
-  const [passcodeSaved, setPasscodeSaved] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
 
   const primaryChild = activeChild ?? managedChildren[0] ?? null;
@@ -144,32 +137,13 @@ export default function ParentEducatorPage() {
 
   const handleSaveFamily = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^\d{4}$/.test(familyPin.trim())) return;
     updateFamilyProfile({
       familyNickname: nickname,
       childAvatarId: avatarId,
       childAgeBand: ageBand,
-      childPin: familyPin.trim(),
     });
-    setPasscodes((p) => ({ ...p, child: familyPin.trim() }));
     setFamilySaved(true);
     setTimeout(() => setFamilySaved(false), 2500);
-  };
-
-  const handleSavePasscodes = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned: Record<AgeGroup, string> = {
-      child: passcodes.child.trim(),
-      teen: passcodes.teen.trim(),
-      adult: passcodes.adult.trim(),
-    };
-    if (cleaned.child.length < 4 || cleaned.teen.length < 4 || cleaned.adult.length < 4) return;
-    updateParentEducator({
-      agePasscodes: cleaned,
-      guardianPasscode: cleaned.adult,
-    });
-    setPasscodeSaved(true);
-    setTimeout(() => setPasscodeSaved(false), 2500);
   };
 
   return (
@@ -265,33 +239,16 @@ export default function ParentEducatorPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSaveFamily} className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-muted-foreground">
-                    {fc.familySetup.nicknameLabel}
-                  </label>
-                  <Input
-                    maxLength={24}
-                    value={nickname}
-                    onChange={(e) => setNickname(e.target.value)}
-                    placeholder="Nickname only"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-muted-foreground">
-                    {fc.familySetup.pinLabel}
-                  </label>
-                  <Input
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={4}
-                    value={familyPin}
-                    onChange={(e) =>
-                      setFamilyPin(e.target.value.replace(/\D/g, "").slice(0, 4))
-                    }
-                    placeholder="4 digits"
-                  />
-                </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-muted-foreground">
+                  {fc.familySetup.nicknameLabel}
+                </label>
+                <Input
+                  maxLength={24}
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  placeholder="Nickname only"
+                />
               </div>
 
               <div className="space-y-1.5">
@@ -343,7 +300,7 @@ export default function ParentEducatorPage() {
               </div>
 
               <div className="flex items-center gap-3">
-                <Button type="submit" size="sm" disabled={!/^\d{4}$/.test(familyPin.trim())}>
+                <Button type="submit" size="sm">
                   {fc.familySetup.saveButton}
                 </Button>
                 {familySaved && (
@@ -381,45 +338,6 @@ export default function ParentEducatorPage() {
                   }
                 />
               </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <KeyRound className="h-4 w-4 text-primary" />
-                Age-Group Entry Passcodes
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSavePasscodes} className="space-y-3">
-                <div className="grid gap-2 grid-cols-3">
-                  {(["child", "teen", "adult"] as AgeGroup[]).map((group) => (
-                    <div key={group} className="space-y-1">
-                      <label className="text-[11px] font-semibold text-muted-foreground">
-                        {AGE_CONFIGS[group].label}
-                      </label>
-                      <Input
-                        type="text"
-                        inputMode="numeric"
-                        minLength={4}
-                        value={passcodes[group]}
-                        onChange={(e) =>
-                          setPasscodes((prev) => ({ ...prev, [group]: e.target.value }))
-                        }
-                      />
-                    </div>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button type="submit" size="sm" variant="outline">
-                    Update PINs
-                  </Button>
-                  {passcodeSaved && (
-                    <span className="text-xs text-secondary">Saved</span>
-                  )}
-                </div>
-              </form>
             </CardContent>
           </Card>
         </div>

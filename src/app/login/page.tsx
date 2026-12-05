@@ -25,6 +25,8 @@ import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { AdultTrack, AgeGroup } from "@/types/dashboard";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { QuickExitButton } from "@/components/landing/QuickExitCover";
+import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
+import { AGE_CONFIGS } from "@/lib/age-config";
 
 function LoginContent() {
   const router = useRouter();
@@ -32,12 +34,16 @@ function LoginContent() {
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tLanding = useTranslations("landing");
-  const { enterLearningPath, parentEducator } = useSafeSteps();
+  const { enterLearningPath, childSessionLocked, unlockChildSession } = useSafeSteps();
 
   const pathParam = searchParams.get("path");
   const [adultsExpanded, setAdultsExpanded] = useState(
     pathParam === "adult-campus" || pathParam === "adult-family"
   );
+  const [pendingPath, setPendingPath] = useState<{
+    group: AgeGroup;
+    track: AdultTrack | null;
+  } | null>(null);
 
   useEffect(() => {
     if (pathParam === "adult-campus" || pathParam === "adult-family") {
@@ -46,6 +52,10 @@ function LoginContent() {
   }, [pathParam]);
 
   const handleSelectPath = (group: AgeGroup, track: AdultTrack | null = null) => {
+    if (childSessionLocked && group !== "child") {
+      setPendingPath({ group, track });
+      return;
+    }
     enterLearningPath(group, track);
     router.push("/dashboard");
   };
@@ -63,18 +73,30 @@ function LoginContent() {
             <span>እሷስ</span>
           </Link>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <LanguageSelector variant="select" showIcon={false} />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#ead8e8] bg-white px-3.5 py-2 text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#ead8e8] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
             >
               <ArrowLeft className="h-4 w-4" />
               {tCommon("backToHome")}
             </Link>
             <Link
+              href="/dashboard"
+              className="inline-block rounded-xl border border-[#ead8e8] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
+            >
+              Dashboard
+            </Link>
+            <Link
+              href="/help-support"
+              className="inline-block rounded-xl border border-[#ead8e8] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
+            >
+              Help &amp; Support
+            </Link>
+            <Link
               href="/register"
-              className="inline-block rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-3.5 py-2 text-sm font-semibold text-white no-underline transition-opacity hover:opacity-95"
+              className="inline-block rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white no-underline transition-opacity hover:opacity-95"
             >
               {tLanding("nav.register")}
             </Link>
@@ -323,20 +345,35 @@ function LoginContent() {
           )}
         </AnimatePresence>
 
-        {/* Family Safety PIN & Privacy Notice */}
+        {/* Open Access & Privacy Notice */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ead8e8] bg-white px-5 py-4 text-xs text-[#6a566d]">
           <span className="inline-flex items-center gap-2">
             <Lock className="h-4 w-4 shrink-0 text-[#0e7c86]" />
             <span>
-              <strong className="text-[#2b1a2e]">Family Safety PIN preserved:</strong>{" "}
-              {parentEducator.pinConfigured
-                ? "Your 4-digit parent PIN remains active when switching out of Child View inside the dashboard."
-                : "Parents can set up a custom 4-digit Family PIN when leaving Child View or inside Parent & Educator View."}
+              <strong className="text-[#2b1a2e]">Zero-Data &amp; Age-Isolated Access:</strong>{" "}
+              No password or personal data required — Little Learners sessions use a quick Grown-Up Check before opening older age paths so kids stay in their own safe space.
             </span>
           </span>
-
         </div>
       </main>
+
+      <GrownUpCheckModal
+        open={pendingPath !== null}
+        targetLabel={
+          pendingPath
+            ? `${AGE_CONFIGS[pendingPath.group].label} (${AGE_CONFIGS[pendingPath.group].ageRange})`
+            : ""
+        }
+        onCancel={() => setPendingPath(null)}
+        onVerified={() => {
+          if (!pendingPath) return;
+          const next = pendingPath;
+          setPendingPath(null);
+          unlockChildSession();
+          enterLearningPath(next.group, next.track);
+          router.push("/dashboard");
+        }}
+      />
     </div>
   );
 }

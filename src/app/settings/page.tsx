@@ -1,19 +1,22 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { Moon, Sun, Wifi, WifiOff, RotateCcw, Accessibility, ArrowRight, Download, CheckCircle2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Moon, Sun, Wifi, WifiOff, RotateCcw, Accessibility, ArrowRight, Download, CheckCircle2, Trash2, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { AGE_CONFIGS } from "@/lib/age-config";
 import { AgeGroup } from "@/types/dashboard";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { usePwaInstall } from "@/components/layout/PwaInstallBanner";
+import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 
 export default function SettingsPage() {
+  const router = useRouter();
   const tSupport = useTranslations("support");
   const tCommon = useTranslations("common");
   const {
@@ -25,8 +28,12 @@ export default function SettingsPage() {
     isOnline,
     toggleOnlineMode,
     resetCurrentAgeDemoData,
+    clearAllDeviceData,
+    childSessionLocked,
+    unlockChildSession,
   } = useSafeSteps();
   const { canInstall, isInstalled, isIosSafari, triggerInstall } = usePwaInstall();
+  const [grownUpCheckOpen, setGrownUpCheckOpen] = useState(false);
 
   return (
     <div className="max-w-3xl space-y-6 pb-8">
@@ -50,29 +57,47 @@ export default function SettingsPage() {
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Active Age Profile ({profile.displayName})</CardTitle>
           <CardDescription>
-            Progress, tutor chats, and reflections stay strictly isolated per age group.
+            Zero personal data is collected. Progress, tutor chats, and lessons stay strictly isolated per age group on this device.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-3">
-          {(["child", "teen", "adult"] as AgeGroup[]).map((group) => {
-            const cfg = AGE_CONFIGS[group];
-            const active = ageGroup === group;
-            return (
-              <button
-                key={group}
-                type="button"
-                onClick={() => setAgeGroup(group)}
-                className={`rounded-xl border p-3.5 text-left transition-all ${
-                  active
-                    ? "border-primary bg-primary/10 ring-2 ring-primary/20"
-                    : "border-border hover:bg-muted"
-                }`}
-              >
-                <p className="font-display font-semibold text-sm">{cfg.label}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{cfg.ageRange}</p>
-              </button>
-            );
-          })}
+        <CardContent>
+          {ageGroup === "adult" ? (
+            <div className="grid gap-3 sm:grid-cols-3">
+              {(["child", "teen", "adult"] as AgeGroup[]).map((group) => {
+                const cfg = AGE_CONFIGS[group];
+                const active = ageGroup === group;
+                return (
+                  <button
+                    key={group}
+                    type="button"
+                    onClick={() => setAgeGroup(group)}
+                    className={`rounded-xl border p-3.5 text-left transition-all ${
+                      active
+                        ? "border-primary bg-primary/10 ring-2 ring-primary/20"
+                        : "border-border hover:bg-muted"
+                    }`}
+                  >
+                    <p className="font-display font-semibold text-sm">{cfg.label}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{cfg.ageRange}</p>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
+              <div>
+                <p className="font-display font-semibold text-sm">
+                  {AGE_CONFIGS[ageGroup].label} Space ({AGE_CONFIGS[ageGroup].ageRange})
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Higher age spaces and adult tools are hidden in this view to keep content age-appropriate.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                <ShieldCheck className="h-3.5 w-3.5" /> Age-Isolated
+              </span>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -155,12 +180,39 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <Button variant="outline" size="sm" onClick={resetCurrentAgeDemoData}>
           <RotateCcw className="h-3.5 w-3.5" />
           Reset {AGE_CONFIGS[ageGroup].label} Demo Data
         </Button>
+        <Button
+          variant="destructive"
+          size="sm"
+          onClick={() => {
+            if (ageGroup === "child" && childSessionLocked) {
+              setGrownUpCheckOpen(true);
+              return;
+            }
+            clearAllDeviceData();
+            router.push("/login");
+          }}
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+          Clear All Device Data
+        </Button>
       </div>
+
+      <GrownUpCheckModal
+        open={grownUpCheckOpen}
+        targetLabel="clear local device data"
+        onCancel={() => setGrownUpCheckOpen(false)}
+        onVerified={() => {
+          setGrownUpCheckOpen(false);
+          unlockChildSession();
+          clearAllDeviceData();
+          router.push("/login");
+        }}
+      />
     </div>
   );
 }

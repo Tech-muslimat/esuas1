@@ -10,6 +10,10 @@ import {
   Settings,
   LogOut,
   UserCheck,
+  Home,
+  BarChart3,
+  ShieldAlert,
+  LifeBuoy,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
@@ -18,6 +22,7 @@ import { AgeGroup } from "@/types/dashboard";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "./LanguageSelector";
 import { QuickExitButton } from "@/components/landing/QuickExitCover";
+import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
 
 export function TopNav() {
   const router = useRouter();
@@ -30,9 +35,12 @@ export function TopNav() {
     setAgeGroup,
     setMobileMenuOpen,
     logout,
+    childSessionLocked,
+    unlockChildSession,
   } = useSafeSteps();
 
   const [profileOpen, setProfileOpen] = useState(false);
+  const [grownUpCheckOpen, setGrownUpCheckOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -98,34 +106,61 @@ export function TopNav() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1">
-                  {(["child", "teen", "adult"] as AgeGroup[]).map((group) => (
-                    <button
-                      key={group}
-                      type="button"
-                      onClick={() => {
-                        setAgeGroup(group);
-                        setProfileOpen(false);
-                      }}
-                      className={cn(
-                        "rounded-lg border py-1.5 text-xs font-medium",
-                        ageGroup === group
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border text-muted-foreground hover:bg-muted"
-                      )}
-                    >
-                      {AGE_CONFIGS[group].label}
-                    </button>
-                  ))}
-                </div>
+                {ageGroup === "adult" && (
+                  <div className="grid grid-cols-3 gap-1">
+                    {(["child", "teen", "adult"] as AgeGroup[]).map((group) => (
+                      <button
+                        key={group}
+                        type="button"
+                        onClick={() => {
+                          setAgeGroup(group);
+                          setProfileOpen(false);
+                        }}
+                        className={cn(
+                          "rounded-lg border py-1.5 text-xs font-medium",
+                          ageGroup === group
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-border text-muted-foreground hover:bg-muted"
+                        )}
+                      >
+                        {AGE_CONFIGS[group].label}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 <div className="space-y-1 border-t border-border/70 pt-2">
+                  {ageGroup === "adult" && (
+                    <>
+                      <Link
+                        href="/parent-educator"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs hover:bg-muted"
+                      >
+                        <UserCheck className="h-3.5 w-3.5 text-primary" /> {tNav("parentView")}
+                      </Link>
+                      <Link
+                        href="/admin"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs hover:bg-muted"
+                      >
+                        <BarChart3 className="h-3.5 w-3.5 text-primary" /> {tSidebar("admin")}
+                      </Link>
+                      <Link
+                        href="/moderator"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs hover:bg-muted"
+                      >
+                        <ShieldAlert className="h-3.5 w-3.5 text-secondary" /> {tSidebar("moderator")}
+                      </Link>
+                    </>
+                  )}
                   <Link
-                    href="/parent-educator"
+                    href="/help-support"
                     onClick={() => setProfileOpen(false)}
                     className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs hover:bg-muted"
                   >
-                    <UserCheck className="h-3.5 w-3.5 text-primary" /> {tNav("parentView")}
+                    <LifeBuoy className="h-3.5 w-3.5 text-secondary" /> {tSidebar("helpSupport")}
                   </Link>
                   <Link
                     href="/settings"
@@ -134,10 +169,21 @@ export function TopNav() {
                   >
                     <Settings className="h-3.5 w-3.5" /> {tSidebar("settings")}
                   </Link>
+                  <Link
+                    href="/"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs hover:bg-muted"
+                  >
+                    <Home className="h-3.5 w-3.5" /> Home Page
+                  </Link>
                   <button
                     type="button"
                     onClick={() => {
                       setProfileOpen(false);
+                      if (ageGroup === "child" && childSessionLocked) {
+                        setGrownUpCheckOpen(true);
+                        return;
+                      }
                       logout();
                       router.push("/login");
                     }}
@@ -151,6 +197,18 @@ export function TopNav() {
           </div>
         </div>
       </div>
+
+      <GrownUpCheckModal
+        open={grownUpCheckOpen}
+        targetLabel="switch learning profiles"
+        onCancel={() => setGrownUpCheckOpen(false)}
+        onVerified={() => {
+          setGrownUpCheckOpen(false);
+          unlockChildSession();
+          logout();
+          router.push("/login");
+        }}
+      />
     </header>
   );
 }

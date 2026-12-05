@@ -28,7 +28,7 @@ export default function DashboardOverviewPage() {
 
   return (
     <div className="space-y-5 pb-8">
-      {/* Clean Age Switcher Pill Bar */}
+      {/* Clean Age Space Banner / Adult Switcher Pill Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
           {tDash("tailoredExperience")}:{" "}
@@ -37,33 +37,45 @@ export default function DashboardOverviewPage() {
           </strong>
         </p>
 
-        <div
-          className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto rounded-2xl border border-border bg-card p-1 gap-1 shadow-sm"
-          role="group"
-          aria-label={tDash("switchAge")}
-        >
-          {(["child", "teen", "adult"] as AgeGroup[]).map((group) => {
-            const cfg = AGE_CONFIGS[group];
-            const Icon = AGE_META[group].icon;
-            const active = ageGroup === group;
-            return (
-              <button
-                key={group}
-                type="button"
-                onClick={() => setAgeGroup(group)}
-                className={cn(
-                  "inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold transition-all",
-                  active
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{cfg.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {ageGroup === "adult" ? (
+          <div
+            className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto rounded-2xl border border-border bg-card p-1 gap-1 shadow-sm"
+            role="group"
+            aria-label={tDash("switchAge")}
+          >
+            {(["child", "teen", "adult"] as AgeGroup[]).map((group) => {
+              const cfg = AGE_CONFIGS[group];
+              const Icon = AGE_META[group].icon;
+              const active = ageGroup === group;
+              return (
+                <button
+                  key={group}
+                  type="button"
+                  onClick={() => setAgeGroup(group)}
+                  className={cn(
+                    "inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold transition-all",
+                    active
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{cfg.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground shadow-sm">
+            {(() => {
+              const Icon = AGE_META[ageGroup].icon;
+              return <Icon className="h-3.5 w-3.5 text-primary" />;
+            })()}
+            <span>
+              {AGE_CONFIGS[ageGroup].label} · {AGE_CONFIGS[ageGroup].ageRange}
+            </span>
+          </span>
+        )}
       </div>
 
       {ageGroup === "adult" && adultTrack && (

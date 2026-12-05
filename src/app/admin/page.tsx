@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   BookOpen,
+  Bot,
   Building2,
   CheckCircle2,
   Edit3,
@@ -14,13 +15,17 @@ import {
   Handshake,
   Home,
   Image as ImageIcon,
+  LifeBuoy,
   Lock,
   Plus,
   Puzzle,
   Search,
+  Settings,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Trash2,
+  UserCheck,
   Video,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -577,6 +582,41 @@ export default function AdminDashboardPage() {
             <span>Learner Dashboard</span>
           </Link>
           <Link
+            href="/ai-tutor"
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <Bot className="h-4 w-4 shrink-0" />
+            <span>AI Companion</span>
+          </Link>
+          <Link
+            href="/parent-educator"
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <UserCheck className="h-4 w-4 shrink-0" />
+            <span>Parent &amp; Educator</span>
+          </Link>
+          <Link
+            href="/moderator"
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <ShieldAlert className="h-4 w-4 shrink-0" />
+            <span>Moderator</span>
+          </Link>
+          <Link
+            href="/help-support"
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <LifeBuoy className="h-4 w-4 shrink-0" />
+            <span>Help &amp; Support</span>
+          </Link>
+          <Link
+            href="/settings"
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            <Settings className="h-4 w-4 shrink-0" />
+            <span>Settings</span>
+          </Link>
+          <Link
             href="/"
             className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
@@ -601,16 +641,28 @@ export default function AdminDashboardPage() {
               <Lock className="h-3.5 w-3.5 text-secondary" />
               <span>Admin Workspace • Local Frontend Demo</span>
             </div>
-            <div className="flex items-center gap-2 lg:hidden">
+            <div className="flex flex-wrap items-center gap-1.5 lg:hidden">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-medium hover:bg-muted"
+                className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Dashboard
               </Link>
               <Link
+                href="/parent-educator"
+                className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
+              >
+                <UserCheck className="h-3.5 w-3.5" /> Parent
+              </Link>
+              <Link
+                href="/help-support"
+                className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
+              >
+                <LifeBuoy className="h-3.5 w-3.5" /> Support
+              </Link>
+              <Link
                 href="/"
-                className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-medium hover:bg-muted"
+                className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
               >
                 <Home className="h-3.5 w-3.5" /> Home
               </Link>

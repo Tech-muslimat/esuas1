@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, BookOpen, Candy, Clock, Lock, Sparkles } from "lucide-react";
+import { ArrowLeft, BookOpen, Bot, Candy, Clock, LifeBuoy, Lock, Sparkles } from "lucide-react";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { getLessonsForChildPath } from "@/data/child-paths";
 import { resolveLocalizedLesson } from "@/data/translations";
@@ -15,11 +15,39 @@ import { Button } from "@/components/ui/button";
 import { LessonIllustration } from "@/components/dashboard/Illustrations";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { LessonPlayer } from "@/components/interactive/LessonPlayer";
+import { isLessonAllowedForAge } from "@/lib/age-access";
 
 export default function LessonDetailPage() {
   const params = useParams<{ id: string }>();
   const { profile, locale, ageGroup, childCandySummary } = useSafeSteps();
   const ui = getUiDictionary(locale).lessonPage;
+  const lessonAllowed = isLessonAllowedForAge(ageGroup, params.id ?? "");
+
+  if (!lessonAllowed) {
+    return (
+      <Card className="max-w-xl mx-auto mt-8">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Lock className="h-5 w-5 text-primary" />
+            Lesson Restricted for This Age View
+          </CardTitle>
+          <CardDescription>
+            This story belongs to another age group and stays hidden in your current learning space.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-2">
+          <Button asChild>
+            <Link href="/dashboard">
+              <ArrowLeft className="h-4 w-4" /> {ui.backToDashboard}
+            </Link>
+          </Button>
+          <Button variant="outline" asChild>
+            <Link href="/learning-path">{ui.fullLearningPath}</Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
 
   const rawMatchedLesson = profile.lessons.find((l) => l.id === params.id);
   const previewChildFallback =
@@ -103,6 +131,16 @@ export default function LessonDetailPage() {
           <Button variant="ghost" size="sm" className="rounded-xl" asChild>
             <Link href="/learning-path">
               <BookOpen className="h-4 w-4" /> {ui.fullLearningPath}
+            </Link>
+          </Button>
+          <Button variant="ghost" size="sm" className="rounded-xl" asChild>
+            <Link href="/ai-tutor">
+              <Bot className="h-4 w-4" /> Lumi
+            </Link>
+          </Button>
+          <Button variant="ghost" size="sm" className="rounded-xl" asChild>
+            <Link href="/help-support">
+              <LifeBuoy className="h-4 w-4" /> Help
             </Link>
           </Button>
         </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldAlert, ArrowLeft } from "lucide-react";
+import { ShieldAlert, ArrowLeft, Home, BookOpen, LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
@@ -10,14 +10,34 @@ export default function NotFound() {
       </div>
       <h2 className="font-display text-2xl font-bold">Page Not Found</h2>
       <p className="mt-2 text-sm text-muted-foreground max-w-md">
-        The እሷስ page you requested could not be found. Return to your dashboard overview.
+        The እሷስ page you requested could not be found. Choose where you would like to go next.
       </p>
-      <Button className="mt-6" asChild>
-        <Link href="/dashboard">
-          <ArrowLeft className="h-4 w-4" />
-          Back to Dashboard
-        </Link>
-      </Button>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+        <Button asChild>
+          <Link href="/dashboard">
+            <ArrowLeft className="h-4 w-4" />
+            Dashboard
+          </Link>
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/learning-path">
+            <BookOpen className="h-4 w-4" />
+            Learning Path
+          </Link>
+        </Button>
+        <Button variant="outline" asChild>
+          <Link href="/help-support">
+            <LifeBuoy className="h-4 w-4" />
+            Help &amp; Support
+          </Link>
+        </Button>
+        <Button variant="ghost" asChild>
+          <Link href="/">
+            <Home className="h-4 w-4" />
+            Home
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

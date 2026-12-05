@@ -22,6 +22,7 @@ import {
   normalizeSupportedLanguage,
 } from "@/lib/i18n";
 import { ragEngine } from "@/lib/rag/retriever";
+import { getAllowedAgeSwitchTargets } from "@/lib/age-access";
 import { evaluateSafetyQuizUncertainty } from "@/lib/safety-rules";
 import {
   buildInitialTutorGreeting,
@@ -71,6 +72,7 @@ const ACCESSIBILITY_KEY = "safesteps_accessibility_v1";
 const PARENT_KEY = "safesteps_parent_educator_v1";
 const TUTOR_KEY_PREFIX = "safesteps_isolated_tutor_v2_";
 const TEEN_REGION_KEY = "safesteps_teen_region_v1";
+const CHILD_SESSION_LOCK_KEY = "safesteps_child_session_lock_v1";
 
 function mergeSeedLessonsWithSaved(
   seedLessons: LessonItem[],
@@ -127,6 +129,7 @@ interface SafeStepsContextValue {
   mobileMenuOpen: boolean;
   searchQuery: string;
   isLoggedOut: boolean;
+  childSessionLocked: boolean;
   pendingAgeTarget: AgeGroup | null;
   tutorMessages: TutorMessage[];
   isTutorResponding: boolean;
@@ -196,6 +199,7 @@ interface SafeStepsContextValue {
   resetTutorChat: () => void;
   logout: () => void;
   signInAsAgeGroup: (group: AgeGroup) => void;
+  unlockChildSession: () => void;
   enterLearningPath: (group: AgeGroup, track?: AdultTrack | null) => void;
   selectAdultTrack: (track: AdultTrack) => void;
   setSelectedTeenRegion: (region: EthiopianRegion) => void;
@@ -217,6 +221,7 @@ interface SafeStepsContextValue {
     percent: number;
   };
   resetCurrentAgeDemoData: () => void;
+  clearAllDeviceData: () => void;
 }
 
 const SafeStepsContext = createContext<SafeStepsContextValue | null>(null);
@@ -419,6 +424,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoggedOut, setIsLoggedOut] = useState(false);
+  const [childSessionLocked, setChildSessionLocked] = useState(false);
   const [pendingAgeTarget, setPendingAgeTarget] = useState<AgeGroup | null>(null);
   const [registeredAccounts, setRegisteredAccounts] = useState<RegisteredDemoAccount[]>([]);
   const [managedChildren, setManagedChildren] = useState<ManagedChildProfile[]>([]);
@@ -445,6 +451,11 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       const savedAge = localStorage.getItem(ACTIVE_AGE_KEY) as AgeGroup | null;
       if (savedAge && (savedAge === "child" || savedAge === "teen" || savedAge === "adult")) {
         setAgeGroupState(savedAge);
+      }
+
+      const savedChildLock = localStorage.getItem(CHILD_SESSION_LOCK_KEY);
+      if (savedChildLock === "1") {
+        setChildSessionLocked(true);
       }
 
       const savedTrack = localStorage.getItem(ADULT_TRACK_KEY) as AdultTrack | null;
@@ -621,10 +632,22 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
         setMobileMenuOpen(false);
         return;
       }
-      setMobileMenuOpen(false);
-      setPendingAgeTarget(next);
+      const allowed = getAllowedAgeSwitchTargets(ageGroup);
+      if (!allowed.includes(next)) {
+        setMobileMenuOpen(false);
+        return;
+      }
+      applyAgeGroupSwitch(next);
+      if (next === "child") {
+        setChildSessionLocked(true);
+        try {
+          localStorage.setItem(CHILD_SESSION_LOCK_KEY, "1");
+        } catch {
+          // Ignore
+        }
+      }
     },
-    [ageGroup, isLoggedOut]
+    [ageGroup, applyAgeGroupSwitch, isLoggedOut]
   );
 
   const cancelAgeSwitch = useCallback(() => {
@@ -1689,9 +1712,20 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     setIsLoggedOut(true);
   }, []);
 
-  const signInAsAgeGroup = useCallback((group: AgeGroup) => {
-    setMobileMenuOpen(false);
-    setPendingAgeTarget(group);
+  const signInAsAgeGroup = useCallback(
+    (group: AgeGroup) => {
+      applyAgeGroupSwitch(group);
+    },
+    [applyAgeGroupSwitch]
+  );
+
+  const unlockChildSession = useCallback(() => {
+    setChildSessionLocked(false);
+    try {
+      localStorage.removeItem(CHILD_SESSION_LOCK_KEY);
+    } catch {
+      // Ignore
+    }
   }, []);
 
   const enterLearningPath = useCallback(
@@ -1702,8 +1736,15 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       setMobileMenuOpen(false);
       setIsLoggedOut(false);
       setPendingAgeTarget(null);
+      const shouldLockChild = group === "child";
+      setChildSessionLocked(shouldLockChild);
       try {
         localStorage.setItem(ACTIVE_AGE_KEY, group);
+        if (shouldLockChild) {
+          localStorage.setItem(CHILD_SESSION_LOCK_KEY, "1");
+        } else {
+          localStorage.removeItem(CHILD_SESSION_LOCK_KEY);
+        }
         if (group === "adult" && track) {
           localStorage.setItem(ADULT_TRACK_KEY, track);
         } else {
@@ -2031,6 +2072,38 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     }));
   }, [ageGroup, isOnline, persistProfile]);
 
+  const clearAllDeviceData = useCallback(() => {
+    try {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && (key.startsWith("safesteps_") || key.startsWith("eswas_"))) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+    } catch {
+      // Ignore
+    }
+    setRegisteredAccounts([]);
+    setManagedChildren([]);
+    setActiveChildId(null);
+    setChildProgressById({});
+    setChildSessionLocked(false);
+    setAdultTrack(null);
+    setAgeGroupState("child");
+    setProfilesByAge({
+      child: getInitialProfileForAge("child"),
+      teen: getInitialProfileForAge("teen"),
+      adult: getInitialProfileForAge("adult"),
+    });
+    setTutorByAge({
+      child: [buildInitialTutorGreeting(AGE_PROFILES.child, isOnline)],
+      teen: [buildInitialTutorGreeting(AGE_PROFILES.teen, true)],
+      adult: [buildInitialTutorGreeting(AGE_PROFILES.adult, true)],
+    });
+  }, [isOnline]);
+
   const selectAdultTrack = useCallback((track: AdultTrack) => {
     setAdultTrack(track);
     try {
@@ -2081,6 +2154,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       mobileMenuOpen,
       searchQuery,
       isLoggedOut,
+      childSessionLocked,
       pendingAgeTarget,
       tutorMessages: tutorByAge[ageGroup],
       isTutorResponding,
@@ -2120,6 +2194,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       resetTutorChat,
       logout,
       signInAsAgeGroup,
+      unlockChildSession,
       enterLearningPath,
       selectAdultTrack,
       setSelectedTeenRegion,
@@ -2130,6 +2205,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       chooseLegacyChildPath,
       getChildCompletionSummary,
       resetCurrentAgeDemoData,
+      clearAllDeviceData,
     }),
     [
       ageGroup,
@@ -2151,6 +2227,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       mobileMenuOpen,
       searchQuery,
       isLoggedOut,
+      childSessionLocked,
       pendingAgeTarget,
       tutorByAge,
       isTutorResponding,
@@ -2189,6 +2266,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       resetTutorChat,
       logout,
       signInAsAgeGroup,
+      unlockChildSession,
       enterLearningPath,
       selectAdultTrack,
       setSelectedTeenRegion,
@@ -2199,6 +2277,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       chooseLegacyChildPath,
       getChildCompletionSummary,
       resetCurrentAgeDemoData,
+      clearAllDeviceData,
     ]
   );
 

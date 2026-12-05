@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
   Lock,
@@ -27,6 +28,7 @@ import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { LOCALE_OPTIONS } from "@/lib/i18n";
 import { LocaleCode } from "@/types/dashboard";
 import { QuickExitButton } from "@/components/landing/QuickExitCover";
+import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
 
 interface LearningPathCardData {
   age: string;
@@ -127,7 +129,9 @@ function TickItem({ children }: { children: React.ReactNode }) {
 }
 
 export default function LandingPage() {
-  const { locale, setLocale } = useSafeSteps();
+  const router = useRouter();
+  const { locale, setLocale, childSessionLocked, unlockChildSession } = useSafeSteps();
+  const [adminCheckOpen, setAdminCheckOpen] = useState(false);
   const t = useTranslations("landing");
   const tCommon = useTranslations("common");
 
@@ -210,6 +214,39 @@ export default function LandingPage() {
             </a>
 
             <div className="ml-auto flex flex-wrap items-center gap-2">
+              <nav aria-label="Landing quick links" className="flex flex-wrap items-center gap-1 mr-1">
+                <Link
+                  href="/dashboard"
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#6a566d] no-underline hover:bg-[#f1dff0]/60 hover:text-[#7a2e7e]"
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  href="/ai-tutor"
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#6a566d] no-underline hover:bg-[#f1dff0]/60 hover:text-[#7a2e7e]"
+                >
+                  Ask Lumi
+                </Link>
+                <Link
+                  href="/help-support"
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#6a566d] no-underline hover:bg-[#f1dff0]/60 hover:text-[#7a2e7e]"
+                >
+                  Help &amp; Support
+                </Link>
+                <Link
+                  href="/admin"
+                  onClick={(e) => {
+                    if (childSessionLocked) {
+                      e.preventDefault();
+                      setAdminCheckOpen(true);
+                    }
+                  }}
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#6a566d] no-underline hover:bg-[#f1dff0]/60 hover:text-[#7a2e7e]"
+                >
+                  Admin
+                </Link>
+              </nav>
+
               <label htmlFor="landing-lang" className="sr-only">
                 {tCommon("languageLabel")}
               </label>
@@ -227,6 +264,12 @@ export default function LandingPage() {
                 ))}
               </select>
 
+              <Link
+                href="/register"
+                className="inline-flex items-center rounded-xl border border-[#ead8e8] bg-white px-3.5 py-2 text-sm font-semibold text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
+              >
+                {t("nav.register")}
+              </Link>
               <Link
                 href="/login"
                 className="inline-flex items-center rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-4 py-2 text-[0.95rem] font-semibold text-white no-underline transition-opacity hover:opacity-95 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300]"
@@ -582,6 +625,17 @@ export default function LandingPage() {
           </p>
         </div>
       </footer>
+
+      <GrownUpCheckModal
+        open={adminCheckOpen}
+        targetLabel="Admin Analytics"
+        onCancel={() => setAdminCheckOpen(false)}
+        onVerified={() => {
+          setAdminCheckOpen(false);
+          unlockChildSession();
+          router.push("/admin");
+        }}
+      />
     </div>
   );
 }

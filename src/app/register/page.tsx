@@ -23,6 +23,8 @@ import homeFamilyImg from "@assets/image copy 4.png";
 import { useTranslations } from "next-intl";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { QuickExitButton } from "@/components/landing/QuickExitCover";
+import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
+import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import {
   RegisterPathKey,
   RegistrationFlow,
@@ -53,16 +55,42 @@ export default function RegisterPage() {
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tLanding = useTranslations("landing");
+  const { childSessionLocked, unlockChildSession } = useSafeSteps();
 
   const [selectedPath, setSelectedPath] = useState<RegisterPathKey | null>(null);
   const [adultsExpanded, setAdultsExpanded] = useState(false);
+  const [pendingPath, setPendingPath] = useState<RegisterPathKey | "expand-adults" | null>(null);
 
-  const handleQueryPath = React.useCallback((path: RegisterPathKey) => {
+  const openPath = React.useCallback((path: RegisterPathKey) => {
     setSelectedPath(path);
     if (path === "adult-campus" || path === "adult-family") {
       setAdultsExpanded(true);
+    } else {
+      setAdultsExpanded(false);
     }
   }, []);
+
+  const requestPathSelection = React.useCallback(
+    (path: RegisterPathKey) => {
+      if (childSessionLocked && path !== "child") {
+        setPendingPath(path);
+        return;
+      }
+      openPath(path);
+    },
+    [childSessionLocked, openPath]
+  );
+
+  const handleQueryPath = React.useCallback(
+    (path: RegisterPathKey) => {
+      if (childSessionLocked && path !== "child") {
+        setPendingPath(path);
+        return;
+      }
+      openPath(path);
+    },
+    [childSessionLocked, openPath]
+  );
 
   return (
     <div className="min-h-screen bg-[#fdf8fc] text-[#2b1a2e] antialiased">
@@ -84,14 +112,26 @@ export default function RegisterPage() {
             <LanguageSelector variant="select" showIcon={false} />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#ead8e8] bg-white px-3.5 py-2 text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#ead8e8] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
             >
               <ArrowLeft className="h-4 w-4" />
               {tCommon("backToHome")}
             </Link>
             <Link
+              href="/dashboard"
+              className="inline-block rounded-xl border border-[#ead8e8] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
+            >
+              Dashboard
+            </Link>
+            <Link
+              href="/help-support"
+              className="inline-block rounded-xl border border-[#ead8e8] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
+            >
+              Help &amp; Support
+            </Link>
+            <Link
               href="/login"
-              className="inline-block rounded-xl border border-[#ead8e8] bg-white px-3.5 py-2 text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
+              className="inline-block rounded-xl border border-[#ead8e8] bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
             >
               {tLanding("nav.login")}
             </Link>
@@ -154,12 +194,12 @@ export default function RegisterPage() {
                     Little Learners
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#6a566d]">
-                    Parent or guardian registers using their phone and creates one or more child
-                    profiles with a Family PIN.
+                    Create playful anonymous child nickname profile(s) with avatar and storybook
+                    path — no personal details or passwords needed.
                   </p>
                 </div>
                 <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#7a2e7e]">
-                  <span>Register as Parent / Guardian</span>
+                  <span>Set Up Child Profile</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </button>
@@ -167,10 +207,7 @@ export default function RegisterPage() {
               {/* 2. Know Your Rights */}
               <button
                 type="button"
-                onClick={() => {
-                  setAdultsExpanded(false);
-                  setSelectedPath("teen");
-                }}
+                onClick={() => requestPathSelection("teen")}
                 className="group flex flex-col justify-between rounded-[22px] border border-[#ead8e8] bg-white p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#7a2e7e] hover:shadow-[0_10px_24px_rgba(122,46,126,0.12)]"
               >
                 <div>
@@ -193,12 +230,12 @@ export default function RegisterPage() {
                     Know Your Rights
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#6a566d]">
-                    Independent teen registration with private progress control and guardian contact
-                    setup. No National ID required.
+                    Anonymous teen profile setup with age bracket and age-isolated youth learning.
+                    Zero personal data collected.
                   </p>
                 </div>
                 <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#7a2e7e]">
-                  <span>Register Teen Profile</span>
+                  <span>Set Up Teen Profile</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </button>
@@ -207,7 +244,13 @@ export default function RegisterPage() {
               <button
                 type="button"
                 aria-expanded={adultsExpanded}
-                onClick={() => setAdultsExpanded(true)}
+                onClick={() => {
+                  if (childSessionLocked) {
+                    setPendingPath("expand-adults");
+                    return;
+                  }
+                  setAdultsExpanded(true);
+                }}
                 className={`group flex flex-col justify-between rounded-[22px] border bg-white p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#7a2e7e] hover:shadow-[0_10px_24px_rgba(122,46,126,0.12)] ${adultsExpanded
                     ? "border-[#7a2e7e] ring-2 ring-[#7a2e7e]/20"
                     : "border-[#ead8e8]"
@@ -276,7 +319,7 @@ export default function RegisterPage() {
                   <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <button
                       type="button"
-                      onClick={() => setSelectedPath("adult-campus")}
+                      onClick={() => requestPathSelection("adult-campus")}
                       className="flex flex-col justify-between rounded-2xl border border-[#ead8e8] p-5 text-left transition-all hover:border-[#0e7c86] hover:bg-[#e0f3f4]/25"
                     >
                       <div>
@@ -308,7 +351,7 @@ export default function RegisterPage() {
 
                     <button
                       type="button"
-                      onClick={() => setSelectedPath("adult-family")}
+                      onClick={() => requestPathSelection("adult-family")}
                       className="flex flex-col justify-between rounded-2xl border border-[#ead8e8] p-5 text-left transition-all hover:border-[#7a2e7e] hover:bg-[#f1dff0]/30"
                     >
                       <div>
@@ -372,6 +415,26 @@ export default function RegisterPage() {
           </Link>
         </div>
       </main>
+
+      <GrownUpCheckModal
+        open={pendingPath !== null}
+        targetLabel={
+          pendingPath === "teen"
+            ? "Know Your Rights (Ages 11–18)"
+            : "Adults (Ages 18+) Registration"
+        }
+        onCancel={() => setPendingPath(null)}
+        onVerified={() => {
+          const next = pendingPath;
+          setPendingPath(null);
+          unlockChildSession();
+          if (next === "expand-adults") {
+            setAdultsExpanded(true);
+          } else if (next) {
+            openPath(next);
+          }
+        }}
+      />
     </div>
   );
 }

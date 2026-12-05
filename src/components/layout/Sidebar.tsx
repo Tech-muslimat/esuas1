@@ -23,12 +23,14 @@ import {
   UserCheck,
   ShieldAlert,
   BarChart3,
+  Home,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { AGE_CONFIGS } from "@/lib/age-config";
 import { useTranslations } from "next-intl";
 import { AgeGroup } from "@/types/dashboard";
+import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
 
 function getNavItemsForAge(
   ageGroup: AgeGroup,
@@ -80,10 +82,17 @@ export function Sidebar() {
     mobileMenuOpen,
     setMobileMenuOpen,
     logout,
+    childSessionLocked,
+    unlockChildSession,
   } = useSafeSteps();
 
-  const isRoleRoute = ROLE_ITEMS.some((i) => pathname.startsWith(i.href));
+  const visibleRoleItems =
+    ageGroup === "adult"
+      ? ROLE_ITEMS
+      : ROLE_ITEMS.filter((item) => item.href === "/accessibility");
+  const isRoleRoute = visibleRoleItems.some((i) => pathname.startsWith(i.href));
   const [moreOpen, setMoreOpen] = useState(isRoleRoute);
+  const [grownUpCheckOpen, setGrownUpCheckOpen] = useState(false);
 
   const ageConfig = AGE_CONFIGS[ageGroup];
   const navItems = getNavItemsForAge(ageGroup, (k) => t(k));
@@ -169,7 +178,7 @@ export function Sidebar() {
               );
             })}
 
-            {!collapsed && ageGroup !== "child" && (
+            {!collapsed ? (
               <div className="pt-2">
                 <button
                   type="button"
@@ -187,7 +196,7 @@ export function Sidebar() {
 
                 {moreOpen && (
                   <div className="mt-1 space-y-1 pl-2">
-                    {ROLE_ITEMS.map((item) => {
+                    {visibleRoleItems.map((item) => {
                       const Icon = item.icon;
                       const active = isActive(item.href);
                       return (
@@ -209,6 +218,28 @@ export function Sidebar() {
                     })}
                   </div>
                 )}
+              </div>
+            ) : (
+              <div className="pt-2 border-t border-border/60 space-y-1">
+                {visibleRoleItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      title={t(item.key)}
+                      className={cn(
+                        "flex items-center justify-center rounded-xl px-2 py-2 text-sm transition-colors",
+                        active
+                          ? "bg-primary/15 text-primary"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      )}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </nav>
@@ -232,10 +263,27 @@ export function Sidebar() {
             </div>
           )}
 
+          <Link
+            href="/"
+            onClick={() => isMobile && setMobileMenuOpen(false)}
+            className={cn(
+              "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors",
+              collapsed && "justify-center px-2"
+            )}
+            title="Home"
+          >
+            <Home className="h-4 w-4 shrink-0" />
+            {!collapsed && <span>Home Page</span>}
+          </Link>
+
           <button
             type="button"
             onClick={() => {
               if (isMobile) setMobileMenuOpen(false);
+              if (ageGroup === "child" && childSessionLocked) {
+                setGrownUpCheckOpen(true);
+                return;
+              }
               logout();
               router.push("/login");
             }}
@@ -286,6 +334,18 @@ export function Sidebar() {
           </div>
         )}
       </AnimatePresence>
+
+      <GrownUpCheckModal
+        open={grownUpCheckOpen}
+        targetLabel="switch learning profiles"
+        onCancel={() => setGrownUpCheckOpen(false)}
+        onVerified={() => {
+          setGrownUpCheckOpen(false);
+          unlockChildSession();
+          logout();
+          router.push("/login");
+        }}
+      />
     </>
   );
 }

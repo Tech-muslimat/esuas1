@@ -5,14 +5,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { Sidebar } from "./Sidebar";
 import { TopNav } from "./TopNav";
-import { PasscodeGateModal } from "@/components/interactive/PasscodeGateModal";
 import { QuickExitProvider } from "@/components/landing/QuickExitCover";
 import { PwaInstallBanner } from "@/components/layout/PwaInstallBanner";
+import { isRouteAllowedForAge } from "@/lib/age-access";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isLoggedOut } = useSafeSteps();
+  const { isLoggedOut, ageGroup, childSessionLocked } = useSafeSteps();
 
   const normalizedPath =
     pathname === "/" ? "/" : pathname?.replace(/\/+$/, "") ?? "";
@@ -22,6 +22,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     normalizedPath === "/register";
   const isAdminRoute =
     normalizedPath === "/admin" || normalizedPath.startsWith("/admin/");
+  const isAgeRestricted =
+    (!isPublicRoute &&
+      !isAdminRoute &&
+      !isLoggedOut &&
+      !isRouteAllowedForAge(ageGroup, normalizedPath)) ||
+    (isAdminRoute && childSessionLocked);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
@@ -47,8 +53,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isPublicRoute && !isAdminRoute && isLoggedOut) {
       router.replace("/login");
+      return;
     }
-  }, [isAdminRoute, isPublicRoute, isLoggedOut, router]);
+    if (isAgeRestricted) {
+      router.replace("/dashboard");
+    }
+  }, [isAdminRoute, isAgeRestricted, isPublicRoute, isLoggedOut, router]);
+
+  if (isAgeRestricted) {
+    return (
+      <QuickExitProvider>
+        <div className="min-h-screen bg-background flex items-center justify-center p-4 text-sm text-muted-foreground">
+          Opening your learning space...
+        </div>
+      </QuickExitProvider>
+    );
+  }
 
   if (isPublicRoute || isAdminRoute) {
     return (
@@ -79,7 +99,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             {children}
           </main>
         </div>
-        <PasscodeGateModal />
         <PwaInstallBanner />
       </div>
     </QuickExitProvider>
