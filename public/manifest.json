@@ -1,0 +1,10 @@
+{
+  "name": "እሷስ & Family Club",
+  "short_name": "እሷስ",
+  "description": "Offline-first GBV prevention, safety, respect, and consent learning platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdf8fc",
+  "theme_color": "#7a2e7e",
+  "icons": []
+}
