@@ -25,7 +25,7 @@ export function LanguageSelector({
   if (variant === "cards") {
     return (
       <div
-        className={cn("grid grid-cols-2 sm:grid-cols-4 gap-2.5", className)}
+        className={cn("grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5", className)}
         role="radiogroup"
         aria-label={t("selectLanguage")}
       >

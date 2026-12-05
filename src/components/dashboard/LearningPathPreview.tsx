@@ -6,17 +6,22 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Check, Lock, Play, Sparkles, ChevronRight, Info, Clock } from "lucide-react";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
+import { getUiDictionary } from "@/data/translations/ui";
+import { getExtraUi } from "@/data/translations/ui-extra";
 import { CHILD_PATH_META } from "@/data/child-paths";
 import { AGE_CONFIGS } from "@/lib/age-config";
 import { LessonItem } from "@/types/dashboard";
 import { cn } from "@/lib/utils";
+import { ChildPathIcon } from "@/components/dashboard/Illustrations";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export function LearningPathPreview({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
-  const { profile, ageGroup, activeChild } = useSafeSteps();
+  const { profile, ageGroup, activeChild, locale } = useSafeSteps();
+  const ui = getUiDictionary(locale).dashboards;
+  const extra = getExtraUi(locale);
   const cfg = AGE_CONFIGS[ageGroup];
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
 
@@ -76,11 +81,7 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
           : profile.lessons.filter((l) => l.moduleId === lesson.moduleId);
       const idx = scopeList.findIndex((l) => l.id === lesson.id);
       const prevLesson = idx > 0 ? scopeList[idx - 1] : null;
-      setLockedNotice(
-        prevLesson
-          ? `Complete "${prevLesson.title}"'s quiz to unlock "${lesson.title}".`
-          : `Complete the previous lesson's quiz to unlock "${lesson.title}".`
-      );
+      setLockedNotice(extra.childUnlockPrevNotice(prevLesson?.title, lesson.title));
       return;
     }
     setLockedNotice(null);
@@ -162,14 +163,14 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
                       )}
                     >
                       {lesson.learningPathScope === "girls"
-                        ? "Girls' Path"
+                        ? extra.childGirlsPathShort
                         : lesson.learningPathScope === "boys"
-                        ? "Boys' Path"
-                        : "Shared Core"}
+                        ? extra.childBoysPathShort
+                        : extra.pathSharedCoreTag}
                     </span>
                   )}
                   {isCurrent && (
-                    <Badge className="text-[10px] py-0 px-2">Active</Badge>
+                    <Badge className="text-[10px] py-0 px-2">{ui.active}</Badge>
                   )}
                 </div>
                 <p className="font-display text-sm sm:text-base font-semibold text-foreground truncate">
@@ -179,15 +180,15 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
                 </p>
                 <p className="text-xs text-muted-foreground inline-flex items-center gap-2">
                   <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3 w-3" /> {lesson.durationMinutes} min
+                    <Clock className="h-3 w-3" /> {lesson.durationMinutes} {extra.childMinLabel}
                   </span>
                   <span>•</span>
                   <span>
                     {isCompleted
-                      ? "Completed"
+                      ? extra.childCompletedBadge
                       : isCurrent
-                      ? `${lesson.progressPercent}% complete`
-                      : "Quiz-locked"}
+                      ? `${lesson.progressPercent}${extra.pathCompleteSuffix}`
+                      : extra.childQuizLocked}
                   </span>
                 </p>
               </div>
@@ -246,28 +247,37 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
       >
         <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border/50 bg-muted/20 pb-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
-              {ageGroup === "child"
-                ? activePathMeta
-                  ? `${activePathMeta.emoji} ${activePathMeta.title}`
-                  : "Shared Safety Foundation"
-                : ageGroup === "adult"
-                ? "Structured Curriculum"
-                : "GBV Prevention Path"}
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-primary">
+              {ageGroup === "child" ? (
+                <>
+                  <ChildPathIcon path={activeChild?.learningPath} className="h-3.5 w-3.5" />
+                  <span>
+                    {activeChild?.learningPath === "girls"
+                      ? ui.girlsPathTitle
+                      : activeChild?.learningPath === "boys"
+                      ? ui.boysPathTitle
+                      : ui.sharedFoundationTitle}
+                  </span>
+                </>
+              ) : ageGroup === "adult" ? (
+                extra.pathStructuredCurriculum
+              ) : (
+                extra.pathGbvPrevention
+              )}
             </p>
             <CardTitle className="text-lg mt-0.5">
               {ageGroup === "child" && activeChild
-                ? `${activeChild.nickname}'s ${activePathMeta ? activePathMeta.badgeLabel : "Story"} Path`
+                ? `${activeChild.nickname} · ${activePathMeta ? (activeChild.learningPath === "girls" ? extra.childGirlsPathShort : extra.childBoysPathShort) : `${extra.pathStoryFallback} ${extra.pathSuffixLabel}`}`
                 : cfg.pathTitle}
             </CardTitle>
             <CardDescription className="text-xs mt-0.5">
-              {completedCount} of {profile.lessons.length} milestones completed
+              {completedCount} {extra.ofConnector} {profile.lessons.length} {extra.pathMilestonesCompletedSuffix}
             </CardDescription>
           </div>
           {compact && (
             <Button variant="outline" size="sm" asChild className="rounded-xl">
               <Link href="/learning-path">
-                Full Path
+                {extra.pathFullPath}
                 <ChevronRight className="h-4 w-4" />
               </Link>
             </Button>
@@ -282,7 +292,7 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
                 {lockedNotice}
               </span>
               <button type="button" onClick={() => setLockedNotice(null)} className="underline">
-                Dismiss
+                {extra.childDismiss}
               </button>
             </div>
           )}
@@ -291,12 +301,13 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
             <div className="space-y-6">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
-                  <h4 className="font-display text-sm font-bold text-foreground">
-                    🌱 Shared Safety Foundation
+                  <h4 className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-foreground">
+                    <ChildPathIcon className="h-4 w-4 text-eswas-teal" />
+                    <span>{ui.sharedFoundationTitle}</span>
                   </h4>
                   <span className="text-xs text-muted-foreground">
                     {sharedGroupLessons.filter((l) => l.status === "completed").length}/
-                    {sharedGroupLessons.length} done
+                    {sharedGroupLessons.length} {extra.childDoneShort}
                   </span>
                 </div>
                 {renderTimelineList(sharedGroupLessons)}
@@ -305,12 +316,17 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
               {pathGroupLessons.length > 0 && activePathMeta && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
-                    <h4 className="font-display text-sm font-bold text-foreground">
-                      {activePathMeta.emoji} {activePathMeta.title}
+                    <h4 className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-foreground">
+                      <ChildPathIcon path={activeChild?.learningPath} className="h-4 w-4 text-primary" />
+                      <span>
+                        {activeChild?.learningPath === "girls"
+                          ? ui.girlsPathTitle
+                          : ui.boysPathTitle}
+                      </span>
                     </h4>
                     <span className="text-xs text-muted-foreground">
                       {pathGroupLessons.filter((l) => l.status === "completed").length}/
-                      {pathGroupLessons.length} done
+                      {pathGroupLessons.length} {extra.childDoneShort}
                     </span>
                   </div>
                   {renderTimelineList(pathGroupLessons)}
@@ -327,7 +343,7 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
                     </h4>
                     <span className="text-xs font-semibold text-muted-foreground">
                       {mod.lessons.filter((l) => l.status === "completed").length}/
-                      {mod.lessons.length} done
+                      {mod.lessons.length} {extra.childDoneShort}
                     </span>
                   </div>
                   {renderTimelineList(mod.lessons)}

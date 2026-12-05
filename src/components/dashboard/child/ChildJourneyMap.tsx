@@ -10,8 +10,12 @@ import {
   Lock,
   Play,
   Sparkles,
+  Star,
   Trophy,
 } from "lucide-react";
+import { useSafeSteps } from "@/hooks/useSafeStepsStore";
+import { getUiDictionary } from "@/data/translations/ui";
+import { getExtraUi } from "@/data/translations/ui-extra";
 import { cn } from "@/lib/utils";
 import { LessonItem } from "@/types/dashboard";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +46,9 @@ export function ChildJourneyMap({
   headerSubtitle?: string;
   onSelectLesson: (lesson: LessonItem) => void;
 }) {
+  const { locale } = useSafeSteps();
+  const ui = getUiDictionary(locale).dashboards;
+  const extra = getExtraUi(locale);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
 
   const moduleGroups = useMemo<ModuleGroup[]>(() => {
@@ -74,11 +81,7 @@ export function ChildJourneyMap({
         (l) => (l.learningPathScope ?? "shared") === (lesson.learningPathScope ?? "shared")
       );
       const prevTitle = findPreviousLessonTitle(scopeLessons, lesson.id);
-      setLockedNotice(
-        prevTitle
-          ? `Pass "${prevTitle}"'s quiz first to unlock "${lesson.title}".`
-          : `Complete the previous story's quiz to unlock "${lesson.title}".`
-      );
+      setLockedNotice(extra.childUnlockPrevNotice(prevTitle, lesson.title));
       return;
     }
     setLockedNotice(null);
@@ -119,7 +122,7 @@ export function ChildJourneyMap({
               : "border-eswas-plum/30 bg-eswas-lavender/60 text-eswas-plum"
           )}
         >
-          {lessons.filter((l) => l.status === "completed").length}/{lessons.length} Completed
+          {lessons.filter((l) => l.status === "completed").length}/{lessons.length} {extra.childCompletedBadge}
         </Badge>
       </div>
 
@@ -134,7 +137,7 @@ export function ChildJourneyMap({
             onClick={() => setLockedNotice(null)}
             className="underline font-semibold"
           >
-            Dismiss
+            {extra.childDismiss}
           </button>
         </div>
       )}
@@ -153,7 +156,7 @@ export function ChildJourneyMap({
               className={cn(
                 "rounded-3xl border-2 overflow-hidden shadow-soft",
                 moduleDone
-                  ? "border-secondary/40 bg-gradient-to-b from-eswas-tealTint/35 to-white"
+                  ? "border-secondary/40 bg-[#f4fbfb]"
                   : isBoys
                   ? "border-eswas-teal/25 bg-white"
                   : "border-eswas-plum/20 bg-white"
@@ -188,9 +191,14 @@ export function ChildJourneyMap({
                   </h4>
                 </div>
                 <Badge variant={moduleDone ? "success" : "outline"} className="text-[11px]">
-                  {moduleDone
-                    ? "Module Star Earned ★"
-                    : `${completedInModule}/${group.lessons.length} Lessons`}
+                  {moduleDone ? (
+                    <span className="inline-flex items-center gap-1">
+                      <Star className="h-3 w-3 fill-current" />
+                      {ui.moduleBadgeDone}
+                    </span>
+                  ) : (
+                    `${completedInModule}/${group.lessons.length} ${ui.lessonsLabel}`
+                  )}
                 </Badge>
               </div>
 
@@ -285,12 +293,12 @@ export function ChildJourneyMap({
                                       isBoys ? "bg-eswas-teal text-white" : ""
                                     )}
                                   >
-                                    Start Here
+                                    {extra.childStartHere}
                                   </Badge>
                                 )}
                                 {isCompleted && (
                                   <Badge variant="success" className="text-[10px] py-0 px-2">
-                                    Completed
+                                    {extra.childCompletedBadge}
                                   </Badge>
                                 )}
                               </div>
@@ -302,7 +310,7 @@ export function ChildJourneyMap({
                               </p>
                               <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground pt-0.5">
                                 <span className="inline-flex items-center gap-1">
-                                  <Clock className="h-3 w-3" /> {lesson.durationMinutes} min
+                                  <Clock className="h-3 w-3" /> {lesson.durationMinutes} {extra.childMinLabel}
                                 </span>
                                 <span>•</span>
                                 <span className="inline-flex items-center gap-1 font-semibold text-eswas-coral">
@@ -333,8 +341,8 @@ export function ChildJourneyMap({
                       <Award className="h-4 w-4 shrink-0" />
                     )}
                     {moduleDone
-                      ? `Celebration! You finished ${group.moduleTitle} and added 🍬 1 Candy + its Module Star!`
-                      : `Complete all ${group.lessons.length} stories in this module to earn 🍬 1 Candy & its Module Star badge.`}
+                      ? `${ui.moduleDonePrefix} (${group.moduleTitle})`
+                      : ui.moduleTodoPrefix}
                   </span>
                 </div>
               </CardContent>

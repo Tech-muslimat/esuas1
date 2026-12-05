@@ -3,6 +3,7 @@ import enMessages from "../../messages/en.json";
 import amMessages from "../../messages/am.json";
 import omMessages from "../../messages/om.json";
 import soMessages from "../../messages/so.json";
+import tiMessages from "../../messages/ti.json";
 
 export type AppMessages = typeof enMessages;
 
@@ -46,6 +47,13 @@ export const LOCALE_OPTIONS: LocaleOption[] = [
     englishName: "Somali",
     reviewStatus: "needs_native_review",
   },
+  {
+    code: "ti",
+    language: "Tigrinya",
+    nativeName: "ትግርኛ",
+    englishName: "Tigrinya",
+    reviewStatus: "needs_native_review",
+  },
 ];
 
 export const SUPPORTED_LANGUAGES: SupportedLanguage[] = LOCALE_OPTIONS.map(
@@ -59,6 +67,7 @@ const RAW_MESSAGES: Record<LocaleCode, unknown> = {
   am: amMessages,
   om: omMessages,
   so: soMessages,
+  ti: tiMessages,
 };
 
 function mergeWithFallback<T extends Record<string, unknown>>(
@@ -99,6 +108,7 @@ export const MESSAGES_BY_LOCALE: Record<LocaleCode, AppMessages> = {
   am: mergeWithFallback(enMessages as unknown as Record<string, unknown>, RAW_MESSAGES.am) as AppMessages,
   om: mergeWithFallback(enMessages as unknown as Record<string, unknown>, RAW_MESSAGES.om) as AppMessages,
   so: mergeWithFallback(enMessages as unknown as Record<string, unknown>, RAW_MESSAGES.so) as AppMessages,
+  ti: mergeWithFallback(enMessages as unknown as Record<string, unknown>, RAW_MESSAGES.ti) as AppMessages,
 };
 
 export function getMessages(locale: LocaleCode): AppMessages {
@@ -116,6 +126,9 @@ export function languageToLocale(language?: string | null): LocaleCode {
     case "Somali":
     case "so":
       return "so";
+    case "Tigrinya":
+    case "ti":
+      return "ti";
     default:
       return "en";
   }
@@ -132,6 +145,9 @@ export function localeToLanguage(locale?: string | null): SupportedLanguage {
     case "so":
     case "Somali":
       return "Somali";
+    case "ti":
+    case "Tigrinya":
+      return "Tigrinya";
     default:
       return "English";
   }
@@ -148,7 +164,7 @@ export function detectBrowserLocale(): LocaleCode {
     : [navigator.language];
   for (const raw of candidates) {
     const code = raw?.toLowerCase().split("-")[0];
-    if (code === "am" || code === "om" || code === "so" || code === "en") {
+    if (code === "am" || code === "om" || code === "so" || code === "ti" || code === "en") {
       return code;
     }
   }
@@ -168,6 +184,8 @@ export function getSpeechLangCode(language: SupportedLanguage): string {
       return "om-ET";
     case "Somali":
       return "so-SO";
+    case "Tigrinya":
+      return "ti-ET";
     default:
       return "en-US";
   }
@@ -220,6 +238,15 @@ export const LANGUAGE_STRINGS: Record<SupportedLanguage, LocalizedStrings> = {
     meetCompanion: soMessages.dashboard.askCompanion,
     helpAndSupport: soMessages.sidebar.helpSupport,
     accessibilityLabel: soMessages.topnav.accessibilityCenter,
+  },
+  Tigrinya: {
+    greetingPrefix: tiMessages.topnav.greetingPrefix,
+    tagline: tiMessages.sidebar.tagline,
+    welcomeHeadline: "ናብ ፍልጠትን ውሕስነትን ዝወስድ ጉዕዞኻ ኣብዚ ይጅምር።",
+    continueLearning: tiMessages.dashboard.continueStory,
+    meetCompanion: tiMessages.dashboard.askCompanion,
+    helpAndSupport: tiMessages.sidebar.helpSupport,
+    accessibilityLabel: tiMessages.topnav.accessibilityCenter,
   },
 };
 

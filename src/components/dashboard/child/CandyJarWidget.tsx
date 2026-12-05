@@ -3,6 +3,9 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Award, Candy, Sparkles } from "lucide-react";
+import { useSafeSteps } from "@/hooks/useSafeStepsStore";
+import { getUiDictionary } from "@/data/translations/ui";
+import { getExtraUi } from "@/data/translations/ui-extra";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +43,9 @@ export function CandyJarWidget({
   variant?: "girls" | "boys" | "shared";
   childName?: string;
 }) {
+  const { locale } = useSafeSteps();
+  const ui = getUiDictionary(locale).dashboards;
+  const extra = getExtraUi(locale);
   const safeGoal = Math.max(1, totalGoalCandies);
   const fillPct = Math.min(100, Math.round((totalCandies / safeGoal) * 100));
   const visibleCandies = CANDY_POSITIONS.slice(
@@ -56,8 +62,8 @@ export function CandyJarWidget({
       className={cn(
         "rounded-3xl border-2 shadow-soft overflow-hidden",
         isBoys
-          ? "border-eswas-teal/30 bg-gradient-to-br from-[#e0f3f4]/55 via-white to-[#fdf8fc]"
-          : "border-eswas-plum/25 bg-gradient-to-br from-[#f6e9f4]/65 via-white to-[#fde6df]/40"
+          ? "border-eswas-teal/30 bg-[#f4fbfb]"
+          : "border-eswas-plum/25 bg-[#fdf8fc]"
       )}
     >
       <CardContent className="p-5 space-y-4">
@@ -70,15 +76,15 @@ export function CandyJarWidget({
               )}
             >
               <Candy className="h-3.5 w-3.5" />
-              Reward Jar
+              {ui.rewardJarTag}
             </span>
             <h3 className="font-display text-base sm:text-lg font-bold text-foreground">
-              {childName ? `${childName}'s Candy Jar` : "My Candy Jar"}
+              {childName ? `${childName}${ui.candyJarSuffix}` : ui.myCandyJar}
             </h3>
           </div>
           <Badge variant="amber" className="font-bold text-xs px-2.5 py-1">
             <Sparkles className="h-3 w-3" />
-            {totalCandies} {totalCandies === 1 ? "Candy" : "Candies"}
+            {totalCandies} {totalCandies === 1 ? ui.candySingular : ui.candiesLabel}
           </Badge>
         </div>
 
@@ -179,7 +185,7 @@ export function CandyJarWidget({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-foreground">
-                  Jar Progress ({totalCandies}/{safeGoal})
+                  {extra.childJarProgress} ({totalCandies}/{safeGoal})
                 </span>
                 <span className="font-bold text-primary">{fillPct}%</span>
               </div>
@@ -189,20 +195,17 @@ export function CandyJarWidget({
             <div className="rounded-2xl bg-white/90 border border-border/70 p-3 space-y-1.5 text-xs">
               <p className="font-semibold text-foreground flex items-center gap-1.5">
                 <Award className="h-3.5 w-3.5 text-eswas-coral shrink-0" />
-                {completedModulesCount}/{totalModulesCount} Module Stars Earned
+                {completedModulesCount}/{totalModulesCount} {ui.moduleBadgeDone}
               </p>
               <p className="text-muted-foreground leading-snug">
                 {candiesToNextMilestone > 0 && totalCandies < safeGoal
-                  ? `${candiesToNextMilestone} more ${
-                      candiesToNextMilestone === 1 ? "module" : "modules"
-                    } to reach ${nextMilestoneTarget} candies!`
-                  : "Every finished module drops a new candy in your jar!"}
+                  ? extra.childJarMoreModules(candiesToNextMilestone, nextMilestoneTarget)
+                  : extra.childJarEveryFinished}
               </p>
             </div>
 
             <p className="text-[11px] text-muted-foreground leading-snug">
-              Finish every lesson in a module to earn 1 candy in your jar. You can retry quizzes
-              anytime—mistakes never take candies away!
+              {extra.childJarFooterHint}
             </p>
           </div>
         </div>

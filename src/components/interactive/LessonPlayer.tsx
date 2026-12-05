@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { LessonItem } from "@/types/dashboard";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
+import { getSpeechLangCode } from "@/lib/i18n";
+import { getUiDictionary } from "@/data/translations/ui";
 import { speakText, stopSpeaking } from "@/lib/speech";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -37,6 +39,7 @@ export function LessonPlayer({
 }: LessonPlayerProps) {
   const {
     profile,
+    locale,
     selectedTeenRegion,
     accessibility,
     completeLessonQuiz,
@@ -44,6 +47,8 @@ export function LessonPlayer({
     updateLessonProgress,
     savePrivateReflection,
   } = useSafeSteps();
+  const ui = getUiDictionary(locale).lessonPlayer;
+  const speechLang = getSpeechLangCode(accessibility.language);
 
   const [phase, setPhase] = useState<"learn" | "activity" | "quiz" | "passed">("learn");
   const [slideIdx, setSlideIdx] = useState(0);
@@ -76,7 +81,7 @@ export function LessonPlayer({
       : phase === "activity"
       ? 3
       : Math.min(2, slideIdx);
-  const childSteps = ["Story", "Learn", "Explore", "Choose", "Quiz", "Remember", "Reward"];
+  const childSteps = ui.childSteps;
 
   const teenStepIndex =
     phase === "passed"
@@ -86,7 +91,7 @@ export function LessonPlayer({
       : phase === "activity"
       ? 3
       : Math.min(2, slideIdx);
-  const teenSteps = ["Situation", "Learn", "Explore", "Decision", "Quiz", "Remember", "Safe Help"];
+  const teenSteps = ui.teenSteps;
 
   const adultStepIndex =
     phase === "passed"
@@ -96,15 +101,7 @@ export function LessonPlayer({
       : phase === "activity"
       ? 3
       : Math.min(2, slideIdx);
-  const adultSteps = [
-    "Scenario",
-    "Issue",
-    "Rights",
-    "Activity",
-    "Action Steps",
-    "Assessment",
-    "Resources",
-  ];
+  const adultSteps = ui.adultSteps;
 
   const regionalAdaptation = isTeen
     ? lesson.regionalAdaptations?.[selectedTeenRegion]
@@ -218,7 +215,7 @@ export function LessonPlayer({
             <div className="rounded-xl border border-primary/20 dark:border-primary/30 bg-muted/60 dark:bg-primary/15 p-3.5 space-y-1.5">
               <p className="text-xs font-semibold uppercase tracking-wider text-primary flex items-center gap-1.5">
                 <BookOpen className="h-3.5 w-3.5" />
-                Learning Objectives
+                {ui.learningObjectives}
               </p>
               <ul className="space-y-1 text-xs text-foreground/90 list-disc list-inside">
                 {lesson.learningObjectives.map((obj) => (
@@ -245,12 +242,14 @@ export function LessonPlayer({
                           accessibility.simpleLanguageMode && currentSlide.simpleBody
                             ? currentSlide.simpleBody
                             : currentSlide.body
-                        }. ${currentSlide.keyTakeaway}`
+                        }. ${currentSlide.keyTakeaway}`,
+                        undefined,
+                        speechLang
                       )
                     }
                   >
                     <Volume2 className="h-3.5 w-3.5 text-primary" />
-                    Listen
+                    {ui.listen}
                   </Button>
                 )}
                 {accessibility.captionsEnabled && (
@@ -261,7 +260,7 @@ export function LessonPlayer({
                     onClick={() => setShowTranscript((v) => !v)}
                   >
                     <Captions className="h-3.5 w-3.5" />
-                    Transcript
+                    {ui.transcript}
                   </Button>
                 )}
               </div>
@@ -270,14 +269,14 @@ export function LessonPlayer({
             {regionalAdaptation && slideIdx === 0 && (
               <div className="rounded-xl border border-secondary/25 bg-eswas-tealTint/50 p-3 text-xs space-y-1">
                 <p className="font-bold text-secondary">
-                  Regional Context Lens ({selectedTeenRegion} — Fictional Draft)
+                  {ui.regionalLensTitle} ({selectedTeenRegion})
                 </p>
                 <p className="text-foreground">
-                  <strong>Characters:</strong> {regionalAdaptation.localNames}.{" "}
+                  <strong>{ui.charactersLabel}</strong> {regionalAdaptation.localNames}.{" "}
                   {regionalAdaptation.contextNote}
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  Draft regional adaptation — pending native translation and regional child-protection review.
+                  {ui.regionalDraftNote}
                 </p>
               </div>
             )}
@@ -286,11 +285,8 @@ export function LessonPlayer({
               <div className="flex items-center gap-3.5 rounded-2xl border border-primary/15 bg-white p-3">
                 <LessonIllustration type={lesson.illustrationType} />
                 <div className="text-xs text-muted-foreground space-y-1">
-                  <p className="font-bold text-foreground">Explore Clue</p>
-                  <p>
-                    Remember: you never have to face an unsafe problem alone—move to safety and
-                    tell a trusted adult!
-                  </p>
+                  <p className="font-bold text-foreground">{ui.exploreClueTitle}</p>
+                  <p>{ui.exploreClueBody}</p>
                 </div>
               </div>
             )}
@@ -302,18 +298,18 @@ export function LessonPlayer({
             </p>
 
             <div className="rounded-xl border border-secondary/25 bg-eswas-tealTint/70 p-3 text-xs sm:text-sm font-medium text-eswas-ink dark:border-secondary/35 dark:bg-secondary/15 dark:text-[#a7f3f8]">
-              Key Takeaway: {currentSlide.keyTakeaway}
+              {ui.keyTakeaway} {currentSlide.keyTakeaway}
             </div>
 
             {lesson.verificationNote && (
               <div className="rounded-xl border border-amber-300/60 bg-amber-50/70 dark:bg-amber-950/30 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200">
-                <strong>Verification Notice:</strong> {lesson.verificationNote}
+                <strong>{ui.verificationNotice}</strong> {lesson.verificationNote}
               </div>
             )}
 
             {showTranscript && (
               <div className="rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground">
-                <strong className="text-foreground">Audio Transcript:</strong> {lesson.transcript}
+                <strong className="text-foreground">{ui.audioTranscript}</strong> {lesson.transcript}
               </div>
             )}
           </div>
@@ -325,11 +321,11 @@ export function LessonPlayer({
               disabled={slideIdx === 0}
               onClick={() => setSlideIdx((s) => Math.max(0, s - 1))}
             >
-              Previous
+              {ui.previous}
             </Button>
             <div className="flex items-center gap-2">
               <Button onClick={handleNextSlide}>
-                {slideIdx + 1 < totalSlides ? "Next Card" : "Interactive Activity"}
+                {slideIdx + 1 < totalSlides ? ui.nextCard : ui.interactiveActivity}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
@@ -342,7 +338,7 @@ export function LessonPlayer({
         <div className="space-y-4">
           <div className="rounded-2xl border border-secondary/25 dark:border-secondary/30 bg-eswas-tealTint/40 dark:bg-secondary/10 p-5 space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
-              Interactive Activity • {lesson.activity.title}
+              {ui.interactiveActivity} • {lesson.activity.title}
             </p>
             <p className="text-sm font-medium text-foreground leading-relaxed">
               {lesson.activity.prompt}
@@ -382,13 +378,13 @@ export function LessonPlayer({
                   rows={3}
                   value={reflectionText}
                   onChange={(e) => setReflectionText(e.target.value)}
-                  placeholder={lesson.activity.reflectionPrompt ?? "Write a private reflection..."}
+                  placeholder={lesson.activity.reflectionPrompt ?? ui.writePrivateReflection}
                   className="w-full rounded-xl border border-input bg-card px-3.5 py-2.5 text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
                     <ShieldCheck className="h-3.5 w-3.5 text-secondary" />
-                    Private to your profile only — never shared with parents or moderators.
+                    {ui.privateNotice}
                   </span>
                   <Button
                     type="button"
@@ -397,7 +393,7 @@ export function LessonPlayer({
                     disabled={!reflectionText.trim()}
                     onClick={handleSaveReflection}
                   >
-                    {reflectionSaved ? "Saved Privately" : "Save Private Reflection"}
+                    {reflectionSaved ? ui.savedPrivately : ui.savePrivateReflection}
                   </Button>
                 </div>
               </div>
@@ -419,7 +415,7 @@ export function LessonPlayer({
 
           <div className="flex items-center justify-between pt-1">
             <Button variant="outline" size="sm" onClick={() => setPhase("learn")}>
-              Back to Lesson
+              {ui.backToLesson}
             </Button>
             <Button
               onClick={() => {
@@ -427,7 +423,7 @@ export function LessonPlayer({
                 updateLessonProgress(lesson.id, 80);
               }}
             >
-              Start Assessment Quiz
+              {ui.startQuiz}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
@@ -440,12 +436,9 @@ export function LessonPlayer({
           <div className="rounded-xl bg-eswas-coralTint/70 dark:bg-accent/15 border border-eswas-coral/35 dark:border-accent/35 px-3.5 py-2.5 text-xs text-[#9b311b] dark:text-[#ffb4a2] space-y-1">
             <p className="inline-flex items-center gap-1.5 font-semibold">
               <Lock className="h-3.5 w-3.5" />
-              Pass this quiz to unlock the next lesson and earn +{lesson.xpReward} XP.
+              {ui.passToUnlockPrefix} +{lesson.xpReward} {ui.xpSuffix}
             </p>
-            <p className="opacity-90">
-              Note: Quiz scores check educational understanding only—never personal safety or
-              experiences.
-            </p>
+            <p className="opacity-90">{ui.quizNote}</p>
           </div>
 
           <div className="space-y-4">
@@ -503,7 +496,7 @@ export function LessonPlayer({
                   </div>
                   {submitted && (
                     <div className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-foreground/90">
-                      <strong>Review:</strong> {q.explanation}
+                      <strong>{ui.reviewPrefix}</strong> {q.explanation}
                     </div>
                   )}
                 </div>
@@ -513,16 +506,16 @@ export function LessonPlayer({
 
           <div className="flex items-center justify-between pt-2">
             <Button variant="ghost" size="sm" onClick={() => setPhase("learn")}>
-              Review Lesson
+              {ui.reviewLesson}
             </Button>
             {submitted && !allCorrect ? (
               <Button variant="secondary" onClick={handleRetryQuiz}>
                 <RotateCcw className="h-4 w-4" />
-                Retry Quiz
+                {ui.retryQuiz}
               </Button>
             ) : (
               <Button disabled={!allAnswered} onClick={handleQuizSubmit}>
-                Check Answers &amp; Unlock
+                {ui.checkAnswersUnlock}
               </Button>
             )}
           </div>
@@ -537,23 +530,20 @@ export function LessonPlayer({
               <p className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4" />
                 {isChild
-                  ? "6. Remember — Your Safe Plan"
+                  ? ui.rememberChild
                   : isTeen
-                  ? "Remember & Safe Action Card"
-                  : "Practical Action Steps & Resources"}
+                  ? ui.rememberTeen
+                  : ui.rememberAdult}
               </p>
               <p className="text-xs sm:text-sm font-medium text-foreground leading-relaxed">
                 {lesson.rememberTakeaway ??
                   lesson.slides[lesson.slides.length - 1]?.keyTakeaway ??
-                  "Move away to a safe place and tell a trusted grown-up or verified support service."}
+                  ui.exploreClueBody}
               </p>
               <ul className="space-y-1 text-xs text-muted-foreground list-disc list-inside">
                 {(
                   lesson.safeActionCard?.steps ??
-                  lesson.safeActionSteps ?? [
-                    "Move to a bright, safe place near trusted adults.",
-                    "Tell a parent, grandparent, teacher, or Safe Helper right away.",
-                  ]
+                  lesson.safeActionSteps ?? [ui.exploreClueBody]
                 ).map((step) => (
                   <li key={step}>{step}</li>
                 ))}
@@ -561,10 +551,10 @@ export function LessonPlayer({
               {!isChild && (
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Button size="sm" variant="outline" asChild>
-                    <Link href="/help-support">Support &amp; Help Guidance</Link>
+                    <Link href="/help-support">{ui.supportGuidanceLink}</Link>
                   </Button>
                   <Button size="sm" variant="ghost" asChild>
-                    <Link href="/rights-laws">Rights &amp; Laws</Link>
+                    <Link href="/rights-laws">{ui.rightsLawsLink}</Link>
                   </Button>
                 </div>
               )}
@@ -576,21 +566,21 @@ export function LessonPlayer({
               {isChild ? <Candy className="h-6 w-6" /> : <CheckCircle2 className="h-6 w-6" />}
             </div>
             <h4 className="font-display text-xl font-bold text-foreground">
-              {isChild ? "7. Reward — Story Completed!" : "Lesson Completed!"}
+              {isChild ? ui.rewardChildTitle : ui.rewardOtherTitle}
             </h4>
             {isChild ? (
               <p className="text-sm font-medium text-foreground">
                 {unlockResult && (unlockResult.candyGained ?? 0) > 0
-                  ? `🍬 Module complete! +${unlockResult.candyGained} Candy dropped into your Candy Jar & +${unlockResult.xpGained} Stars!`
+                  ? `${ui.candyDropped} (+${unlockResult.candyGained}, +${unlockResult.xpGained})`
                   : unlockResult && unlockResult.xpGained > 0
-                  ? `You earned +${unlockResult.xpGained} Stars! Finish all lessons in this module to drop a Candy into your jar.`
-                  : "Great review! Your candies and stars stay safe in your jar."}
+                  ? `+${unlockResult.xpGained} — ${ui.starsEarnedNeedModule}`
+                  : ui.greatReviewChild}
               </p>
             ) : (
               <p className="text-sm text-muted-foreground">
                 {unlockResult && unlockResult.xpGained > 0
-                  ? `You earned +${unlockResult.xpGained} XP and unlocked the next step in your learning path.`
-                  : "Great review! You kept your knowledge sharp."}
+                  ? `+${unlockResult.xpGained} XP — ${ui.xpEarnedOther}`
+                  : ui.greatReviewOther}
               </p>
             )}
 
@@ -598,28 +588,27 @@ export function LessonPlayer({
               <div className="rounded-xl border border-eswas-coral/35 bg-white px-4 py-2.5 text-xs font-bold text-eswas-plum inline-flex items-center gap-2">
                 <Trophy className="h-4 w-4 text-eswas-coral shrink-0" />
                 <span>
-                  Module Complete! You unlocked the Module Star for{" "}
-                  {unlockResult.completedModuleTitle}!
+                  {ui.moduleStarUnlocked} {unlockResult.completedModuleTitle}!
                 </span>
               </div>
             )}
 
             {profile.ageGroup === "child" && (
               <p className="rounded-xl bg-eswas-coralTint dark:bg-accent/15 px-3.5 py-2 text-xs font-medium text-[#9b311b] dark:text-[#ffb4a2]">
-                Weekly Family Mission unlocked in Parent View!
+                {ui.familyMissionUnlocked}
               </p>
             )}
             <div className="flex flex-wrap justify-center gap-2 pt-2">
               {nextPlayableLesson &&
                 (onSelectNextLesson ? (
                   <Button onClick={() => onSelectNextLesson(nextPlayableLesson.id)}>
-                    Next Lesson: {nextPlayableLesson.title}
+                    {ui.nextLessonPrefix} {nextPlayableLesson.title}
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 ) : (
                   <Button asChild>
                     <Link href={`/lessons/${nextPlayableLesson.id}`}>
-                      Next Lesson: {nextPlayableLesson.title}
+                      {ui.nextLessonPrefix} {nextPlayableLesson.title}
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>
@@ -627,18 +616,18 @@ export function LessonPlayer({
               {onFinishClose ? (
                 <Button variant={nextPlayableLesson ? "outline" : "default"} onClick={onFinishClose}>
                   <Sparkles className="h-4 w-4" />
-                  Back to Dashboard
+                  {ui.learningPathBtn}
                 </Button>
               ) : (
                 <>
                   <Button variant={nextPlayableLesson ? "outline" : "default"} asChild>
                     <Link href="/dashboard">
                       <Sparkles className="h-4 w-4" />
-                      Back to Dashboard
+                      {ui.learningPathBtn}
                     </Link>
                   </Button>
                   <Button variant="ghost" asChild>
-                    <Link href="/learning-path">Learning Path</Link>
+                    <Link href="/learning-path">{ui.learningPathBtn}</Link>
                   </Button>
                 </>
               )}

@@ -4,7 +4,7 @@ export type AdultTrack = "campus-work" | "home-family";
 
 export type ChildLearningPath = "girls" | "boys";
 
-export type LocaleCode = "en" | "am" | "om" | "so";
+export type LocaleCode = "en" | "am" | "om" | "so" | "ti";
 
 
 export type EthiopianRegion =
@@ -19,7 +19,8 @@ export type SupportedLanguage =
   | "English"
   | "Amharic"
   | "Afaan Oromoo"
-  | "Somali";
+  | "Somali"
+  | "Tigrinya";
 
 export type LessonStatus = "completed" | "current" | "locked";
 
@@ -233,16 +234,11 @@ export interface TutorMessage {
   sender: "user" | "tutor";
   text: string;
   timestamp: string;
-  sourceMode:
-    | "Simulated Offline RAG"
-    | "Simulated Online Preview"
-    | "Hasab AI Multilingual";
+  sourceMode: "Simulated Offline RAG" | "Simulated Online Preview";
   language?: SupportedLanguage;
   lessonContextTitle?: string;
   sources?: RagSourceCitation[];
   unavailableNotice?: boolean;
-  translatedByHasab?: boolean;
-  warning?: string;
 }
 
 export interface AccessibilitySettings {

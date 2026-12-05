@@ -1,4 +1,5 @@
 import { LessonItem } from "@/types/dashboard";
+import { EXTRA_CAMPUS_WORK_LESSONS, EXTRA_HOME_FAMILY_LESSONS } from "./adult-tracks-extra";
 
 const ADULT_DRAFT_REVIEW =
   "Draft — Pending Legal Review: Specific labor, campus senate, migration agency, and regional mediation directives require verification with qualified Ethiopian legal-aid professionals.";
@@ -658,4 +659,6 @@ export const ADULT_TRACK_LESSONS: LessonItem[] = [
       },
     ],
   },
+  ...EXTRA_CAMPUS_WORK_LESSONS,
+  ...EXTRA_HOME_FAMILY_LESSONS,
 ];

@@ -3,14 +3,18 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ChevronRight, Heart, Play, Sparkles, Volume2 } from "lucide-react";
-import { CHILD_PATH_META } from "@/data/child-paths";
+import { Candy, ChevronRight, Heart, Play, Sparkles, Volume2 } from "lucide-react";
+import { useSafeSteps } from "@/hooks/useSafeStepsStore";
+import { getSpeechLangCode } from "@/lib/i18n";
 import { speakText } from "@/lib/speech";
+import { getUiDictionary } from "@/data/translations/ui";
+import { getExtraUi } from "@/data/translations/ui-extra";
 import { AgeGroupProfile, LessonItem } from "@/types/dashboard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
+  ChildPathIcon,
   MascotIllustration,
   ProgressRing,
 } from "@/components/dashboard/Illustrations";
@@ -21,13 +25,6 @@ import {
   ChildProgressSummaryCard,
   ChildSafeHelpersCard,
 } from "./ChildSharedWidgets";
-
-const CONFIDENCE_PHRASES = [
-  "My voice matters and deserves to be heard.",
-  "My body belongs to me — I can say No anytime.",
-  "Every girl belongs in school, learning and playing safely.",
-  "Asking a trusted adult for help is always brave.",
-];
 
 export function GirlsDashboard({
   profile,
@@ -44,9 +41,12 @@ export function GirlsDashboard({
   };
   onSelectLesson: (lesson: LessonItem) => void;
 }) {
+  const { locale } = useSafeSteps();
+  const ui = getUiDictionary(locale).dashboards;
+  const extra = getExtraUi(locale);
+  const speechLang = getSpeechLangCode(locale);
   const [phraseIdx, setPhraseIdx] = useState<number>(0);
 
-  const meta = CHILD_PATH_META.girls;
   const sharedLessons = profile.lessons.filter(
     (l) => !l.learningPathScope || l.learningPathScope === "shared"
   );
@@ -67,32 +67,33 @@ export function GirlsDashboard({
 
   return (
     <div className="space-y-6">
-      {/* Girls' Personalized Welcome Hero (Plum, Lavender & Coral Palette) */}
+      {/* Girls' Personalized Welcome Hero */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl border border-eswas-plum/20 bg-gradient-to-br from-[#7a2e7e] via-[#98429c] to-[#d9614b] p-6 sm:p-8 text-white shadow-xl"
+        className="relative overflow-hidden rounded-3xl border border-primary bg-primary p-6 sm:p-8 text-white shadow-xl"
       >
-        <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#f6e9f4]/20 blur-3xl" />
         <div className="relative flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-3.5 text-center sm:text-left max-w-xl">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm px-3.5 py-1 text-xs font-bold">
                 <Sparkles className="h-3.5 w-3.5 text-[#ffd5ca]" />
-                {profile.xpTotal} Stars • 🍬 {candySummary.totalCandies} Candies
+                <span>{profile.xpTotal} {ui.starsLabel}</span>
+                <span aria-hidden="true">•</span>
+                <Candy className="h-3.5 w-3.5 text-[#ffd5ca]" />
+                <span>{candySummary.totalCandies} {ui.candiesLabel}</span>
               </div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-[#f6e9f4] px-3 py-1 text-xs font-bold text-[#7a2e7e]">
-                <span>{meta.emoji}</span>
-                <span>{meta.title}</span>
+                <ChildPathIcon path="girls" className="h-3.5 w-3.5" />
+                <span>{ui.girlsPathTitle}</span>
               </div>
             </div>
 
             <h2 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
-              Hi {childName}! Your Voice, Your Strength
+              {ui.girlsHeroTitlePrefix} {childName}! {ui.girlsHeroSuffix}
             </h2>
             <p className="text-sm sm:text-base text-white/95">
-              Grow your confidence, know your body rules, protect your school dreams, and reach
-              trusted adults with <strong>{profile.mascotName}</strong>.
+              {ui.girlsHeroSub} <strong>{profile.mascotName}</strong>.
             </p>
 
             {activeStory && (
@@ -104,7 +105,7 @@ export function GirlsDashboard({
                   onClick={() => onSelectLesson(activeStory)}
                 >
                   <Play className="h-4 w-4 fill-current" />
-                  Play: {activeStory.title}
+                  {ui.playPrefix} {activeStory.title}
                 </Button>
                 <Button
                   variant="outline"
@@ -112,19 +113,20 @@ export function GirlsDashboard({
                   className="rounded-2xl bg-white/15 border-white/30 text-white hover:bg-white/25"
                   onClick={() =>
                     speakText(
-                      `Hi ${childName}! Your voice, your strength. Let's explore a safety story with ${profile.mascotName}!`
+                      extra.childGirlsHeroListen(childName, profile.mascotName),
+                      speechLang
                     )
                   }
                 >
                   <Volume2 className="h-4 w-4" />
-                  Listen
+                  {ui.listenBtn}
                 </Button>
               </div>
             )}
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
-            <ProgressRing value={overallPct} label="Complete" />
+            <ProgressRing value={overallPct} label={ui.completeLabel} />
             <MascotIllustration ageGroup="child" />
           </div>
         </div>
@@ -142,16 +144,16 @@ export function GirlsDashboard({
                   </span>
                   <div>
                     <h3 className="font-display text-base font-bold text-foreground">
-                      Confidence &amp; Self-Worth
+                      {ui.confidenceTitle}
                     </h3>
                     <p className="text-xs text-muted-foreground">
-                      Tap Hear It to practice speaking with a strong, calm voice.
+                      {ui.confidenceSub}
                     </p>
                   </div>
                 </div>
                 <Button variant="outline" size="sm" className="rounded-xl" asChild>
                   <Link href="/learning-path">
-                    Full Story Path
+                    {ui.fullStoryPath}
                     <ChevronRight className="h-4 w-4" />
                   </Link>
                 </Button>
@@ -159,7 +161,7 @@ export function GirlsDashboard({
 
               <div className="rounded-2xl border border-eswas-plum/20 bg-white p-3.5 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs sm:text-sm font-semibold text-eswas-ink">
-                  &ldquo;{CONFIDENCE_PHRASES[phraseIdx]}&rdquo;
+                  &ldquo;{ui.confidencePhrases[phraseIdx % ui.confidencePhrases.length]}&rdquo;
                 </p>
                 <div className="flex items-center gap-2">
                   <Button
@@ -167,9 +169,14 @@ export function GirlsDashboard({
                     size="sm"
                     variant="outline"
                     className="rounded-xl"
-                    onClick={() => speakText(CONFIDENCE_PHRASES[phraseIdx])}
+                    onClick={() =>
+                      speakText(
+                        ui.confidencePhrases[phraseIdx % ui.confidencePhrases.length],
+                        speechLang
+                      )
+                    }
                   >
-                    <Volume2 className="h-3.5 w-3.5" /> Hear It
+                    <Volume2 className="h-3.5 w-3.5" /> {ui.hearIt}
                   </Button>
                   <Button
                     type="button"
@@ -177,10 +184,10 @@ export function GirlsDashboard({
                     variant="ghost"
                     className="rounded-xl text-xs text-eswas-plum"
                     onClick={() =>
-                      setPhraseIdx((prev) => (prev + 1) % CONFIDENCE_PHRASES.length)
+                      setPhraseIdx((prev) => (prev + 1) % ui.confidencePhrases.length)
                     }
                   >
-                    Next Phrase
+                    {ui.nextPhrase}
                   </Button>
                 </div>
               </div>
@@ -192,24 +199,24 @@ export function GirlsDashboard({
             lessons={girlsLessons}
             allLessons={profile.lessons}
             variant="girls"
-            headerTag="Girls' Learning Path"
-            headerTitle="Confidence, Boundaries, School & Rights"
-            headerSubtitle="Story • Learn • Explore • Choose • Quiz • Remember • Reward"
+            headerTag={ui.girlsMapTag}
+            headerTitle={ui.girlsMapTitle}
+            headerSubtitle={extra.childGirlsSubtitle}
             onSelectLesson={onSelectLesson}
           />
 
           {/* Shared Safety Foundation — For Every Child */}
           <div className="pt-2">
             <Badge className="mb-2 bg-eswas-lavender text-eswas-plum border border-eswas-plum/20">
-              Equal Safety Foundation
+              {ui.equalFoundationBadge}
             </Badge>
             <ChildJourneyMap
               lessons={sharedLessons}
               allLessons={profile.lessons}
               variant="shared"
-              headerTag="Shared Core"
-              headerTitle="Shared Safety Foundation — For Every Child"
-              headerSubtitle="Home, classroom, walking to school, market, minibus, and family phone safety."
+              headerTag={ui.sharedMapTag}
+              headerTitle={ui.sharedMapTitle}
+              headerSubtitle={extra.childSharedSubtitle}
               onSelectLesson={onSelectLesson}
             />
           </div>
@@ -228,13 +235,13 @@ export function GirlsDashboard({
           <ChildSafeHelpersCard accent="coral" />
           <ChildLumiCompanionCard
             mascotName={profile.mascotName}
-            description="Ask Lumi about your strong voice, body rules, staying in school, or reaching trusted adults."
-            starterPrompt="How can I use a strong voice to say No?"
+            description={extra.childGirlsLumiDesc}
+            starterPrompt={extra.childGirlsLumiPrompt}
             variant="girls"
           />
           <ChildProgressSummaryCard
             profile={profile}
-            pathLabel="Girls' Path"
+            pathLabel={extra.childGirlsPathShort}
             pathLessonsCount={girlsLessons.length}
             pathCompletedCount={girlsCompleted}
             sharedLessonsCount={sharedLessons.length}

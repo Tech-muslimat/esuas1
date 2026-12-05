@@ -75,7 +75,8 @@
     @apply bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary;
     font-family: "Plus Jakarta Sans", "Inter", "Noto Sans Ethiopic", "Nyala", "Ebrima", "Abyssinica SIL", ui-sans-serif, system-ui, sans-serif;
   }
-  html[lang="am"] body {
+  html[lang="am"] body,
+  html[lang="ti"] body {
     line-height: 1.65;
   }
 }

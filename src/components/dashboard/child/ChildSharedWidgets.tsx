@@ -13,10 +13,15 @@ import {
   Play,
   ShieldCheck,
   Sparkles,
+  Star,
   Users,
 } from "lucide-react";
 import { CHILD_PATH_META } from "@/data/child-paths";
+import { useSafeSteps } from "@/hooks/useSafeStepsStore";
+import { getSpeechLangCode } from "@/lib/i18n";
 import { speakText } from "@/lib/speech";
+import { getUiDictionary } from "@/data/translations/ui";
+import { getExtraUi } from "@/data/translations/ui-extra";
 import { cn } from "@/lib/utils";
 import {
   AgeGroupProfile,
@@ -30,6 +35,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import {
   AnimatedAiCompanion,
+  ChildPathIcon,
   LessonIllustration,
 } from "@/components/dashboard/Illustrations";
 
@@ -59,42 +65,78 @@ export function ChildProfileSwitcherBar({
   activeChildId: string | null;
   onSelectChild: (childId: string) => void;
 }) {
+  const { locale } = useSafeSteps();
+  const ui = getUiDictionary(locale).dashboards;
+  const extra = getExtraUi(locale);
   if (managedChildren.length <= 1) return null;
 
+  const girlsProfiles = managedChildren.filter((c) => c.learningPath === "girls");
+  const boysProfiles = managedChildren.filter((c) => c.learningPath === "boys");
+  const unassignedProfiles = managedChildren.filter((c) => !c.learningPath);
+
+  const renderChildPill = (child: ManagedChildProfile) => {
+    const isSelected = activeChildId === child.id;
+    const isBoys = child.learningPath === "boys";
+    return (
+      <button
+        key={child.id}
+        type="button"
+        onClick={() => onSelectChild(child.id)}
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition min-h-[38px]",
+          isSelected
+            ? isBoys
+              ? "border-eswas-teal bg-eswas-tealTint text-eswas-teal shadow-soft"
+              : "border-eswas-plum bg-eswas-lavender text-eswas-plum shadow-soft"
+            : "border-eswas-border bg-background text-foreground hover:border-eswas-plum/40"
+        )}
+      >
+        <ChildPathIcon path={child.learningPath} className="h-3.5 w-3.5" />
+        <span>{child.nickname}</span>
+      </button>
+    );
+  };
+
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-eswas-border bg-white/95 px-4 py-3 shadow-soft">
-      <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-        <Users className="h-4 w-4 text-eswas-plum" />
-        <span>Little Learners Profiles:</span>
+    <div className="grid gap-3 sm:grid-cols-2 rounded-2xl border border-eswas-border bg-white/95 p-3.5 shadow-soft">
+      {/* Females / Girls Group */}
+      <div className="rounded-xl border border-eswas-plum/20 bg-[#fdf8fc] p-2.5 space-y-1.5">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-eswas-plum">
+          <ChildPathIcon path="girls" className="h-3.5 w-3.5" />
+          <span>{ui.femalesSectionBadge} • {ui.girlsSectionTitle}</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={ui.girlsSectionTitle}>
+          {girlsProfiles.length > 0 ? (
+            girlsProfiles.map(renderChildPill)
+          ) : (
+            <span className="text-xs text-muted-foreground">{extra.childNoGirlProfile}</span>
+          )}
+        </div>
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Switch child profile">
-        {managedChildren.map((child) => {
-          const isSelected = activeChildId === child.id;
-          const meta = child.learningPath ? CHILD_PATH_META[child.learningPath] : null;
-          const isBoys = child.learningPath === "boys";
-          return (
-            <button
-              key={child.id}
-              type="button"
-              onClick={() => onSelectChild(child.id)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition min-h-[38px]",
-                isSelected
-                  ? isBoys
-                    ? "border-eswas-teal bg-eswas-tealTint text-eswas-teal shadow-soft"
-                    : "border-eswas-plum bg-eswas-lavender text-eswas-plum shadow-soft"
-                  : "border-eswas-border bg-background text-foreground hover:border-eswas-plum/40"
-              )}
-            >
-              <span>{meta ? meta.emoji : "🌱"}</span>
-              <span>{child.nickname}</span>
-              <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
-                {meta ? meta.badgeLabel : "Foundation"}
-              </span>
-            </button>
-          );
-        })}
+
+      {/* Males / Boys Group */}
+      <div className="rounded-xl border border-eswas-teal/25 bg-[#f4fbfb] p-2.5 space-y-1.5">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-eswas-teal">
+          <ChildPathIcon path="boys" className="h-3.5 w-3.5" />
+          <span>{ui.malesSectionBadge} • {ui.boysSectionTitle}</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={ui.boysSectionTitle}>
+          {boysProfiles.length > 0 ? (
+            boysProfiles.map(renderChildPill)
+          ) : (
+            <span className="text-xs text-muted-foreground">{extra.childNoBoyProfile}</span>
+          )}
+        </div>
       </div>
+
+      {unassignedProfiles.length > 0 && (
+        <div className="sm:col-span-2 flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground">
+            <Users className="h-3.5 w-3.5" /> {extra.childUnassigned}
+          </span>
+          {unassignedProfiles.map(renderChildPill)}
+        </div>
+      )}
     </div>
   );
 }
@@ -106,23 +148,26 @@ export function LegacyPathChooserBanner({
   childName: string;
   onChoosePath: (path: ChildLearningPath) => void;
 }) {
+  const { locale } = useSafeSteps();
+  const ui = getUiDictionary(locale).dashboards;
+  const extra = getExtraUi(locale);
+
   return (
     <Card className="rounded-3xl border-2 border-eswas-plum/25 bg-gradient-to-r from-[#f6e9f4]/75 via-white to-[#e0f3f4]/75 shadow-soft">
-      <CardContent className="p-5 space-y-3">
+      <CardContent className="p-5 sm:p-6 space-y-4">
         <div>
           <Badge className="mb-1.5 bg-eswas-plum/10 text-eswas-plum border border-eswas-plum/20">
-            Learning Path Setup
+            {extra.childSectionsBadge}
           </Badge>
-          <h3 className="font-display text-base sm:text-lg font-bold text-foreground">
-            Choose a Learning Path for {childName}
+          <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">
+            {extra.childLegacyBannerTitle(childName)}
           </h3>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            All shared body-safety stories and saved stars stay unlocked. Pick a tailored
-            experience below whenever you are ready.
+            {extra.childLegacyBannerDesc}
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2">
           {(["girls", "boys"] as ChildLearningPath[]).map((pathKey) => {
             const meta = CHILD_PATH_META[pathKey];
             const isGirls = pathKey === "girls";
@@ -132,33 +177,57 @@ export function LegacyPathChooserBanner({
                 type="button"
                 onClick={() => onChoosePath(pathKey)}
                 className={cn(
-                  "flex items-start gap-3 rounded-2xl border p-3.5 text-left transition hover:shadow-soft bg-white",
+                  "flex flex-col justify-between gap-3 rounded-2xl border-2 p-4 text-left transition hover:shadow-card bg-white",
                   isGirls
-                    ? "border-eswas-plum/30 hover:border-eswas-plum"
-                    : "border-eswas-teal/30 hover:border-eswas-teal"
+                    ? "border-eswas-plum/30 hover:border-eswas-plum bg-gradient-to-br from-[#fdf8fc] to-white"
+                    : "border-eswas-teal/35 hover:border-eswas-teal bg-gradient-to-br from-[#f4fbfb] to-white"
                 )}
               >
-                <span
-                  className={cn(
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl",
-                    isGirls ? "bg-[#f1dff0]" : "bg-[#d5eff1]"
-                  )}
-                  aria-hidden="true"
-                >
-                  {meta.emoji}
-                </span>
-                <span className="min-w-0">
+                <div className="flex items-start gap-3">
                   <span
                     className={cn(
-                      "block text-sm font-bold",
-                      isGirls ? "text-eswas-plum" : "text-eswas-teal"
+                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+                      isGirls
+                        ? "bg-[#f1dff0] text-eswas-plum"
+                        : "bg-[#d5eff1] text-eswas-teal"
                     )}
+                    aria-hidden="true"
                   >
-                    {meta.title}
+                    <ChildPathIcon path={pathKey} className="h-5 w-5" />
                   </span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground leading-snug">
-                    {meta.shortDescription}
+                  <span className="min-w-0">
+                    <span
+                      className={cn(
+                        "block text-[10px] font-bold uppercase tracking-wider",
+                        isGirls ? "text-eswas-plum" : "text-eswas-teal"
+                      )}
+                    >
+                      {isGirls ? ui.femalesSectionBadge : ui.malesSectionBadge}
+                    </span>
+                    <span
+                      className={cn(
+                        "block text-base font-bold",
+                        isGirls ? "text-eswas-plum" : "text-eswas-teal"
+                      )}
+                    >
+                      {isGirls ? ui.girlsPathTitle : ui.boysPathTitle}
+                    </span>
+                    <span className="mt-1 block text-xs text-muted-foreground leading-snug">
+                      {locale === "en"
+                        ? meta.shortDescription
+                        : isGirls
+                        ? ui.girlsMapTitle
+                        : ui.boysMapTitle}
+                    </span>
                   </span>
+                </div>
+                <span
+                  className={cn(
+                    "inline-flex items-center justify-center rounded-xl px-3 py-2 text-xs font-bold text-white",
+                    isGirls ? "bg-eswas-plum" : "bg-eswas-teal"
+                  )}
+                >
+                  {isGirls ? extra.childOpenGirlsPart : extra.childOpenBoysPart}
                 </span>
               </button>
             );
@@ -182,16 +251,15 @@ export function PathModuleCard({
   onSelect: (lesson: LessonItem) => void;
   onLockedNotice?: (message: string) => void;
 }) {
+  const { locale } = useSafeSteps();
+  const extra = getExtraUi(locale);
   const isCompleted = lesson.status === "completed";
   const isCurrent = lesson.status === "current";
   const isLocked = lesson.status === "locked";
 
   const handleClick = () => {
     if (isLocked) {
-      const unlockHint = previousLessonTitle
-        ? `Pass "${previousLessonTitle}"'s 3-question quiz first to unlock "${lesson.title}".`
-        : `Complete the previous story's quiz to unlock "${lesson.title}".`;
-      onLockedNotice?.(unlockHint);
+      onLockedNotice?.(extra.childUnlockPrevNotice(previousLessonTitle, lesson.title));
       return;
     }
     onSelect(lesson);
@@ -222,7 +290,7 @@ export function PathModuleCard({
             </span>
             {isCompleted && (
               <Badge variant="success" className="text-[10px] py-0 px-2">
-                <Check className="h-3 w-3" /> Done
+                <Check className="h-3 w-3" /> {extra.childDoneBadge}
               </Badge>
             )}
             {isCurrent && (
@@ -232,12 +300,12 @@ export function PathModuleCard({
                   themeVariant === "boys" ? "bg-eswas-teal text-white" : ""
                 )}
               >
-                Ready to Play
+                {extra.childReadyToPlay}
               </Badge>
             )}
             {isLocked && (
               <Badge variant="outline" className="text-[10px] py-0 px-2">
-                <Lock className="h-2.5 w-2.5" /> Locked
+                <Lock className="h-2.5 w-2.5" /> {extra.childLockedBadge}
               </Badge>
             )}
           </div>
@@ -254,15 +322,15 @@ export function PathModuleCard({
       <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/50 w-full text-xs">
         <div className="flex items-center gap-2 text-muted-foreground">
           <span className="inline-flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" /> {lesson.durationMinutes} min
+            <Clock className="h-3.5 w-3.5" /> {lesson.durationMinutes} {extra.childMinLabel}
           </span>
           <span>•</span>
           <span className="font-medium text-foreground">
             {isCompleted
-              ? "100% done"
+              ? extra.childPctDone
               : isCurrent
-              ? `${lesson.progressPercent}% started`
-              : "Quiz-locked"}
+              ? `${lesson.progressPercent}${extra.childPctStartedSuffix}`
+              : extra.childQuizLocked}
           </span>
         </div>
 
@@ -302,6 +370,9 @@ export function SharedFoundationSection({
   onSelectLesson: (lesson: LessonItem) => void;
   accentColor?: "plum" | "teal";
 }) {
+  const { locale } = useSafeSteps();
+  const ui = getUiDictionary(locale).dashboards;
+  const extra = getExtraUi(locale);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
   const completedCount = sharedLessons.filter((l) => l.status === "completed").length;
 
@@ -312,14 +383,13 @@ export function SharedFoundationSection({
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-eswas-coral">
               <ShieldCheck className="h-4 w-4" />
-              Core Safety For All Children
+              {extra.childCoreSafetyTag}
             </div>
             <h3 className="font-display text-lg font-bold text-foreground mt-0.5">
-              Shared Safety Foundation — For Every Child
+              {ui.sharedMapTitle}
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Body autonomy, happy surprises vs. unsafe secrets, kindness, and spotting unsafe
-              moments.
+              {extra.childCoreSubtitle}
             </p>
           </div>
           <Badge
@@ -331,7 +401,7 @@ export function SharedFoundationSection({
                 : "border-eswas-plum/30 bg-eswas-lavender/60 text-eswas-plum"
             )}
           >
-            {completedCount}/{sharedLessons.length} Core Done
+            {completedCount}/{sharedLessons.length} {extra.childCoreDoneSuffix}
           </Badge>
         </div>
 
@@ -346,7 +416,7 @@ export function SharedFoundationSection({
               onClick={() => setLockedNotice(null)}
               className="underline font-semibold"
             >
-              Dismiss
+              {extra.childDismiss}
             </button>
           </div>
         )}
@@ -376,6 +446,9 @@ export function ChildSafeHelpersCard({
 }: {
   accent?: "coral" | "teal";
 }) {
+  const { locale } = useSafeSteps();
+  const extra = getExtraUi(locale);
+  const speechLang = getSpeechLangCode(locale);
   const [selectedHelper, setSelectedHelper] = useState<number>(0);
 
   return (
@@ -394,19 +467,19 @@ export function ChildSafeHelpersCard({
                 accent === "teal" ? "text-eswas-teal" : "text-eswas-coral"
               )}
             />
-            My 5 Safe Helpers
+            {extra.childSafeHelpersTitle}
           </h3>
-          <span className="text-[11px] text-muted-foreground">Tap each finger</span>
+          <span className="text-[11px] text-muted-foreground">{extra.childTapEachFinger}</span>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          {SAFE_HELPERS.map((helper, idx) => (
+          {extra.childSafeHelpers.map((helper, idx) => (
             <button
               key={helper.label}
               type="button"
               onClick={() => {
                 setSelectedHelper(idx);
-                speakText(`${helper.label}. ${helper.tip}`);
+                speakText(`${helper.label}. ${helper.tip}`, speechLang);
               }}
               className={cn(
                 "rounded-2xl px-3 py-1.5 text-xs font-bold transition-all min-h-[36px]",
@@ -428,7 +501,7 @@ export function ChildSafeHelpersCard({
             accent === "teal" ? "bg-eswas-tealTint/70" : "bg-eswas-coralTint/70"
           )}
         >
-          {SAFE_HELPERS[selectedHelper]?.tip}
+          {extra.childSafeHelpers[selectedHelper]?.tip}
         </p>
       </CardContent>
     </Card>
@@ -446,6 +519,9 @@ export function ChildLumiCompanionCard({
   starterPrompt?: string;
   variant?: "girls" | "boys" | "shared";
 }) {
+  const { locale } = useSafeSteps();
+  const extra = getExtraUi(locale);
+
   return (
     <Card
       className={cn(
@@ -457,13 +533,13 @@ export function ChildLumiCompanionCard({
         <AnimatedAiCompanion ageGroup="child" />
         <div className="space-y-2 min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-            Friendly Guide
+            {extra.childFriendlyGuide}
           </p>
-          <h3 className="font-display text-lg font-bold">Ask {mascotName}</h3>
+          <h3 className="font-display text-lg font-bold">{extra.adultAskTitlePrefix} {mascotName}</h3>
           <p className="text-xs text-muted-foreground leading-snug">{description}</p>
           {starterPrompt && (
             <p className="rounded-xl bg-muted/60 px-2.5 py-1.5 text-[11px] font-medium text-foreground/90">
-              Try asking: &ldquo;{starterPrompt}&rdquo;
+              {extra.childTryAsking} &ldquo;{starterPrompt}&rdquo;
             </p>
           )}
           <Button
@@ -474,7 +550,7 @@ export function ChildLumiCompanionCard({
           >
             <Link href="/ai-tutor">
               <MessageCircle className="h-4 w-4" />
-              Chat with {mascotName}
+              {extra.childChatWith} {mascotName}
             </Link>
           </Button>
         </div>
@@ -498,6 +574,9 @@ export function ChildProgressSummaryCard({
   sharedLessonsCount: number;
   sharedCompletedCount: number;
 }) {
+  const { locale } = useSafeSteps();
+  const ui = getUiDictionary(locale).dashboards;
+  const extra = getExtraUi(locale);
   const totalCompleted = profile.lessons.filter((l) => l.status === "completed").length;
   const totalCount = Math.max(1, profile.lessons.length);
   const overallPct = Math.round((totalCompleted / totalCount) * 100);
@@ -508,15 +587,15 @@ export function ChildProgressSummaryCard({
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display text-base font-bold flex items-center gap-2">
             <Award className="h-4 w-4 text-eswas-coral" />
-            My Learning Progress
+            {ui.myJourneyTitle}
           </h3>
-          <span className="text-xs font-bold text-primary">{profile.xpTotal} Stars</span>
+          <span className="text-xs font-bold text-primary">{profile.xpTotal} {ui.starsLabel}</span>
         </div>
 
         <div className="space-y-1.5">
           <div className="flex justify-between text-xs text-muted-foreground">
             <span>
-              {totalCompleted} of {totalCount} stories done
+              {totalCompleted} {extra.childOfWord} {totalCount} {extra.childStoriesDoneSuffix}
             </span>
             <span className="font-bold text-foreground">{overallPct}%</span>
           </div>
@@ -526,10 +605,10 @@ export function ChildProgressSummaryCard({
         <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="rounded-2xl bg-muted/60 p-2.5">
             <p className="text-[10px] font-bold uppercase text-muted-foreground">
-              Shared Safety
+              {extra.childSharedSafetyLabel}
             </p>
             <p className="font-display text-sm font-bold text-foreground mt-0.5">
-              {sharedCompletedCount}/{sharedLessonsCount} done
+              {sharedCompletedCount}/{sharedLessonsCount} {extra.childDoneShort}
             </p>
           </div>
           {pathLabel && pathLessonsCount !== undefined && pathCompletedCount !== undefined ? (
@@ -538,14 +617,14 @@ export function ChildProgressSummaryCard({
                 {pathLabel}
               </p>
               <p className="font-display text-sm font-bold text-foreground mt-0.5">
-                {pathCompletedCount}/{pathLessonsCount} done
+                {pathCompletedCount}/{pathLessonsCount} {extra.childDoneShort}
               </p>
             </div>
           ) : (
             <div className="rounded-2xl bg-muted/60 p-2.5">
-              <p className="text-[10px] font-bold uppercase text-muted-foreground">Streak</p>
+              <p className="text-[10px] font-bold uppercase text-muted-foreground">{extra.childStreakLabel}</p>
               <p className="font-display text-sm font-bold text-foreground mt-0.5">
-                {profile.streakDays} days
+                {profile.streakDays} {extra.childDaysSuffix}
               </p>
             </div>
           )}
@@ -553,7 +632,7 @@ export function ChildProgressSummaryCard({
 
         <div className="space-y-2 pt-1 border-t border-border/60">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-foreground">My Star Stickers</span>
+            <span className="font-semibold text-foreground">{extra.childMyStarStickers}</span>
             <span className="text-muted-foreground">
               {profile.badges.filter((b) => b.earned).length}/{profile.badges.length}
             </span>
@@ -563,13 +642,13 @@ export function ChildProgressSummaryCard({
               <span
                 key={b.id}
                 className={cn(
-                  "rounded-2xl px-2.5 py-1 text-[11px] font-semibold border",
+                  "inline-flex items-center gap-1 rounded-2xl px-2.5 py-1 text-[11px] font-semibold border",
                   b.earned
                     ? "border-eswas-coral/35 bg-eswas-coralTint text-[#9b311b]"
                     : "border-border bg-muted/40 text-muted-foreground"
                 )}
               >
-                {b.earned ? "★ " : ""}
+                {b.earned && <Star className="h-3 w-3 fill-current shrink-0" />}
                 {b.title}
               </span>
             ))}

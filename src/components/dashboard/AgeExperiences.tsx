@@ -26,10 +26,18 @@ import {
 } from "lucide-react";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { ETHIOPIAN_REGIONS } from "@/data/teen-ethiopia";
+import { getLessonsForChildPath } from "@/data/child-paths";
+import {
+  getLocalizedTeenContextBox,
+  resolveLocalizedLessons,
+} from "@/data/translations";
+import { getUiDictionary } from "@/data/translations/ui";
+import { getExtraUi } from "@/data/translations/ui-extra";
 import {
   AdultTrack,
   ChildLearningPath,
   LessonItem,
+  LocaleCode,
 } from "@/types/dashboard";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -37,6 +45,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
   AnimatedAiCompanion,
+  ChildPathIcon,
   LessonIllustration,
   MascotIllustration,
   ProgressRing,
@@ -56,13 +65,16 @@ function MythVsRealityCard({
   isFact,
   explanation,
   mature = false,
+  locale = "en",
 }: {
   statement: string;
   isFact: boolean;
   explanation: string;
   mature?: boolean;
+  locale?: LocaleCode;
 }) {
   const [picked, setPicked] = useState<null | "myth" | "fact">(null);
+  const extra = getExtraUi(locale);
   const isCorrect =
     picked !== null && ((picked === "fact" && isFact) || (picked === "myth" && !isFact));
 
@@ -72,11 +84,11 @@ function MythVsRealityCard({
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-primary">
             <Lightbulb className="h-3.5 w-3.5 text-eswas-coral" />
-            Quick GBV Awareness Check
+            {extra.mythCheckTitle}
           </span>
           {picked && (
             <Badge variant={isCorrect ? "success" : "amber"} className="text-[10px]">
-              {isFact ? "Reality" : "Myth"}
+              {isFact ? extra.realityBtn : extra.mythBtn}
             </Badge>
           )}
         </div>
@@ -92,7 +104,7 @@ function MythVsRealityCard({
             variant={picked === "myth" ? (isFact ? "destructive" : "secondary") : "outline"}
             onClick={() => setPicked("myth")}
           >
-            Myth
+            {extra.mythBtn}
           </Button>
           <Button
             type="button"
@@ -100,7 +112,7 @@ function MythVsRealityCard({
             variant={picked === "fact" ? (isFact ? "secondary" : "destructive") : "outline"}
             onClick={() => setPicked("fact")}
           >
-            Reality
+            {extra.realityBtn}
           </Button>
         </div>
 
@@ -121,6 +133,7 @@ export function ChildOverview() {
   const router = useRouter();
   const {
     profile,
+    locale,
     activeChild,
     managedChildren,
     childCandySummary,
@@ -129,11 +142,34 @@ export function ChildOverview() {
     chooseLegacyChildPath,
   } = useSafeSteps();
 
+  // Allows cleanly viewing/keeping Females (Girls) and Males (Boys) sections apart
+  // on the Children page, even when switching between sections or previewing the other section.
+  const [sectionOverride, setSectionOverride] = useState<ChildLearningPath | null>(null);
+
   const childName = activeChild?.nickname ?? profile.learnerFirstName;
-  const learningPath = activeChild?.learningPath;
+  const learningPath = sectionOverride ?? activeChild?.learningPath;
   const childKey = activeChild?.id ?? "legacy-child";
 
+  const girlsProfileMatch = managedChildren.find((c) => c.learningPath === "girls");
+  const boysProfileMatch = managedChildren.find((c) => c.learningPath === "boys");
+
+  const handleSelectSection = (section: ChildLearningPath) => {
+    const match = section === "girls" ? girlsProfileMatch : boysProfileMatch;
+    if (match) {
+      setSectionOverride(null);
+      selectActiveChild(match.id);
+      return;
+    }
+    if (!activeChild?.learningPath) {
+      setSectionOverride(null);
+      chooseLegacyChildPath(section);
+      return;
+    }
+    setSectionOverride(section);
+  };
+
   const handleAssignChildPath = (path: ChildLearningPath) => {
+    setSectionOverride(null);
     if (activeChild) {
       setChildLearningPath(activeChild.id, path);
     } else {
@@ -145,12 +181,104 @@ export function ChildOverview() {
     router.push(`/lessons/${lesson.id}`);
   };
 
+  const previewLessons =
+    sectionOverride && sectionOverride !== activeChild?.learningPath
+      ? resolveLocalizedLessons(
+          getLessonsForChildPath(sectionOverride).map((l) =>
+            (sectionOverride === "boys" && l.id === "boy-1") ||
+            (sectionOverride === "girls" && l.id === "girl-1") ||
+            l.id === "child-1"
+              ? { ...l, status: "current" as const }
+              : l
+          ),
+          locale
+        )
+      : profile.lessons;
+  const displayProfile =
+    sectionOverride && sectionOverride !== activeChild?.learningPath
+      ? { ...profile, lessons: previewLessons }
+      : profile;
+
+  const ui = getUiDictionary(locale).dashboards;
+
   return (
     <div className="space-y-6">
+      {/* Separate Females (Girls) & Males (Boys) Section Switcher */}
+      <div className="grid gap-3 sm:grid-cols-2 rounded-3xl border border-eswas-border bg-white p-3 shadow-soft">
+        <button
+          type="button"
+          onClick={() => handleSelectSection("girls")}
+          className={`flex items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left transition ${
+            learningPath === "girls"
+              ? "border-eswas-plum bg-eswas-lavender/70 shadow-soft"
+              : "border-border bg-[#fdf8fc] hover:border-eswas-plum/45"
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f1dff0] text-eswas-plum">
+              <ChildPathIcon path="girls" className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-eswas-plum">
+                {ui.femalesSectionBadge}
+              </p>
+              <p className="font-display text-sm sm:text-base font-bold text-foreground truncate">
+                {ui.girlsSectionTitle}
+                {girlsProfileMatch ? ` (${girlsProfileMatch.nickname})` : ""}
+              </p>
+            </div>
+          </div>
+          <span
+            className={`shrink-0 rounded-xl px-2.5 py-1 text-[11px] font-bold ${
+              learningPath === "girls"
+                ? "bg-eswas-plum text-white"
+                : "bg-white text-eswas-plum border border-eswas-plum/25"
+            }`}
+          >
+            {learningPath === "girls" ? ui.active : ui.open}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleSelectSection("boys")}
+          className={`flex items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left transition ${
+            learningPath === "boys"
+              ? "border-eswas-teal bg-eswas-tealTint/75 shadow-soft"
+              : "border-border bg-[#f4fbfb] hover:border-eswas-teal/45"
+          }`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#d5eff1] text-eswas-teal">
+              <ChildPathIcon path="boys" className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-eswas-teal">
+                {ui.malesSectionBadge}
+              </p>
+              <p className="font-display text-sm sm:text-base font-bold text-foreground truncate">
+                {ui.boysSectionTitle}
+                {boysProfileMatch ? ` (${boysProfileMatch.nickname})` : ""}
+              </p>
+            </div>
+          </div>
+          <span
+            className={`shrink-0 rounded-xl px-2.5 py-1 text-[11px] font-bold ${
+              learningPath === "boys"
+                ? "bg-eswas-teal text-white"
+                : "bg-white text-eswas-teal border border-eswas-teal/25"
+            }`}
+          >
+            {learningPath === "boys" ? ui.active : ui.open}
+          </span>
+        </button>
+      </div>
+
       <ChildProfileSwitcherBar
         managedChildren={managedChildren}
         activeChildId={activeChild?.id ?? null}
         onSelectChild={(childId) => {
+          setSectionOverride(null);
           selectActiveChild(childId);
         }}
       />
@@ -158,23 +286,31 @@ export function ChildOverview() {
       {learningPath === "girls" ? (
         <GirlsDashboard
           key={`girls-${childKey}`}
-          profile={profile}
-          childName={childName}
+          profile={displayProfile}
+          childName={
+            sectionOverride === "girls" && girlsProfileMatch
+              ? girlsProfileMatch.nickname
+              : childName
+          }
           candySummary={childCandySummary}
           onSelectLesson={handleOpenLessonPage}
         />
       ) : learningPath === "boys" ? (
         <BoysDashboard
           key={`boys-${childKey}`}
-          profile={profile}
-          childName={childName}
+          profile={displayProfile}
+          childName={
+            sectionOverride === "boys" && boysProfileMatch
+              ? boysProfileMatch.nickname
+              : childName
+          }
           candySummary={childCandySummary}
           onSelectLesson={handleOpenLessonPage}
         />
       ) : (
         <LegacyChildDashboard
           key={`legacy-${childKey}`}
-          profile={profile}
+          profile={displayProfile}
           childName={childName}
           candySummary={childCandySummary}
           onChoosePath={handleAssignChildPath}
@@ -192,10 +328,14 @@ export function TeenOverview() {
   const router = useRouter();
   const {
     profile,
+    locale,
     selectedTeenRegion,
     setSelectedTeenRegion,
     togglePostReaction,
   } = useSafeSteps();
+  const teenContextBox = getLocalizedTeenContextBox(locale);
+  const ui = getUiDictionary(locale).dashboards;
+  const extra = getExtraUi(locale);
   const [rightTab, setRightTab] = useState<"community" | "badges">("community");
 
   const currentLesson =
@@ -239,31 +379,30 @@ export function TeenOverview() {
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm px-3 py-1">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#a7f3f8]" />
-                Know Your Rights • Private Teen Space
+                {ui.teenPrivatePill}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-eswas-coral/25 border border-[#ffb4a2]/35 px-3 py-1 text-[#ffe2da]">
                 <Flame className="h-3.5 w-3.5 text-[#ffb4a2]" />
-                {profile.streakDays}-day streak
+                {profile.streakDays}-{ui.teenDayStreak}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1">
                 <Sparkles className="h-3.5 w-3.5 text-[#ffd5ca]" />
-                {completedCount}/{profile.lessons.length} Lessons • {profile.xpTotal} XP
+                {completedCount}/{profile.lessons.length} {ui.teenLessonsLabel} • {profile.xpTotal} XP
               </span>
             </div>
 
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-              Your journey toward knowledge and safety starts here.
+              {ui.teenHeroHeadline}
             </h2>
             <p className="text-xs sm:text-sm text-white/85">
-              Private reflections, activity choices, and learning progress stay strictly private on
-              your profile—never shared in Parent View.
+              {ui.teenHeroSub}
             </p>
 
             <div className="max-w-xs space-y-1">
               <div className="flex justify-between text-[11px] text-white/80">
-                <span>Daily Goal</span>
+                <span>{ui.teenDailyGoal}</span>
                 <span>
-                  {profile.dailyCompletedMinutes}/{profile.dailyGoalMinutes} min
+                  {profile.dailyCompletedMinutes}/{profile.dailyGoalMinutes} {extra.childMinLabel}
                 </span>
               </div>
               <Progress
@@ -277,7 +416,7 @@ export function TeenOverview() {
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
-            <ProgressRing value={overallPct} label="Mastery" />
+            <ProgressRing value={overallPct} label={ui.teenMastery} />
             <div className="hidden sm:block">
               <MascotIllustration ageGroup="teen" />
             </div>
@@ -285,16 +424,30 @@ export function TeenOverview() {
         </div>
       </motion.div>
 
-      {/* Regional Context Selector */}
+      {/* Regional Context Selector & Ethiopian Context Box */}
       <Card className="border-border bg-card shadow-soft">
-        <CardContent className="p-4 space-y-2.5">
+        <CardContent className="p-4 space-y-3">
+          <div className="rounded-xl border border-secondary/20 bg-eswas-tealTint/40 p-3.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-bold text-foreground">{teenContextBox.heading}</p>
+              <span className="text-[10px] rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">
+                {teenContextBox.reviewBadge}
+              </span>
+            </div>
+            <ul className="space-y-1 text-xs text-muted-foreground list-disc pl-4">
+              {teenContextBox.facts.map((fact, idx) => (
+                <li key={idx}>{fact}</li>
+              ))}
+            </ul>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
               <MapPin className="h-4 w-4 text-secondary" />
-              <span>Regional Story Adaptation Lens (Draft):</span>
+              <span>{ui.teenRegionalLabel}</span>
             </div>
             <span className="text-[11px] text-muted-foreground">
-              Fictional local names &amp; settings — native validation pending
+              {ui.teenRegionalNote}
             </span>
           </div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Select Ethiopian region">
@@ -328,9 +481,9 @@ export function TeenOverview() {
               <LessonIllustration type={currentLesson.illustrationType} />
               <div className="flex-1 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge>Continue • {currentLesson.moduleTag}</Badge>
+                  <Badge>{ui.teenContinue} • {currentLesson.moduleTag}</Badge>
                   <span className="text-xs text-muted-foreground">
-                    {currentLesson.durationMinutes} min • +{currentLesson.xpReward} XP
+                    {currentLesson.durationMinutes} {extra.childMinLabel} • +{currentLesson.xpReward} XP
                   </span>
                 </div>
                 <h3 className="font-display text-xl font-bold">{currentLesson.title}</h3>
@@ -343,7 +496,7 @@ export function TeenOverview() {
                     onClick={() => router.push(`/lessons/${currentLesson.id}`)}
                   >
                     <Play className="h-4 w-4 fill-current" />
-                    Continue Learning
+                    {ui.teenContinue}
                   </Button>
                 </div>
               </div>
@@ -356,15 +509,15 @@ export function TeenOverview() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
-                    Ethiopian Teen Curriculum
+                    {ui.teenCurriculumTag}
                   </p>
                   <h3 className="font-display text-lg font-bold">
-                    Learning Modules ({teenModules.length})
+                    {ui.teenModulesHeading} ({teenModules.length})
                   </h3>
                 </div>
                 <Button size="sm" variant="outline" asChild>
                   <Link href="/learning-path">
-                    All {profile.lessons.length} Lessons <ArrowRight className="h-3.5 w-3.5" />
+                    {ui.teenAllLessons} ({profile.lessons.length}) <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </Button>
               </div>
@@ -386,11 +539,11 @@ export function TeenOverview() {
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[11px] font-bold text-secondary">
-                            {doneInMod}/{mod.lessons.length} done
+                            {doneInMod}/{mod.lessons.length} {ui.teenDoneLabel}
                           </span>
                           {mod.lessons.some((l) => l.verificationNote) && (
                             <span className="text-[10px] rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-900">
-                              Pending Legal Review
+                              {ui.teenPendingReview}
                             </span>
                           )}
                         </div>
@@ -407,8 +560,8 @@ export function TeenOverview() {
                       >
                         <Play className="h-3.5 w-3.5" />
                         {nextPlayable.status === "current"
-                          ? "Open Next Lesson"
-                          : "Review Module"}
+                          ? ui.teenOpenNext
+                          : ui.teenReviewModule}
                       </Button>
                     </div>
                   );
@@ -427,23 +580,22 @@ export function TeenOverview() {
               <AnimatedAiCompanion ageGroup="teen" />
               <div className="space-y-2">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-secondary">
-                  Private &amp; Judgment-Free
+                  {ui.teenCompanionTag}
                 </p>
                 <h3 className="font-display text-lg font-bold leading-tight">
-                  Meet Your Learning Companion
+                  {ui.teenCompanionTitle}
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Ask {profile.mascotName} about consent, early marriage rights, digital threats, or
-                  helping a friend.
+                  {profile.mascotName}: {ui.teenCompanionSub}
                 </p>
                 <div className="flex gap-2 pt-0.5">
                   <Button size="sm" asChild>
                     <Link href="/ai-tutor">
-                      <MessageCircle className="h-4 w-4" /> Start Chat
+                      <MessageCircle className="h-4 w-4" /> {ui.teenStartChat}
                     </Link>
                   </Button>
                   <Button size="sm" variant="outline" asChild>
-                    <Link href="/ai-tutor">Full View</Link>
+                    <Link href="/ai-tutor">{ui.teenFullView}</Link>
                   </Button>
                 </div>
               </div>
@@ -452,9 +604,10 @@ export function TeenOverview() {
 
           {/* Interactive GBV Myth vs Reality Card */}
           <MythVsRealityCard
-            statement="If someone stays silent or doesn't fight back, it counts as consent."
+            locale={locale}
+            statement={extra.teenMythStatement}
             isFact={false}
-            explanation="Myth! Consent must be freely and clearly given. Silence, fear, or hesitation is never consent—and anyone can change their mind anytime."
+            explanation={extra.teenMythExplanation}
           />
 
           {/* Unified Engagement Card */}
@@ -463,8 +616,8 @@ export function TeenOverview() {
               <div className="grid grid-cols-2 rounded-xl bg-muted p-1 gap-1">
                 {(
                   [
-                    { id: "community", label: "Peer Space", icon: Users },
-                    { id: "badges", label: "Badges", icon: Award },
+                    { id: "community", label: extra.teenPeerSpaceTab, icon: Users },
+                    { id: "badges", label: extra.teenBadgesTab, icon: Award },
                   ] as const
                 ).map((tab) => {
                   const Icon = tab.icon;
@@ -511,7 +664,7 @@ export function TeenOverview() {
                       {topPost.reactions}
                     </button>
                     <Link href="/community" className="font-semibold text-primary hover:underline">
-                      Visit Community →
+                      {extra.visitCommunity}
                     </Link>
                   </div>
                 </div>
@@ -545,10 +698,10 @@ export function TeenOverview() {
             <CardContent className="p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 text-xs font-medium">
                 <LifeBuoy className="h-4 w-4 text-secondary shrink-0" />
-                <span>Discreet help &amp; verified support guidance</span>
+                <span>{extra.discreetHelpDesc}</span>
               </div>
               <Button size="sm" variant="secondary" asChild>
-                <Link href="/help-support">Open</Link>
+                <Link href="/help-support">{ui.open}</Link>
               </Button>
             </CardContent>
           </Card>
@@ -563,7 +716,9 @@ export function TeenOverview() {
 /* -------------------------------------------------------------------------- */
 export function AdultOverview() {
   const router = useRouter();
-  const { profile, adultTrack, selectAdultTrack } = useSafeSteps();
+  const { profile, locale, adultTrack, selectAdultTrack } = useSafeSteps();
+  const ui = getUiDictionary(locale).dashboards;
+  const extra = getExtraUi(locale);
   const [certOpen, setCertOpen] = useState(false);
 
   const effectiveTrack: AdultTrack = adultTrack ?? "campus-work";
@@ -593,43 +748,7 @@ export function AdultOverview() {
     return groups;
   }, [profile.lessons]);
 
-  const pillars = isCampusWork
-    ? [
-        {
-          title: "University & Grades",
-          desc: "Sex-for-grades coercion & campus power abuse",
-        },
-        {
-          title: "Workplace & Housing",
-          desc: "Hiring/promotion harassment & landlord pressure",
-        },
-        {
-          title: "Migration & Domestic Work",
-          desc: "Fake overseas jobs, brokers & document control",
-        },
-        {
-          title: "Rights & Boundaries",
-          desc: "Documentation, consent & confidential reporting",
-        },
-      ]
-    : [
-        {
-          title: "Marriage & Equality",
-          desc: "Shared financial voice, communication & boundaries",
-        },
-        {
-          title: "Domestic Safety",
-          desc: "Recognizing coercive control & Article 564 safeguards",
-        },
-        {
-          title: "Child & HTP Prevention",
-          desc: "Stopping FGM, early marriage & compound grooming",
-        },
-        {
-          title: "Disclosure & Mediation",
-          desc: "Supporting disclosures & survivor-safe elder roles",
-        },
-      ];
+  const pillars = isCampusWork ? extra.adultCampusPillars : extra.adultFamilyPillars;
 
   return (
     <div className="space-y-6">
@@ -637,12 +756,10 @@ export function AdultOverview() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
         <div className="text-xs">
           <span className="font-bold text-foreground">
-            {adultTrack ? "Active Adult Track:" : "Select Your Adult Track:"}
+            {adultTrack ? extra.adultActiveTrackLabel : extra.adultSelectTrackLabel}
           </span>{" "}
           <span className="text-muted-foreground">
-            {isCampusWork
-              ? "Campus and Work (18+ · unmarried)"
-              : "Home and Family (18+ · married)"}
+            {isCampusWork ? extra.adultCampusTrackNote : extra.adultHomeTrackNote}
           </span>
         </div>
         <div className="inline-flex rounded-xl border border-border bg-muted p-1 gap-1">
@@ -656,7 +773,7 @@ export function AdultOverview() {
             }`}
           >
             <GraduationCap className="h-3.5 w-3.5" />
-            Campus &amp; Work
+            {extra.adultCampusSwitchLabel}
           </button>
           <button
             type="button"
@@ -668,7 +785,7 @@ export function AdultOverview() {
             }`}
           >
             <HeartHandshake className="h-3.5 w-3.5" />
-            Home &amp; Family
+            {extra.adultHomeSwitchLabel}
           </button>
         </div>
       </div>
@@ -686,23 +803,19 @@ export function AdultOverview() {
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#a7f3f8]">
               <ShieldCheck className="h-4 w-4" />
-              {isCampusWork
-                ? "Campus & Work • University, Employment, Housing & Safe Migration"
-                : "Home & Family • Marriage Equity, Child Protection & Survivor Support"}
+              {isCampusWork ? extra.adultCampusPill : extra.adultFamilyPill}
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-              {isCampusWork
-                ? "Practical Dignity & Safety in University, Work & Housing"
-                : "Strengthening Respect, Child Safety & Survivor-Centered Homes"}
+              {isCampusWork ? extra.adultCampusHeadline : extra.adultFamilyHeadline}
             </h2>
             <p className="text-sm text-white/85">
-              {completed} of {profile.lessons.length} track lessons completed •{" "}
-              {profile.streakDays}-day consistency • {profile.xpTotal} XP
+              {completed} {extra.ofConnector} {profile.lessons.length} {extra.adultTrackLessonsDoneOf} •{" "}
+              {profile.streakDays}-{extra.adultTrackConsistency} • {profile.xpTotal} XP
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <ProgressRing value={overallPct} label="Track" />
+            <ProgressRing value={overallPct} label={extra.adultTrackRingLabel} />
             <Button
               type="button"
               variant="outline"
@@ -711,12 +824,12 @@ export function AdultOverview() {
               onClick={() => setCertOpen(true)}
             >
               <Award className="h-4 w-4" />
-              Milestone Record
+              {ui.adultMilestoneRecord}
             </Button>
             <Button variant="secondary" size="sm" asChild className="rounded-xl">
               <Link href="/rights-laws">
                 <Scale className="h-4 w-4" />
-                Rights &amp; Laws
+                {ui.adultRightsLaws}
               </Link>
             </Button>
           </div>
@@ -747,7 +860,7 @@ export function AdultOverview() {
                   <div className="flex items-center justify-between">
                     <Badge variant="outline">{currentLesson.moduleTag}</Badge>
                     <span className="text-xs text-muted-foreground">
-                      {currentLesson.durationMinutes} min • {currentLesson.progressPercent}%
+                      {currentLesson.durationMinutes} {extra.childMinLabel} • {currentLesson.progressPercent}%
                     </span>
                   </div>
                   <div>
@@ -762,11 +875,11 @@ export function AdultOverview() {
                       onClick={() => router.push(`/lessons/${currentLesson.id}`)}
                       className="rounded-xl"
                     >
-                      Continue Module
+                      {ui.adultContinueModule}
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                     <Button variant="outline" asChild className="rounded-xl">
-                      <Link href="/learning-path">Full Track Curriculum</Link>
+                      <Link href="/learning-path">{ui.adultFullCurriculum}</Link>
                     </Button>
                   </div>
                 </div>
@@ -780,10 +893,10 @@ export function AdultOverview() {
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
-                    {isCampusWork ? "Campus & Work Modules" : "Home & Family Modules"}
+                    {isCampusWork ? extra.adultCampusModTag : extra.adultFamilyModTag}
                   </p>
                   <h3 className="font-display text-base font-bold">
-                    Structured Curriculum Modules
+                    {ui.adultModulesHeading}
                   </h3>
                 </div>
                 <BookOpen className="h-4 w-4 text-muted-foreground" />
@@ -808,7 +921,7 @@ export function AdultOverview() {
                           {mod.moduleTitle}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {doneInMod} of {mod.lessons.length} lessons completed
+                          {doneInMod} {extra.ofConnector} {mod.lessons.length} {extra.adultLessonsCompletedSuffix}
                         </p>
                       </div>
                       <Button
@@ -818,7 +931,7 @@ export function AdultOverview() {
                         className="rounded-xl"
                         onClick={() => router.push(`/lessons/${nextPlayable.id}`)}
                       >
-                        {nextPlayable.status === "current" ? "Open Next" : "Review"}
+                        {nextPlayable.status === "current" ? ui.adultOpenNext : ui.adultReview}
                       </Button>
                     </div>
                   );
@@ -833,23 +946,20 @@ export function AdultOverview() {
         <div className="lg:col-span-5 space-y-5">
           <MythVsRealityCard
             mature
+            locale={locale}
             statement={
-              isCampusWork
-                ? "Accepting an overseas domestic or hospitality job where the recruiter holds your passport is normal safety practice."
-                : "Withholding a partner's wages or forbidding employment is a recognized form of gender-based violence."
+              isCampusWork ? extra.adultCampusMythStmt : extra.adultFamilyFactStmt
             }
             isFact={!isCampusWork}
             explanation={
-              isCampusWork
-                ? "Myth: Document confiscation and blocking family communication are core indicators of labor exploitation and trafficking."
-                : "Reality: Economic abuse restricts financial autonomy and traps individuals in unsafe situations—making economic empowerment essential to GBV prevention."
+              isCampusWork ? extra.adultCampusMythExp : extra.adultFamilyFactExp
             }
           />
 
           <Card className="rounded-xl shadow-soft">
             <CardContent className="p-5 space-y-3">
               <p className="text-[10px] font-bold uppercase tracking-widest text-primary">
-                Support &amp; Advocacy Tools
+                {extra.adultSupportToolsTitle}
               </p>
               <div className="space-y-2.5">
                 {[
@@ -857,28 +967,28 @@ export function AdultOverview() {
                     ? [
                         {
                           href: "/parent-educator",
-                          title: "Family Club Parent View",
-                          sub: "Manage Little Learners profiles & family safety PINs",
+                          title: extra.adultFamilyClubTitle,
+                          sub: extra.adultFamilyClubSub,
                           icon: ShieldCheck,
                         },
                       ]
                     : []),
                   {
                     href: "/ai-tutor",
-                    title: `Ask ${profile.mascotName} (Legal & Referral Guide)`,
-                    sub: "Ethiopian rights & survivor-centered listening",
+                    title: `${extra.adultAskTitlePrefix} ${profile.mascotName} ${extra.adultAskTitleSuffix}`,
+                    sub: extra.adultAskSub,
                     icon: MessageCircle,
                   },
                   {
                     href: "/community",
-                    title: "Moderated Prevention Forum",
-                    sub: `${profile.events.length} active community campaigns`,
+                    title: extra.adultForumTitle,
+                    sub: `${profile.events.length} ${extra.adultForumSubSuffix}`,
                     icon: Users,
                   },
                   {
                     href: "/help-support",
-                    title: "One-Stop Center & Verified Support",
-                    sub: "Discreet referral guidance",
+                    title: extra.adultOneStopTitle,
+                    sub: extra.adultOneStopSub,
                     icon: LifeBuoy,
                   },
                 ].map((item) => {
@@ -909,7 +1019,7 @@ export function AdultOverview() {
           <Card className="rounded-xl shadow-soft">
             <CardContent className="p-5 space-y-2.5">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Adult Achievement Milestones
+                {extra.adultMilestonesHeading}
               </p>
               <div className="flex flex-wrap gap-2">
                 {profile.badges.map((b) => (

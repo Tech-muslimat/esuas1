@@ -1,5 +1,61 @@
-import { AgeGroupProfile } from "@/types/dashboard";
+import { AgeGroupProfile, LessonItem } from "@/types/dashboard";
 import { ETHIOPIAN_TEEN_LESSONS } from "./teen-ethiopia";
+import { EXTRA_TEEN_LESSONS } from "./teen-extra-modules";
+
+const TEEN_MODULE_ORGANIZATION: Record<
+  string,
+  { order: number; moduleId: string; moduleTitle: string }
+> = {
+  // Module 1: Understanding GBV and Consent (4)
+  "teen-1": { order: 1, moduleId: "teen-mod-1", moduleTitle: "Module 1: Understanding GBV and Consent" },
+  "teen-2": { order: 2, moduleId: "teen-mod-1", moduleTitle: "Module 1: Understanding GBV and Consent" },
+  "teen-3": { order: 3, moduleId: "teen-mod-1", moduleTitle: "Module 1: Understanding GBV and Consent" },
+  "teen-boys-1": { order: 4, moduleId: "teen-mod-1", moduleTitle: "Module 1: Understanding GBV and Consent" },
+
+  // Module 2: Your Rights in Ethiopian Law (6)
+  "teen-4": { order: 5, moduleId: "teen-mod-2", moduleTitle: "Module 2: Your Rights in Ethiopian Law" },
+  "teen-em-1": { order: 6, moduleId: "teen-mod-2", moduleTitle: "Module 2: Your Rights in Ethiopian Law" },
+  "teen-em-3": { order: 7, moduleId: "teen-mod-2", moduleTitle: "Module 2: Your Rights in Ethiopian Law" },
+  "teen-em-2": { order: 8, moduleId: "teen-mod-2", moduleTitle: "Module 2: Your Rights in Ethiopian Law" },
+  "teen-em-4": { order: 9, moduleId: "teen-mod-2", moduleTitle: "Module 2: Your Rights in Ethiopian Law" },
+  "teen-em-6": { order: 10, moduleId: "teen-mod-2", moduleTitle: "Module 2: Your Rights in Ethiopian Law" },
+
+  // Module 3: School and Everyday Life (5)
+  "teen-school-1": { order: 11, moduleId: "teen-mod-3", moduleTitle: "Module 3: School and Everyday Life" },
+  "teen-school-4": { order: 12, moduleId: "teen-mod-3", moduleTitle: "Module 3: School and Everyday Life" },
+  "teen-school-2": { order: 13, moduleId: "teen-mod-3", moduleTitle: "Module 3: School and Everyday Life" },
+  "teen-school-3": { order: 14, moduleId: "teen-mod-3", moduleTitle: "Module 3: School and Everyday Life" },
+  "teen-school-5": { order: 15, moduleId: "teen-mod-3", moduleTitle: "Module 3: School and Everyday Life" },
+
+  // Module 4: Digital Life (2)
+  "teen-5": { order: 16, moduleId: "teen-mod-4", moduleTitle: "Module 4: Digital Life" },
+  "teen-digital-2": { order: 17, moduleId: "teen-mod-4", moduleTitle: "Module 4: Digital Life" },
+
+  // Module 5: Getting Justice and Support (3)
+  "teen-boys-2": { order: 18, moduleId: "teen-mod-5", moduleTitle: "Module 5: Getting Justice and Support" },
+  "teen-em-5": { order: 19, moduleId: "teen-mod-5", moduleTitle: "Module 5: Getting Justice and Support" },
+  "teen-boys-3": { order: 20, moduleId: "teen-mod-5", moduleTitle: "Module 5: Getting Justice and Support" },
+
+  // Extra Module: Pornography, Media and Your Safety (9)
+  "teen-media-1": { order: 21, moduleId: "teen-mod-media", moduleTitle: "Extra Module: Pornography, Media and Your Safety" },
+  "teen-media-5": { order: 22, moduleId: "teen-mod-media", moduleTitle: "Extra Module: Pornography, Media and Your Safety" },
+  "teen-media-6": { order: 23, moduleId: "teen-mod-media", moduleTitle: "Extra Module: Pornography, Media and Your Safety" },
+  "teen-media-2": { order: 24, moduleId: "teen-mod-media", moduleTitle: "Extra Module: Pornography, Media and Your Safety" },
+  "teen-media-3": { order: 25, moduleId: "teen-mod-media", moduleTitle: "Extra Module: Pornography, Media and Your Safety" },
+  "teen-media-7": { order: 26, moduleId: "teen-mod-media", moduleTitle: "Extra Module: Pornography, Media and Your Safety" },
+  "teen-media-4": { order: 27, moduleId: "teen-mod-media", moduleTitle: "Extra Module: Pornography, Media and Your Safety" },
+  "teen-media-8": { order: 28, moduleId: "teen-mod-media", moduleTitle: "Extra Module: Pornography, Media and Your Safety" },
+  "teen-media-9": { order: 29, moduleId: "teen-mod-media", moduleTitle: "Extra Module: Pornography, Media and Your Safety" },
+};
+
+function organizeTeenLessons(lessons: LessonItem[]): LessonItem[] {
+  return lessons
+    .map((l) => {
+      const mapping = TEEN_MODULE_ORGANIZATION[l.id];
+      return mapping ? { ...l, ...mapping } : l;
+    })
+    .sort((a, b) => a.order - b.order);
+}
 
 export const teenProfileData: AgeGroupProfile = {
   ageGroup: "teen",
@@ -23,7 +79,7 @@ export const teenProfileData: AgeGroupProfile = {
     "What does enthusiastic consent mean in everyday friendships?",
     "How can I safely support a classmate experiencing online harassment?",
   ],
-  lessons: [
+  lessons: organizeTeenLessons([
     {
       id: "teen-1",
       order: 1,
@@ -354,7 +410,8 @@ export const teenProfileData: AgeGroupProfile = {
       ],
     },
     ...ETHIOPIAN_TEEN_LESSONS,
-  ],
+    ...EXTRA_TEEN_LESSONS,
+  ]),
   privateReflections: [
     {
       id: "ref-teen-1",

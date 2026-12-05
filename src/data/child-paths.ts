@@ -1,5 +1,6 @@
 import { ChildLearningPath, LessonItem } from "@/types/dashboard";
 import { childProfileData } from "./child";
+import { EXTRA_BOYS_LESSONS, EXTRA_GIRLS_LESSONS } from "./child-paths-extra";
 
 export const CHILD_PATH_META: Record<
   ChildLearningPath,
@@ -8,7 +9,6 @@ export const CHILD_PATH_META: Record<
     title: string;
     shortTitle: string;
     badgeLabel: string;
-    emoji: string;
     description: string;
     shortDescription: string;
     highlight: string;
@@ -19,7 +19,6 @@ export const CHILD_PATH_META: Record<
     title: "Girls' Learning Path",
     shortTitle: "Girls' Path",
     badgeLabel: "Girls' Path",
-    emoji: "🌸",
     description:
       "Builds confidence, body safety, personal rights, staying in school, spotting tricks, and speaking up to trusted adults.",
     shortDescription:
@@ -31,7 +30,6 @@ export const CHILD_PATH_META: Record<
     title: "Boys' Learning Path",
     shortTitle: "Boys' Path",
     badgeLabel: "Boys' Path",
-    emoji: "🦁",
     description:
       "Modules on understanding feelings, body safety, mental well-being, spotting danger, respect, school fairness, and speaking up.",
     shortDescription:
@@ -988,6 +986,7 @@ export const GIRLS_PATH_LESSONS: LessonItem[] = [
       },
     ],
   },
+  ...EXTRA_GIRLS_LESSONS,
 ];
 
 export const BOYS_PATH_LESSONS: LessonItem[] = [
@@ -1706,6 +1705,7 @@ export const BOYS_PATH_LESSONS: LessonItem[] = [
       },
     ],
   },
+  ...EXTRA_BOYS_LESSONS,
 ];
 
 export function getLessonsForChildPath(path?: ChildLearningPath | null): LessonItem[] {

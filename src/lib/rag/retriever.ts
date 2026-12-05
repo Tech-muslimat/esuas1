@@ -26,16 +26,6 @@ import {
  * so UI badges accurately label responses as Simulated Local Demo rather than claiming
  * live offline LLM inference.
  */
-const KB_TO_MULTILINGUAL_ID: Record<string, string> = {
-  "kb-child-autonomy": "child-body-autonomy",
-  "kb-child-secrets": "child-safe-secrets",
-  "kb-teen-consent": "teen-consent",
-  "kb-teen-cyber": "teen-digital-safety",
-  "kb-teen-bystander": "teen-bystander",
-  "kb-adult-constitution": "ethiopian-rights-laws",
-  "kb-adult-criminal": "adult-economic-abuse",
-};
-
 class LocalKnowledgeRagAdapter implements RagEngineAdapter {
   readonly isLocalOfflineModelIntegrated = false;
   private chunks: DocumentChunk[];
@@ -100,11 +90,7 @@ class LocalKnowledgeRagAdapter implements RagEngineAdapter {
           if (chunk.keywords.some((k) => tok.includes(k) || k.includes(tok))) {
             score += 3;
           }
-          const mappedId = KB_TO_MULTILINGUAL_ID[chunk.docId] ?? chunk.docId;
-          const extraKeywords =
-            LOCALIZED_TOPIC_KEYWORDS[mappedId] ??
-            LOCALIZED_TOPIC_KEYWORDS[chunk.docId] ??
-            [];
+          const extraKeywords = LOCALIZED_TOPIC_KEYWORDS[chunk.docId] ?? [];
           if (extraKeywords.some((k) => tok.includes(k) || k.includes(tok))) {
             score += 3;
           }
@@ -154,12 +140,8 @@ class LocalKnowledgeRagAdapter implements RagEngineAdapter {
 
     const body = matchedDocs
       .map((d) => {
-        const mappedId = KB_TO_MULTILINGUAL_ID[d.id] ?? d.id;
         const localized =
-          locale !== "en"
-            ? LOCALIZED_SUMMARIES[mappedId]?.[locale] ??
-              LOCALIZED_SUMMARIES[d.id]?.[locale]
-            : undefined;
+          locale !== "en" ? LOCALIZED_SUMMARIES[d.id]?.[locale] : undefined;
         if (localized) return localized;
         return input.simpleLanguageMode ? d.simpleContent : d.content;
       })
@@ -167,13 +149,7 @@ class LocalKnowledgeRagAdapter implements RagEngineAdapter {
 
     const hasLocalized =
       locale === "en" ||
-      matchedDocs.some((d) => {
-        const mappedId = KB_TO_MULTILINGUAL_ID[d.id] ?? d.id;
-        return Boolean(
-          LOCALIZED_SUMMARIES[mappedId]?.[locale] ??
-            LOCALIZED_SUMMARIES[d.id]?.[locale]
-        );
-      });
+      matchedDocs.some((d) => Boolean(LOCALIZED_SUMMARIES[d.id]?.[locale]));
 
     const contextNote = input.lessonTitle
       ? ` (${input.lessonTitle})`
