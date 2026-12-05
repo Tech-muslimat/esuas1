@@ -17,6 +17,7 @@ import { AGE_CONFIGS } from "@/lib/age-config";
 import { AgeGroup } from "@/types/dashboard";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "./LanguageSelector";
+import { QuickExitButton } from "@/components/landing/QuickExitCover";
 
 export function TopNav() {
   const router = useRouter();
@@ -72,6 +73,8 @@ export function TopNav() {
           >
             <Accessibility className="h-4 w-4 text-primary" />
           </Link>
+
+          <QuickExitButton compact />
 
           <div ref={profileRef} className="relative">
             <button

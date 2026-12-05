@@ -22,11 +22,7 @@ import campusWorkImg from "@assets/image copy 3.png";
 import homeFamilyImg from "@assets/image copy 4.png";
 import { useTranslations } from "next-intl";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
-import {
-  QuickExitButton,
-  QuickExitOverlay,
-  useQuickExit,
-} from "@/components/landing/QuickExitCover";
+import { QuickExitButton } from "@/components/landing/QuickExitCover";
 import {
   RegisterPathKey,
   RegistrationFlow,
@@ -54,7 +50,6 @@ function PathParamSync({
 }
 
 export default function RegisterPage() {
-  const { hiddenMode, activateQuickExit, restoreFromQuickExit } = useQuickExit();
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tLanding = useTranslations("landing");
@@ -100,7 +95,7 @@ export default function RegisterPage() {
             >
               {tLanding("nav.login")}
             </Link>
-            <QuickExitButton onClick={activateQuickExit} />
+            <QuickExitButton />
           </div>
         </div>
       </header>
@@ -377,8 +372,6 @@ export default function RegisterPage() {
           </Link>
         </div>
       </main>
-
-      <QuickExitOverlay visible={hiddenMode} onRestore={restoreFromQuickExit} />
     </div>
   );
 }

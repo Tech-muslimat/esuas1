@@ -34,6 +34,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { QuickExitButton } from "@/components/landing/QuickExitCover";
 
 type AdminSection = "lessons" | "collaborations";
 type LessonType = "Video" | "Text" | "Image Puzzle";
@@ -614,6 +615,7 @@ export default function AdminDashboardPage() {
                 <Home className="h-3.5 w-3.5" /> Home
               </Link>
             </div>
+            <QuickExitButton compact />
           </div>
         </header>
 

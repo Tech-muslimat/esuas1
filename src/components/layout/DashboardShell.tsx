@@ -6,6 +6,7 @@ import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { Sidebar } from "./Sidebar";
 import { TopNav } from "./TopNav";
 import { PasscodeGateModal } from "@/components/interactive/PasscodeGateModal";
+import { QuickExitProvider } from "@/components/landing/QuickExitCover";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -49,27 +50,31 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, [isAdminRoute, isPublicRoute, isLoggedOut, router]);
 
   if (isPublicRoute || isAdminRoute) {
-    return <>{children}</>;
+    return <QuickExitProvider>{children}</QuickExitProvider>;
   }
 
   if (isLoggedOut) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4 text-sm text-muted-foreground">
-        Redirecting to login...
-      </div>
+      <QuickExitProvider>
+        <div className="min-h-screen bg-background flex items-center justify-center p-4 text-sm text-muted-foreground">
+          Redirecting to login...
+        </div>
+      </QuickExitProvider>
     );
   }
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground">
-      <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopNav />
-        <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8 max-w-[1200px] w-full mx-auto overflow-x-hidden">
-          {children}
-        </main>
+    <QuickExitProvider>
+      <div className="min-h-screen flex bg-background text-foreground">
+        <Sidebar />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopNav />
+          <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8 max-w-[1200px] w-full mx-auto overflow-x-hidden">
+            {children}
+          </main>
+        </div>
+        <PasscodeGateModal />
       </div>
-      <PasscodeGateModal />
-    </div>
+    </QuickExitProvider>
   );
 }

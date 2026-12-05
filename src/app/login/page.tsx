@@ -24,11 +24,7 @@ import { useTranslations } from "next-intl";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { AdultTrack, AgeGroup } from "@/types/dashboard";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
-import {
-  QuickExitButton,
-  QuickExitOverlay,
-  useQuickExit,
-} from "@/components/landing/QuickExitCover";
+import { QuickExitButton } from "@/components/landing/QuickExitCover";
 
 function LoginContent() {
   const router = useRouter();
@@ -37,7 +33,6 @@ function LoginContent() {
   const tCommon = useTranslations("common");
   const tLanding = useTranslations("landing");
   const { enterLearningPath, parentEducator } = useSafeSteps();
-  const { hiddenMode, activateQuickExit, restoreFromQuickExit } = useQuickExit();
 
   const pathParam = searchParams.get("path");
   const [adultsExpanded, setAdultsExpanded] = useState(
@@ -83,7 +78,7 @@ function LoginContent() {
             >
               {tLanding("nav.register")}
             </Link>
-            <QuickExitButton onClick={activateQuickExit} />
+            <QuickExitButton />
           </div>
         </div>
       </header>
@@ -342,8 +337,6 @@ function LoginContent() {
 
         </div>
       </main>
-
-      <QuickExitOverlay visible={hiddenMode} onRestore={restoreFromQuickExit} />
     </div>
   );
 }

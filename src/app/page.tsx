@@ -26,10 +26,7 @@ import { useTranslations } from "next-intl";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { LOCALE_OPTIONS } from "@/lib/i18n";
 import { LocaleCode } from "@/types/dashboard";
-import {
-  QuickExitOverlay,
-  useQuickExit,
-} from "@/components/landing/QuickExitCover";
+import { QuickExitButton } from "@/components/landing/QuickExitCover";
 
 interface LearningPathCardData {
   age: string;
@@ -133,7 +130,6 @@ export default function LandingPage() {
   const { locale, setLocale } = useSafeSteps();
   const t = useTranslations("landing");
   const tCommon = useTranslations("common");
-  const { hiddenMode, restoreFromQuickExit } = useQuickExit();
 
   const translatedPaths: LearningPathCardData[] = [
     {
@@ -237,6 +233,7 @@ export default function LandingPage() {
               >
                 {tCommon("quickStart")}
               </Link>
+              <QuickExitButton />
             </div>
           </div>
         </div>
@@ -585,8 +582,6 @@ export default function LandingPage() {
           </p>
         </div>
       </footer>
-
-      <QuickExitOverlay visible={hiddenMode} onRestore={restoreFromQuickExit} />
     </div>
   );
 }
