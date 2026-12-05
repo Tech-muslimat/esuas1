@@ -2,12 +2,13 @@
 
 import React from "react";
 import Link from "next/link";
-import { Moon, Sun, Wifi, WifiOff, RotateCcw, Accessibility, ArrowRight } from "lucide-react";
+import { Moon, Sun, Wifi, WifiOff, RotateCcw, Accessibility, ArrowRight, Download, CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { AGE_CONFIGS } from "@/lib/age-config";
 import { AgeGroup } from "@/types/dashboard";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
+import { usePwaInstall } from "@/components/layout/PwaInstallBanner";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ export default function SettingsPage() {
     toggleOnlineMode,
     resetCurrentAgeDemoData,
   } = useSafeSteps();
+  const { canInstall, isInstalled, isIosSafari, triggerInstall } = usePwaInstall();
 
   return (
     <div className="max-w-3xl space-y-6 pb-8">
@@ -110,19 +112,46 @@ export default function SettingsPage() {
 
           <Link
             href="/accessibility"
-            className="flex items-center justify-between p-4 hover:bg-muted/40 transition-colors"
+            className="flex items-center justify-between gap-3 p-4 hover:bg-muted/40 transition-colors"
           >
-            <div className="flex items-center gap-3">
-              <Accessibility className="h-4 w-4 text-primary" />
-              <div>
+            <div className="flex items-center gap-3 min-w-0">
+              <Accessibility className="h-4 w-4 text-primary shrink-0" />
+              <div className="min-w-0">
                 <p className="text-sm font-semibold">Accessibility &amp; Languages</p>
                 <p className="text-xs text-muted-foreground">
                   Font size, high contrast, read-aloud &amp; 5 languages
                 </p>
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 text-muted-foreground" />
+            <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
           </Link>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <div className="flex items-center gap-3 min-w-0">
+              {isInstalled ? (
+                <CheckCircle2 className="h-4 w-4 text-secondary shrink-0" />
+              ) : (
+                <Download className="h-4 w-4 text-primary shrink-0" />
+              )}
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">Offline App (PWA)</p>
+                <p className="text-xs text-muted-foreground">
+                  {isInstalled
+                    ? "Installed on your device for offline access"
+                    : isIosSafari
+                    ? "In Safari, tap Share → Add to Home Screen"
+                    : canInstall
+                    ? "Install on your phone or desktop for fast offline access"
+                    : "Cached automatically for offline story reading after first visit"}
+                </p>
+              </div>
+            </div>
+            {canInstall && !isInstalled && (
+              <Button size="sm" variant="secondary" onClick={() => void triggerInstall()}>
+                <Download className="h-3.5 w-3.5" /> Install
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
 

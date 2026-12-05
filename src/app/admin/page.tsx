@@ -639,7 +639,7 @@ export default function AdminDashboardPage() {
 
         {/* Section Switcher */}
         <div
-          className="inline-flex rounded-2xl border border-border bg-card p-1 gap-1 shadow-sm"
+          className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto rounded-2xl border border-border bg-card p-1 gap-1 shadow-sm"
           role="tablist"
           aria-label="Admin dashboard sections"
         >
@@ -648,28 +648,28 @@ export default function AdminDashboardPage() {
             role="tab"
             aria-selected={activeSection === "lessons"}
             onClick={() => setActiveSection("lessons")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-all ${
               activeSection === "lessons"
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <BookOpen className="h-4 w-4" />
-            Lesson Management
+            <BookOpen className="h-4 w-4 shrink-0" />
+            <span className="truncate">Lesson Management</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={activeSection === "collaborations"}
             onClick={() => setActiveSection("collaborations")}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold transition-all ${
               activeSection === "collaborations"
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            <Handshake className="h-4 w-4" />
-            Premium / Collaborations
+            <Handshake className="h-4 w-4 shrink-0" />
+            <span className="truncate">Premium / Collaborations</span>
           </button>
         </div>
       </div>
@@ -1059,7 +1059,7 @@ export default function AdminDashboardPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-semibold block mb-1">Lesson Type</label>
                 <select
@@ -1094,7 +1094,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-semibold block mb-1">Category</label>
                 <Input
@@ -1238,8 +1238,8 @@ export default function AdminDashboardPage() {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSaveCollab} className="space-y-3.5">
-            <div className="grid grid-cols-3 gap-3">
-              <div className="col-span-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="sm:col-span-2">
                 <label className="text-xs font-semibold block mb-1">Organization Name</label>
                 <Input
                   value={collabForm.organizationName}
@@ -1260,7 +1260,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-semibold block mb-1">Category</label>
                 <select

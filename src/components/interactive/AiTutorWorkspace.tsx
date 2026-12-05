@@ -308,7 +308,7 @@ export function AiTutorWorkspace({
           aria-label={t("contextLabel")}
           value={lessonContext}
           onChange={(e) => setLessonContext(e.target.value)}
-          className="rounded-xl border border-input bg-background px-3 py-1.5 text-xs font-medium max-w-[230px]"
+          className="rounded-xl border border-input bg-background px-3 py-1.5 text-xs font-medium w-full sm:w-auto sm:max-w-[230px]"
         >
           <option value="">
             {t("generalTopics")} ({cfg.label})
@@ -348,8 +348,8 @@ export function AiTutorWorkspace({
 
       {/* Clean Chat Area */}
       <div
-        className={`overflow-y-auto space-y-3 rounded-2xl border border-border bg-muted/25 p-4 ${
-          compact ? "max-h-72" : "h-[380px]"
+        className={`overflow-y-auto space-y-3 rounded-2xl border border-border bg-muted/25 p-3 sm:p-4 ${
+          compact ? "max-h-72" : "h-[300px] sm:h-[380px]"
         }`}
       >
         {tutorMessages.map((msg) => {

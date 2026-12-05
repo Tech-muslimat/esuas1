@@ -1,19 +1,29 @@
-const CACHE_NAME = "family-club-stories-v4";
+const CACHE_NAME = "eswas-pwa-v5";
 const PRECACHE_URLS = [
   "/",
   "/login",
   "/register",
   "/dashboard",
   "/learning-path",
-  "/parent-educator",
-  "/admin",
+  "/ai-tutor",
   "/help-support",
+  "/rights-laws",
+  "/parent-educator",
+  "/settings",
+  "/accessibility",
+  "/admin",
+  "/manifest.json",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon.svg",
 ];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => undefined))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)))
+    )
   );
 });
 
@@ -22,7 +32,9 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+        Promise.all(
+          keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        )
       )
       .then(() => self.clients.claim())
   );
@@ -33,7 +45,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Always use network-first for page navigations so /, /login, and /dashboard stay current.
+  // Never cache dynamic API endpoints (Hasab AI STT/TTS/Translate/Chat)
+  if (url.pathname.startsWith("/api/")) return;
+
+  // Network-first for page navigations so HTML stays fresh while offline fallback works
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request)
@@ -44,11 +59,15 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(event.request))
+        .catch(async () => {
+          const cached = await caches.match(event.request);
+          return cached || (await caches.match("/")) || Response.error();
+        })
     );
     return;
   }
 
+  // Network-first with cache fallback for static JS/CSS/images/icons
   event.respondWith(
     fetch(event.request)
       .then((response) => {

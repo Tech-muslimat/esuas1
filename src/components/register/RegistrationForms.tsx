@@ -540,7 +540,7 @@ export function RegistrationFlow({
             <span>{progressPct}% complete</span>
           </div>
           <Progress value={progressPct} />
-          <div className="grid grid-cols-4 gap-1.5 text-center text-[11px]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-[11px]">
             {stepLabels.map((label, idx) => {
               const activeIdx = step; // 1 => 2nd pill, 2 => 3rd pill, 3 => 4th pill
               const done = idx < activeIdx;

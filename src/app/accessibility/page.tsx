@@ -40,7 +40,7 @@ export default function AccessibilityCenterPage() {
           <CardDescription>Keyboard navigation (Tab / Enter / Esc) is supported everywhere.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {(
               [
                 { id: "normal", label: "Normal Text" },

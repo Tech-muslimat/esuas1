@@ -38,7 +38,7 @@ export default function DashboardOverviewPage() {
         </p>
 
         <div
-          className="inline-flex rounded-2xl border border-border bg-card p-1 gap-1 shadow-sm"
+          className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto rounded-2xl border border-border bg-card p-1 gap-1 shadow-sm"
           role="group"
           aria-label={tDash("switchAge")}
         >
@@ -52,14 +52,14 @@ export default function DashboardOverviewPage() {
                 type="button"
                 onClick={() => setAgeGroup(group)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all",
+                  "inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold transition-all",
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {cfg.label}
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{cfg.label}</span>
               </button>
             );
           })}
@@ -89,7 +89,7 @@ export default function DashboardOverviewPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {adultTrack === "home-family" && (
               <Button size="sm" variant="secondary" asChild>
                 <Link href="/parent-educator">

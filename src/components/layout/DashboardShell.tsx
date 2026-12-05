@@ -7,6 +7,7 @@ import { Sidebar } from "./Sidebar";
 import { TopNav } from "./TopNav";
 import { PasscodeGateModal } from "@/components/interactive/PasscodeGateModal";
 import { QuickExitProvider } from "@/components/landing/QuickExitCover";
+import { PwaInstallBanner } from "@/components/layout/PwaInstallBanner";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -50,7 +51,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, [isAdminRoute, isPublicRoute, isLoggedOut, router]);
 
   if (isPublicRoute || isAdminRoute) {
-    return <QuickExitProvider>{children}</QuickExitProvider>;
+    return (
+      <QuickExitProvider>
+        {children}
+        <PwaInstallBanner />
+      </QuickExitProvider>
+    );
   }
 
   if (isLoggedOut) {
@@ -74,6 +80,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
         <PasscodeGateModal />
+        <PwaInstallBanner />
       </div>
     </QuickExitProvider>
   );
