@@ -176,8 +176,10 @@ export function getLocaleOption(languageOrLocale: SupportedLanguage | LocaleCode
   return LOCALE_OPTIONS.find((o) => o.code === code) ?? LOCALE_OPTIONS[0];
 }
 
-export function getSpeechLangCode(language: SupportedLanguage): string {
-  switch (language) {
+export function getSpeechLangCode(
+  languageOrLocale: SupportedLanguage | LocaleCode
+): string {
+  switch (localeToLanguage(languageOrLocale)) {
     case "Amharic":
       return "am-ET";
     case "Afaan Oromoo":
