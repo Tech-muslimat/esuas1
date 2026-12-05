@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
+import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +11,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 interface GrownUpCheckModalProps {
   open: boolean;
@@ -19,15 +19,9 @@ interface GrownUpCheckModalProps {
   onVerified: () => void;
 }
 
-function generateChallenge() {
-  const a = 14 + Math.floor(Math.random() * 18); // 14..31
-  const b = 12 + Math.floor(Math.random() * 17); // 12..28
-  return { a, b, answer: a + b };
-}
-
 /**
- * Lightweight zero-PII grown-up math verification shown only when leaving an
- * active Child Mode (5–10) session toward Youth/Adult/Admin spaces on a shared device.
+ * Zero-PII age-boundary confirmation shown before leaving an active Child (5–10)
+ * or Teen (11–18) session to enter an older or Adult (18+) space on a shared device.
  * Stores no personal data, passwords, or PINs.
  */
 export function GrownUpCheckModal({
@@ -36,26 +30,35 @@ export function GrownUpCheckModal({
   onCancel,
   onVerified,
 }: GrownUpCheckModalProps) {
-  const [challenge, setChallenge] = useState(() => generateChallenge());
-  const [input, setInput] = useState("");
-  const [error, setError] = useState(false);
+  const { childSessionLocked, teenSessionLocked } = useSafeSteps();
+  const [confirmed, setConfirmed] = useState(false);
 
   useEffect(() => {
     if (open) {
-      setChallenge(generateChallenge());
-      setInput("");
-      setError(false);
+      setConfirmed(false);
     }
   }, [open]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const isTeenOnly = !childSessionLocked && teenSessionLocked;
+
+  const title = isTeenOnly
+    ? "18+ Adult Space Confirmation"
+    : "Switch Out of Child Space?";
+
+  const description = isTeenOnly
+    ? `You are currently in the Youth Space (Ages 11–18). "${targetLabel}" is designed for adults (18+) or educators. Your Youth progress stays isolated and no personal data is collected.`
+    : `Child Space (Ages 5–10) is currently active on this device. Please confirm an adult or parent is switching to "${targetLabel}".`;
+
+  const checkboxText = isTeenOnly
+    ? "I confirm that I am 18+ (or a parent/educator) and want to open this adult space."
+    : "I confirm that a parent, guardian, or adult (18+) is making this switch.";
+
+  const stayLabel = isTeenOnly ? "Stay in Youth Space" : "Stay in Child Space";
+
+  const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (Number(input.trim()) === challenge.answer) {
-      onVerified();
-      return;
-    }
-    setError(true);
-    setInput("");
+    if (!confirmed) return;
+    onVerified();
   };
 
   return (
@@ -65,51 +68,31 @@ export function GrownUpCheckModal({
         if (!nextOpen) onCancel();
       }}
     >
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-md">
         <DialogHeader>
           <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <ShieldCheck className="h-5 w-5" />
           </div>
-          <DialogTitle>Grown-Up Check</DialogTitle>
-          <DialogDescription>
-            Child Mode (Ages 5–10) is active on this device. Solve this quick check to open{" "}
-            <strong className="text-foreground">{targetLabel}</strong> — no password or personal
-            data required.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="rounded-xl border border-border bg-muted/40 p-3.5 text-center">
-            <p className="text-xs text-muted-foreground mb-1">What is:</p>
-            <p className="font-display text-2xl font-bold tracking-wide text-foreground">
-              {challenge.a} + {challenge.b} = ?
-            </p>
-          </div>
+        <form onSubmit={handleConfirm} className="space-y-4">
+          <label className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-3.5 text-xs sm:text-sm text-foreground cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+            />
+            <span className="leading-snug">{checkboxText}</span>
+          </label>
 
-          <Input
-            type="number"
-            inputMode="numeric"
-            autoFocus
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              if (error) setError(false);
-            }}
-            placeholder="Enter answer"
-            className="text-center text-base"
-          />
-
-          {error && (
-            <p className="text-xs font-medium text-destructive">
-              That doesn&apos;t match. Please try again.
-            </p>
-          )}
-
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <Button type="button" variant="outline" onClick={onCancel}>
-              Stay in Child Mode
+              {stayLabel}
             </Button>
-            <Button type="submit" disabled={!input.trim()}>
+            <Button type="submit" disabled={!confirmed}>
               Continue
             </Button>
           </div>

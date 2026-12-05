@@ -73,6 +73,7 @@ const PARENT_KEY = "safesteps_parent_educator_v1";
 const TUTOR_KEY_PREFIX = "safesteps_isolated_tutor_v2_";
 const TEEN_REGION_KEY = "safesteps_teen_region_v1";
 const CHILD_SESSION_LOCK_KEY = "safesteps_child_session_lock_v1";
+const TEEN_SESSION_LOCK_KEY = "safesteps_teen_session_lock_v1";
 
 function mergeSeedLessonsWithSaved(
   seedLessons: LessonItem[],
@@ -130,6 +131,7 @@ interface SafeStepsContextValue {
   searchQuery: string;
   isLoggedOut: boolean;
   childSessionLocked: boolean;
+  teenSessionLocked: boolean;
   pendingAgeTarget: AgeGroup | null;
   tutorMessages: TutorMessage[];
   isTutorResponding: boolean;
@@ -200,6 +202,7 @@ interface SafeStepsContextValue {
   logout: () => void;
   signInAsAgeGroup: (group: AgeGroup) => void;
   unlockChildSession: () => void;
+  unlockTeenSession: () => void;
   enterLearningPath: (group: AgeGroup, track?: AdultTrack | null) => void;
   selectAdultTrack: (track: AdultTrack) => void;
   setSelectedTeenRegion: (region: EthiopianRegion) => void;
@@ -425,6 +428,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoggedOut, setIsLoggedOut] = useState(false);
   const [childSessionLocked, setChildSessionLocked] = useState(false);
+  const [teenSessionLocked, setTeenSessionLocked] = useState(false);
   const [pendingAgeTarget, setPendingAgeTarget] = useState<AgeGroup | null>(null);
   const [registeredAccounts, setRegisteredAccounts] = useState<RegisteredDemoAccount[]>([]);
   const [managedChildren, setManagedChildren] = useState<ManagedChildProfile[]>([]);
@@ -456,6 +460,11 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       const savedChildLock = localStorage.getItem(CHILD_SESSION_LOCK_KEY);
       if (savedChildLock === "1") {
         setChildSessionLocked(true);
+      }
+
+      const savedTeenLock = localStorage.getItem(TEEN_SESSION_LOCK_KEY);
+      if (savedTeenLock === "1") {
+        setTeenSessionLocked(true);
       }
 
       const savedTrack = localStorage.getItem(ADULT_TRACK_KEY) as AdultTrack | null;
@@ -642,6 +651,13 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
         setChildSessionLocked(true);
         try {
           localStorage.setItem(CHILD_SESSION_LOCK_KEY, "1");
+        } catch {
+          // Ignore
+        }
+      } else if (next === "teen") {
+        setTeenSessionLocked(true);
+        try {
+          localStorage.setItem(TEEN_SESSION_LOCK_KEY, "1");
         } catch {
           // Ignore
         }
@@ -1728,6 +1744,15 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const unlockTeenSession = useCallback(() => {
+    setTeenSessionLocked(false);
+    try {
+      localStorage.removeItem(TEEN_SESSION_LOCK_KEY);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
   const enterLearningPath = useCallback(
     (group: AgeGroup, track: AdultTrack | null = null) => {
       setAgeGroupState(group);
@@ -1737,13 +1762,20 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       setIsLoggedOut(false);
       setPendingAgeTarget(null);
       const shouldLockChild = group === "child";
+      const shouldLockTeen = group === "teen";
       setChildSessionLocked(shouldLockChild);
+      setTeenSessionLocked(shouldLockTeen);
       try {
         localStorage.setItem(ACTIVE_AGE_KEY, group);
         if (shouldLockChild) {
           localStorage.setItem(CHILD_SESSION_LOCK_KEY, "1");
         } else {
           localStorage.removeItem(CHILD_SESSION_LOCK_KEY);
+        }
+        if (shouldLockTeen) {
+          localStorage.setItem(TEEN_SESSION_LOCK_KEY, "1");
+        } else {
+          localStorage.removeItem(TEEN_SESSION_LOCK_KEY);
         }
         if (group === "adult" && track) {
           localStorage.setItem(ADULT_TRACK_KEY, track);
@@ -2090,6 +2122,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     setActiveChildId(null);
     setChildProgressById({});
     setChildSessionLocked(false);
+    setTeenSessionLocked(false);
     setAdultTrack(null);
     setAgeGroupState("child");
     setProfilesByAge({
@@ -2155,6 +2188,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       searchQuery,
       isLoggedOut,
       childSessionLocked,
+      teenSessionLocked,
       pendingAgeTarget,
       tutorMessages: tutorByAge[ageGroup],
       isTutorResponding,
@@ -2195,6 +2229,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       logout,
       signInAsAgeGroup,
       unlockChildSession,
+      unlockTeenSession,
       enterLearningPath,
       selectAdultTrack,
       setSelectedTeenRegion,
@@ -2228,6 +2263,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       searchQuery,
       isLoggedOut,
       childSessionLocked,
+      teenSessionLocked,
       pendingAgeTarget,
       tutorByAge,
       isTutorResponding,
@@ -2267,6 +2303,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       logout,
       signInAsAgeGroup,
       unlockChildSession,
+      unlockTeenSession,
       enterLearningPath,
       selectAdultTrack,
       setSelectedTeenRegion,

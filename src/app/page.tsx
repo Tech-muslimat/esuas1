@@ -130,7 +130,14 @@ function TickItem({ children }: { children: React.ReactNode }) {
 
 export default function LandingPage() {
   const router = useRouter();
-  const { locale, setLocale, childSessionLocked, unlockChildSession } = useSafeSteps();
+  const {
+    locale,
+    setLocale,
+    childSessionLocked,
+    unlockChildSession,
+    teenSessionLocked,
+    unlockTeenSession,
+  } = useSafeSteps();
   const [adminCheckOpen, setAdminCheckOpen] = useState(false);
   const t = useTranslations("landing");
   const tCommon = useTranslations("common");
@@ -236,7 +243,7 @@ export default function LandingPage() {
                 <Link
                   href="/admin"
                   onClick={(e) => {
-                    if (childSessionLocked) {
+                    if (childSessionLocked || teenSessionLocked) {
                       e.preventDefault();
                       setAdminCheckOpen(true);
                     }
@@ -633,6 +640,7 @@ export default function LandingPage() {
         onVerified={() => {
           setAdminCheckOpen(false);
           unlockChildSession();
+          unlockTeenSession();
           router.push("/admin");
         }}
       />
