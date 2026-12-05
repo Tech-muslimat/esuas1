@@ -199,8 +199,11 @@ export interface SupportResource {
   id: string;
   name: string;
   role: string;
+  category?: string;
+  location?: string;
   description: string;
   contactLabel: string;
+  phoneNumbers?: string[];
   availability: string;
   isVerificationNotice?: boolean;
 }

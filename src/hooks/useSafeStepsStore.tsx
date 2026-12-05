@@ -542,6 +542,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
                 ...prev[group],
                 ...parsed,
                 lessons: mergeSeedLessonsWithSaved(prev[group].lessons, parsed.lessons),
+                supportResources: prev[group].supportResources,
               },
             }));
           }

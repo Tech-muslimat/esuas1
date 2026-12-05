@@ -1,5 +1,6 @@
 import { AdultTrack, AgeGroupProfile, LessonItem } from "@/types/dashboard";
 import { ADULT_TRACK_LESSONS } from "./adult-tracks";
+import { ETHIOPIA_HELP_CENTERS } from "./help-centers";
 
 const CAMPUS_WORK_ORGANIZATION: Record<
   string,
@@ -557,27 +558,7 @@ export const adultProfileData: AgeGroupProfile = {
       rsvped: false,
     },
   ],
-  supportResources: [
-    {
-      id: "as-1",
-      name: "Official Support & Emergency Verification Notice",
-      role: "Important Prototype Disclosure",
-      description:
-        "እሷስ does not fabricate helpline numbers or claim unverified organizations are active. Before production deployment, administrators must populate and verify official regional hotlines, One-Stop Centers, and registered Ethiopian legal-aid NGOs.",
-      contactLabel: "[Placeholder: Populate verified official national & regional numbers]",
-      availability: "Verify via official Ministry / hospital directories",
-      isVerificationNotice: true,
-    },
-    {
-      id: "as-2",
-      name: "Hospital One-Stop Center Pathway (General Guidance)",
-      role: "Medical, Legal & Psychosocial Guidance",
-      description:
-        "In Ethiopia, major public referral hospitals host integrated One-Stop Centers providing confidential medical care, documentation, and social work support. Confirm exact local hospital availability through official health bureaus.",
-      contactLabel: "Consult your nearest public referral hospital social work desk",
-      availability: "Verify local hours",
-    },
-  ],
+  supportResources: ETHIOPIA_HELP_CENTERS,
   voluntarySupportRequests: [],
   notifications: [
     {

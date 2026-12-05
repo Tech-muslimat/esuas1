@@ -1,4 +1,5 @@
 import { AgeGroupProfile } from "@/types/dashboard";
+import { ETHIOPIA_HELP_CENTERS } from "./help-centers";
 
 export const childProfileData: AgeGroupProfile = {
   ageGroup: "child",
@@ -434,21 +435,14 @@ export const childProfileData: AgeGroupProfile = {
       id: "cs-1",
       name: "Ask Your Safe Grown-Up",
       role: "For Children Ages 5–10",
+      category: "Child & Youth",
+      location: "Home & School",
       description:
         "If someone hurts you, scares you, or asks you to keep an unsafe secret, tell your mom, dad, guardian, or teacher right away.",
       contactLabel: "Go to a parent, guardian, or school teacher",
       availability: "Always",
     },
-    {
-      id: "cs-2",
-      name: "Verified Local Support Contacts",
-      role: "Placeholder — Verify Before Deployment",
-      description:
-        "Placeholder notice: Replace this card with officially verified local Ethiopian child-protection helplines and registered support organizations before deployment.",
-      contactLabel: "[Placeholder: Verify official local helpline before deployment]",
-      availability: "Admin verification required",
-      isVerificationNotice: true,
-    },
+    ...ETHIOPIA_HELP_CENTERS,
   ],
   voluntarySupportRequests: [],
   notifications: [

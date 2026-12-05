@@ -6,7 +6,7 @@ import { RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { AGE_CONFIGS } from "@/lib/age-config";
-import { AnimatedAiCompanion } from "@/components/dashboard/Illustrations";
+import { getCompanionVideo } from "@/lib/companion-videos";
 import { AiTutorWorkspace } from "@/components/interactive/AiTutorWorkspace";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,8 +16,9 @@ function AiTutorContent() {
   const lessonParam = searchParams.get("lesson") ?? undefined;
   const tTutor = useTranslations("aiTutor");
   const tCommon = useTranslations("common");
-  const { profile, ageGroup, resetTutorChat } = useSafeSteps();
+  const { profile, ageGroup, locale, resetTutorChat } = useSafeSteps();
   const cfg = AGE_CONFIGS[ageGroup];
+  const companionVideo = getCompanionVideo(ageGroup, locale);
 
   return (
     <div className="max-w-5xl space-y-6 pb-8">
@@ -36,17 +37,16 @@ function AiTutorContent() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
-        <Card className="lg:col-span-4">
-          <CardContent className="p-6 flex flex-col items-center text-center space-y-3">
-            <AnimatedAiCompanion ageGroup={ageGroup} />
-            <h3 className="font-display text-lg font-bold">{profile.mascotName}</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {profile.tutorRoleDescription}
-            </p>
-            <p className="text-[11px] text-secondary pt-1">
-              Conversations stay private and never pressure personal disclosure.
-            </p>
-          </CardContent>
+        <Card className="lg:col-span-4 overflow-hidden border-border p-0">
+          <video
+            key={companionVideo.src}
+            src={companionVideo.src}
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={companionVideo.label}
+            className={`block w-full ${companionVideo.aspectClass} object-cover`}
+          />
         </Card>
 
         <Card className="lg:col-span-8">

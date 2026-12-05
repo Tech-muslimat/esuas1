@@ -1,4 +1,5 @@
 import { AgeGroupProfile, LessonItem } from "@/types/dashboard";
+import { ETHIOPIA_HELP_CENTERS } from "./help-centers";
 import { ETHIOPIAN_TEEN_LESSONS } from "./teen-ethiopia";
 import { EXTRA_TEEN_LESSONS } from "./teen-extra-modules";
 
@@ -608,21 +609,14 @@ export const teenProfileData: AgeGroupProfile = {
       id: "ts-1",
       name: "Trusted Adult & School Counselor Check-In",
       role: "Learner-Controlled First Step",
+      category: "Child & Youth",
+      location: "Home & School",
       description:
         "If you feel unsafe, threatened, or pressured online or offline, reach out to a parent, guardian, school counselor, or trusted teacher whenever you choose.",
       contactLabel: "Speak with a trusted adult in your school or home",
       availability: "In-person / Anytime",
     },
-    {
-      id: "ts-2",
-      name: "Official Local Emergency & Helpline Directory",
-      role: "Verification Required Before Live Deployment",
-      description:
-        "Demo prototype notice: እሷስ does not display unverified or fictional hotline numbers. In production, this directory displays officially verified national emergency numbers and registered Ethiopian support organizations.",
-      contactLabel: "[Placeholder: Verify official local helpline before deployment]",
-      availability: "Verify with official regional directory",
-      isVerificationNotice: true,
-    },
+    ...ETHIOPIA_HELP_CENTERS,
   ],
   voluntarySupportRequests: [],
   notifications: [
