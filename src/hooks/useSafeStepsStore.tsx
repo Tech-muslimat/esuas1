@@ -130,6 +130,7 @@ interface SafeStepsContextValue {
   mobileMenuOpen: boolean;
   searchQuery: string;
   isLoggedOut: boolean;
+  hasHydrated: boolean;
   childSessionLocked: boolean;
   teenSessionLocked: boolean;
   pendingAgeTarget: AgeGroup | null;
@@ -427,6 +428,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoggedOut, setIsLoggedOut] = useState(false);
+  const [hasHydrated, setHasHydrated] = useState(false);
   const [childSessionLocked, setChildSessionLocked] = useState(false);
   const [teenSessionLocked, setTeenSessionLocked] = useState(false);
   const [pendingAgeTarget, setPendingAgeTarget] = useState<AgeGroup | null>(null);
@@ -577,6 +579,8 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       });
     } catch {
       // Safe fallback to defaults
+    } finally {
+      setHasHydrated(true);
     }
   }, []);
 
@@ -2187,6 +2191,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       mobileMenuOpen,
       searchQuery,
       isLoggedOut,
+      hasHydrated,
       childSessionLocked,
       teenSessionLocked,
       pendingAgeTarget,
@@ -2262,6 +2267,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       mobileMenuOpen,
       searchQuery,
       isLoggedOut,
+      hasHydrated,
       childSessionLocked,
       teenSessionLocked,
       pendingAgeTarget,

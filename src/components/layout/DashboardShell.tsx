@@ -12,7 +12,13 @@ import { isRouteAllowedForAge } from "@/lib/age-access";
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isLoggedOut, ageGroup, childSessionLocked, teenSessionLocked } = useSafeSteps();
+  const {
+    isLoggedOut,
+    hasHydrated,
+    ageGroup,
+    childSessionLocked,
+    teenSessionLocked,
+  } = useSafeSteps();
 
   const normalizedPath =
     pathname === "/" ? "/" : pathname?.replace(/\/+$/, "") ?? "";
@@ -23,10 +29,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isAdminRoute =
     normalizedPath === "/admin" || normalizedPath.startsWith("/admin/");
   const isAdminRestricted =
-    isAdminRoute &&
-    (childSessionLocked || teenSessionLocked || (!isLoggedOut && ageGroup !== "adult"));
+    hasHydrated && isAdminRoute && (childSessionLocked || teenSessionLocked);
   const isAgeRestricted =
-    (!isPublicRoute &&
+    (hasHydrated &&
+      !isPublicRoute &&
       !isAdminRoute &&
       !isLoggedOut &&
       !isRouteAllowedForAge(ageGroup, normalizedPath)) ||
@@ -54,6 +60,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!hasHydrated) return;
     if (!isPublicRoute && !isAdminRoute && isLoggedOut) {
       router.replace("/login");
       return;
@@ -61,9 +68,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     if (isAgeRestricted) {
       router.replace(isLoggedOut ? "/login" : "/dashboard");
     }
-  }, [isAdminRoute, isAgeRestricted, isPublicRoute, isLoggedOut, router]);
+  }, [hasHydrated, isAdminRoute, isAgeRestricted, isPublicRoute, isLoggedOut, router]);
 
-  if (isAgeRestricted) {
+  if ((!isPublicRoute && !hasHydrated) || isAgeRestricted) {
     return (
       <QuickExitProvider>
         <div className="min-h-screen bg-background flex items-center justify-center p-4 text-sm text-muted-foreground">
