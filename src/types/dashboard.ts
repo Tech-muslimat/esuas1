@@ -208,6 +208,11 @@ export interface SupportResource {
   isVerificationNotice?: boolean;
 }
 
+export interface AdminSupportResource extends SupportResource {
+  status: "published" | "draft";
+  updatedAt: string;
+}
+
 export interface VoluntarySupportRequest {
   id: string;
   topic: string;
