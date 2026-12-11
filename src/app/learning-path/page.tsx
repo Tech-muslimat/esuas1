@@ -8,6 +8,7 @@ import { CHILD_PATH_META } from "@/data/child-paths";
 import { ChildLearningPath } from "@/types/dashboard";
 import { ChildPathIcon } from "@/components/dashboard/Illustrations";
 import { LearningPathPreview } from "@/components/dashboard/LearningPathPreview";
+import { ChildStorybooksLibrary } from "@/components/dashboard/child/ChildStorybooksLibrary";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,13 +45,15 @@ export default function LearningPathPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight">
-            {ageGroup === "child" && activeChild
-              ? `${activeChild.nickname}'s Learning Path`
+            {ageGroup === "child"
+              ? activeChild
+                ? `${activeChild.nickname}'s Story Path`
+                : "Story Path"
               : "Learning Path"}
           </h2>
           <p className="text-sm text-muted-foreground mt-0.5">
             {ageGroup === "child"
-              ? "Shared safety foundations plus your selected storybook path. Complete each 3-question quiz to unlock the next module."
+              ? "Children's safety textbooks & storybooks — read page by page or listen with Hasab AI."
               : "Complete each story and 3-question quiz to unlock the next level and weekly mission."}
           </p>
         </div>
@@ -61,10 +64,12 @@ export default function LearningPathPage() {
               <span>{activePathMeta ? activePathMeta.title : "Shared Foundation"}</span>
             </Badge>
           )}
-          <Badge variant="amber">
-            <Flame className="h-3.5 w-3.5" />
-            {completed}/{profile.lessons.length} Levels Done
-          </Badge>
+          {ageGroup !== "child" && (
+            <Badge variant="amber">
+              <Flame className="h-3.5 w-3.5" />
+              {completed}/{profile.lessons.length} Levels Done
+            </Badge>
+          )}
         </div>
       </div>
 
@@ -130,60 +135,64 @@ export default function LearningPathPage() {
         </Card>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12 items-start">
-        <div className="lg:col-span-8">
-          <LearningPathPreview />
-        </div>
+      {ageGroup === "child" ? (
+        <ChildStorybooksLibrary />
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-12 items-start">
+          <div className="lg:col-span-8">
+            <LearningPathPreview />
+          </div>
 
-        <div className="lg:col-span-4 space-y-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">Family Progress</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Shared Streak</span>
-                <span className="font-semibold">{parentEducator.familyStreakWeeks} weeks</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Missions Unlocked</span>
-                <span className="font-semibold">
-                  {unlockedMissions} / {familyMissions.length}
-                </span>
-              </div>
-              <Button variant="outline" size="sm" className="w-full" asChild>
-                <Link href="/parent-educator">
-                  Open Parent View
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">Level Badges</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {profile.badges.map((b) => (
-                <div
-                  key={b.id}
-                  className="flex items-center gap-2 text-xs text-foreground"
-                >
-                  <CheckCircle2
-                    className={`h-4 w-4 shrink-0 ${
-                      b.earned ? "text-secondary" : "text-muted-foreground/40"
-                    }`}
-                  />
-                  <span className={b.earned ? "font-medium" : "text-muted-foreground"}>
-                    {b.title}
+          <div className="lg:col-span-4 space-y-4">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Family Progress</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Shared Streak</span>
+                  <span className="font-semibold">{parentEducator.familyStreakWeeks} weeks</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Missions Unlocked</span>
+                  <span className="font-semibold">
+                    {unlockedMissions} / {familyMissions.length}
                   </span>
                 </div>
-              ))}
-            </CardContent>
-          </Card>
+                <Button variant="outline" size="sm" className="w-full" asChild>
+                  <Link href="/parent-educator">
+                    Open Parent View
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Level Badges</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {profile.badges.map((b) => (
+                  <div
+                    key={b.id}
+                    className="flex items-center gap-2 text-xs text-foreground"
+                  >
+                    <CheckCircle2
+                      className={`h-4 w-4 shrink-0 ${
+                        b.earned ? "text-secondary" : "text-muted-foreground/40"
+                      }`}
+                    />
+                    <span className={b.earned ? "font-medium" : "text-muted-foreground"}>
+                      {b.title}
+                    </span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

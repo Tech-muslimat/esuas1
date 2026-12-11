@@ -51,7 +51,6 @@ import {
   ProgressRing,
 } from "./Illustrations";
 import { LearningPathPreview } from "./LearningPathPreview";
-import { ChildProfileSwitcherBar } from "./child/ChildSharedWidgets";
 import { GirlsDashboard } from "./child/GirlsDashboard";
 import { BoysDashboard } from "./child/BoysDashboard";
 import { LegacyChildDashboard } from "./child/LegacyChildDashboard";
@@ -273,15 +272,6 @@ export function ChildOverview() {
           </span>
         </button>
       </div>
-
-      <ChildProfileSwitcherBar
-        managedChildren={managedChildren}
-        activeChildId={activeChild?.id ?? null}
-        onSelectChild={(childId) => {
-          setSectionOverride(null);
-          selectActiveChild(childId);
-        }}
-      />
 
       {learningPath === "girls" ? (
         <GirlsDashboard
