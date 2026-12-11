@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -22,7 +23,6 @@ import {
   Search,
   Settings,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
   Trash2,
   UserCheck,
@@ -40,6 +40,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { QuickExitButton } from "@/components/landing/QuickExitCover";
+import logoImg from "@assets/logo.png";
 
 type AdminSection = "lessons" | "collaborations";
 type LessonType = "Video" | "Text" | "Image Puzzle";
@@ -532,9 +533,11 @@ export default function AdminDashboardPage() {
       <aside className="hidden lg:flex w-64 shrink-0 flex-col justify-between border-r border-border bg-card sticky top-0 h-screen">
         <div>
           <div className="flex items-center gap-3 px-4 py-4 border-b border-border/70">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
+            <Image
+              src={logoImg}
+              alt="እሷስ logo"
+              className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm"
+            />
             <div className="min-w-0">
               <p className="font-display text-base font-bold tracking-tight truncate">
                 እሷስ Admin
@@ -632,9 +635,11 @@ export default function AdminDashboardPage() {
         <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-md">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8 max-w-6xl mx-auto">
             <div className="flex items-center gap-2.5 lg:hidden">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <ShieldCheck className="h-4 w-4" />
-              </div>
+              <Image
+                src={logoImg}
+                alt="እሷስ logo"
+                className="h-8 w-8 shrink-0 rounded-lg object-cover shadow-sm"
+              />
               <span className="font-display text-base font-bold">እሷስ Admin</span>
             </div>
             <div className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground">

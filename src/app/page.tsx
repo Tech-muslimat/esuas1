@@ -19,6 +19,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import heroWomenImg from "@assets/image.png";
+import logoImg from "@assets/logo.png";
 import littleLearnersImg from "@assets/image copy.png";
 import knowYourRightsImg from "@assets/image copy 2.png";
 import campusWorkImg from "@assets/image copy 3.png";
@@ -221,7 +222,12 @@ export default function LandingPage() {
               aria-label="እሷስ home"
               className="flex items-center gap-2 text-[1.2rem] font-extrabold tracking-tight text-[#7a2e7e] no-underline"
             >
-              <ShieldCheck className="h-7 w-7 stroke-[2.2]" />
+              <Image
+                src={logoImg}
+                alt="እሷስ logo"
+                className="h-9 w-9 rounded-xl object-cover shadow-sm"
+                priority
+              />
               <span>እሷስ</span>
             </a>
 

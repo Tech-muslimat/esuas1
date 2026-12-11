@@ -12,9 +12,9 @@ import {
   Home,
   Lock,
   Scale,
-  ShieldCheck,
   Users,
 } from "lucide-react";
+import logoImg from "@assets/logo.png";
 import littleLearnersImg from "@assets/image copy.png";
 import knowYourRightsImg from "@assets/image copy 2.png";
 import campusWorkImg from "@assets/image copy 3.png";
@@ -83,7 +83,12 @@ function LoginContent() {
             href="/"
             className="flex items-center gap-2 text-[1.15rem] font-extrabold tracking-tight text-[#7a2e7e] no-underline"
           >
-            <ShieldCheck className="h-6 w-6 stroke-[2.2]" />
+            <Image
+              src={logoImg}
+              alt="እሷስ logo"
+              className="h-8 w-8 rounded-lg object-cover shadow-sm"
+              priority
+            />
             <span>እሷስ</span>
           </Link>
 

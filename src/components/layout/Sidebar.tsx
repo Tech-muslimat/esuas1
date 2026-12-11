@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -17,7 +18,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronDown,
-  ShieldCheck,
   X,
   Accessibility,
   UserCheck,
@@ -26,6 +26,7 @@ import {
   Home,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import logoImg from "@assets/logo.png";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { AGE_CONFIGS } from "@/lib/age-config";
 import { useTranslations } from "next-intl";
@@ -114,9 +115,11 @@ export function Sidebar() {
               onClick={() => isMobile && setMobileMenuOpen(false)}
               className="flex items-center gap-3 min-w-0"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
+              <Image
+                src={logoImg}
+                alt="እሷስ logo"
+                className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm"
+              />
               {!collapsed && (
                 <div className="min-w-0">
                   <p className="font-display text-base font-bold tracking-tight text-foreground truncate">
