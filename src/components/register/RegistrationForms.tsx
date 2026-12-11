@@ -31,18 +31,16 @@ export type RegisterPathKey = "child" | "teen" | "adult-campus" | "adult-family"
 interface ChildDraft {
   id: string;
   nickname: string;
-  ageBand: "5-7" | "8-10";
+  ageBand: "8-10";
   learningPath: ChildLearningPath | "";
-  gender: "prefer_not_to_say" | "girl" | "boy";
   avatarId: ChildAvatarId;
 }
 
 const DEFAULT_CHILD_DRAFT = (seed = 1): ChildDraft => ({
   id: `draft-${seed}`,
   nickname: "",
-  ageBand: "5-7",
+  ageBand: "8-10",
   learningPath: "",
-  gender: "prefer_not_to_say",
   avatarId: "sun",
 });
 
@@ -106,22 +104,9 @@ function ChildProfilesEditor({
             </div>
 
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#2b1a2e]">Age Group (5–10) *</label>
-              <div className="grid grid-cols-2 gap-2">
-                {(["5-7", "8-10"] as const).map((band) => (
-                  <button
-                    key={band}
-                    type="button"
-                    onClick={() => updateChild(idx, { ageBand: band })}
-                    className={`h-10 rounded-xl border text-xs font-semibold ${
-                      child.ageBand === band
-                        ? "border-[#7a2e7e] bg-[#f1dff0] text-[#7a2e7e]"
-                        : "border-[#ead8e8] bg-white text-[#6a566d]"
-                    }`}
-                  >
-                    Ages {band}
-                  </button>
-                ))}
+              <label className="text-xs font-semibold text-[#2b1a2e]">Age Group *</label>
+              <div className="flex h-10 items-center justify-center rounded-xl border border-[#7a2e7e] bg-[#f1dff0] px-3 text-xs font-semibold text-[#7a2e7e]">
+                Ages 8–10
               </div>
             </div>
           </div>
@@ -320,12 +305,12 @@ export function RegistrationFlow({
       const account = registerDemoProfile({
         ageGroup: "child",
         displayName: primaryNick,
-        ageLabel: "Ages 5–10 (Anonymous)",
+        ageLabel: "Ages 8–10 (Anonymous)",
         children: childrenDrafts.map((c) => ({
           nickname: c.nickname.trim(),
-          age: c.ageBand === "5-7" ? 6 : 9,
+          age: 9,
           learningPath: c.learningPath as ChildLearningPath,
-          gender: c.gender,
+          gender: c.learningPath === "girls" ? "girl" : c.learningPath === "boys" ? "boy" : "prefer_not_to_say",
           avatarId: c.avatarId,
         })),
       });
@@ -377,16 +362,21 @@ export function RegistrationFlow({
           adultTrack === "home-family" && createFamilySpace
             ? familySpaceName.trim() || "Family Safe Space"
             : undefined,
-        children:
-          adultTrack === "home-family" && addChildrenInAdult
-            ? adultChildrenDrafts.map((c) => ({
-                nickname: c.nickname.trim(),
-                age: c.ageBand === "5-7" ? 6 : 9,
-                learningPath: c.learningPath as ChildLearningPath,
-                gender: c.gender,
-                avatarId: c.avatarId,
-              }))
-            : undefined,
+            children:
+              adultTrack === "home-family" && addChildrenInAdult
+                ? adultChildrenDrafts.map((c) => ({
+                    nickname: c.nickname.trim(),
+                    age: 9,
+                    learningPath: c.learningPath as ChildLearningPath,
+                    gender:
+                      c.learningPath === "girls"
+                        ? "girl"
+                        : c.learningPath === "boys"
+                        ? "boy"
+                        : "prefer_not_to_say",
+                    avatarId: c.avatarId,
+                  }))
+                : undefined,
       });
 
       setCompletedAccount(account);
@@ -411,7 +401,7 @@ export function RegistrationFlow({
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#6a566d]">
             <span className="text-[#7a2e7e]">
               {isChild
-                ? "Little Learners (5–10) · Story Space"
+                ? "Little Learners (8–10) · Story Space"
                 : isTeen
                 ? "Know Your Rights (11–18) · Youth Space"
                 : adultTrack === "campus-work"
@@ -464,7 +454,7 @@ export function RegistrationFlow({
                     Set Up Child Learning Profile(s)
                   </h2>
                   <p className="mt-1 text-xs sm:text-sm text-[#6a566d]">
-                    Pick a playful nickname, age bracket (5–7 or 8–10), and storybook path.
+                    Pick a playful nickname, age group (8–10), and storybook path.
                     Children stay inside their own isolated Little Learners space.
                   </p>
                 </div>
@@ -730,6 +720,10 @@ export function RegistrationFlow({
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
+              <Button variant="outline" onClick={() => setStep(1)}>
+                <ArrowLeft className="h-4 w-4" />
+                Back
+              </Button>
               <Button onClick={() => handleEnterExperience("/dashboard")}>
                 <ShieldCheck className="h-4 w-4" />
                 Enter Learning Experience

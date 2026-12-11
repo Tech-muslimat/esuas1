@@ -6,12 +6,10 @@ import {
   BookOpen,
   Bot,
   Compass,
-  Flower2,
   HeartHandshake,
   Lock,
   MessageCircleHeart,
   Scale,
-  Shield,
   ShieldCheck,
   Sparkles,
   Sprout,
@@ -28,10 +26,40 @@ export function ChildPathIcon({
   className?: string;
 }) {
   if (path === "girls") {
-    return <Flower2 className={cn("h-4 w-4 shrink-0", className)} aria-hidden="true" />;
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={cn("h-4 w-4 shrink-0", className)}
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="9" r="5" />
+        <path d="M12 14v7" />
+        <path d="M9 18h6" />
+      </svg>
+    );
   }
   if (path === "boys") {
-    return <Shield className={cn("h-4 w-4 shrink-0", className)} aria-hidden="true" />;
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={cn("h-4 w-4 shrink-0", className)}
+        aria-hidden="true"
+      >
+        <circle cx="10" cy="14" r="5" />
+        <path d="M19 5l-5.4 5.4" />
+        <path d="M14 5h5v5" />
+      </svg>
+    );
   }
   return <Sprout className={cn("h-4 w-4 shrink-0", className)} aria-hidden="true" />;
 }

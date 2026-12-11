@@ -3,13 +3,12 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   Heart,
-  Home,
   Lock,
   Scale,
   Users,
@@ -24,13 +23,6 @@ import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { QuickExitButton } from "@/components/landing/QuickExitCover";
 import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   RegisterPathKey,
   RegistrationFlow,
@@ -58,6 +50,7 @@ function PathParamSync({
 }
 
 export default function RegisterPage() {
+  const router = useRouter();
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
   const tLanding = useTranslations("landing");
@@ -69,19 +62,16 @@ export default function RegisterPage() {
   } = useSafeSteps();
 
   const [selectedPath, setSelectedPath] = useState<RegisterPathKey | null>(null);
-  const [adultsExpanded, setAdultsExpanded] = useState(false);
-  const [pendingPath, setPendingPath] = useState<RegisterPathKey | "expand-adults" | null>(null);
+  const [pendingPath, setPendingPath] = useState<RegisterPathKey | null>(null);
 
   const openPath = React.useCallback((path: RegisterPathKey) => {
     setSelectedPath(path);
-    setAdultsExpanded(false);
   }, []);
 
   const requiresGrownUpCheck = React.useCallback(
-    (path: RegisterPathKey | "expand-adults") =>
+    (path: RegisterPathKey) =>
       (childSessionLocked && path !== "child") ||
-      (teenSessionLocked &&
-        (path === "adult-campus" || path === "adult-family" || path === "expand-adults")),
+      (teenSessionLocked && (path === "adult-campus" || path === "adult-family")),
     [childSessionLocked, teenSessionLocked]
   );
 
@@ -149,7 +139,29 @@ export default function RegisterPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1000px] px-5 py-10 sm:py-14">
+      <main className="mx-auto max-w-[1120px] px-5 py-8 sm:py-12">
+        <div className="mb-4 flex items-center">
+          <button
+            type="button"
+            onClick={() => {
+              if (selectedPath) {
+                setSelectedPath(null);
+                return;
+              }
+              if (typeof window !== "undefined" && window.history.length > 1) {
+                router.back();
+              } else {
+                router.push("/");
+              }
+            }}
+            aria-label={tCommon("back")}
+            title={tCommon("back")}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#ead8e8] bg-white text-[#2b1a2e] shadow-sm transition-colors hover:border-[#7a2e7e] hover:bg-[#f1dff0]/60 hover:text-[#7a2e7e]"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+        </div>
+
         <div className="text-center">
           <span className="inline-block rounded-full bg-[#f1dff0] px-3.5 py-1 text-[0.85rem] font-semibold text-[#7a2e7e]">
             {tAuth("registerBadge")}
@@ -172,15 +184,12 @@ export default function RegisterPage() {
 
         {!selectedPath ? (
           <>
-            {/* Three Initial Choices */}
-            <div className="mt-9 grid grid-cols-1 gap-5 md:grid-cols-3">
-              {/* 1. Little Learners */}
+            {/* Four Direct Registration Sections */}
+            <div className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {/* 1. Ages 5-10 */}
               <button
                 type="button"
-                onClick={() => {
-                  setAdultsExpanded(false);
-                  setSelectedPath("child");
-                }}
+                onClick={() => openPath("child")}
                 className="group flex flex-col justify-between rounded-[22px] border border-[#ead8e8] bg-white p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#7a2e7e] hover:shadow-[0_10px_24px_rgba(122,46,126,0.12)]"
               >
                 <div>
@@ -199,21 +208,21 @@ export default function RegisterPage() {
                       Ages 5–10
                     </span>
                   </div>
-                  <h2 className="text-xl font-bold text-[#2b1a2e] group-hover:text-[#7a2e7e]">
+                  <h2 className="text-lg font-bold text-[#2b1a2e] group-hover:text-[#7a2e7e]">
                     Little Learners
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#6a566d]">
-                    Create playful anonymous child nickname profile(s) with avatar and storybook
-                    path — no personal details or passwords needed.
+                    Playful anonymous child nickname profile(s) with avatar and storybook path — no
+                    personal details needed.
                   </p>
                 </div>
                 <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#7a2e7e]">
-                  <span>Set Up Child Profile</span>
+                  <span>Set Up 5–10 Profile</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </button>
 
-              {/* 2. Know Your Rights */}
+              {/* 2. Ages 11-18 */}
               <button
                 type="button"
                 onClick={() => requestPathSelection("teen")}
@@ -235,7 +244,7 @@ export default function RegisterPage() {
                       Ages 11–18
                     </span>
                   </div>
-                  <h2 className="text-xl font-bold text-[#2b1a2e] group-hover:text-[#7a2e7e]">
+                  <h2 className="text-lg font-bold text-[#2b1a2e] group-hover:text-[#7a2e7e]">
                     Know Your Rights
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#6a566d]">
@@ -244,149 +253,90 @@ export default function RegisterPage() {
                   </p>
                 </div>
                 <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#7a2e7e]">
-                  <span>Set Up Teen Profile</span>
+                  <span>Set Up 11–18 Profile</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </button>
 
-              {/* 3. Adults */}
+              {/* 3. 18+ Unmarried */}
               <button
                 type="button"
-                aria-expanded={adultsExpanded}
-                onClick={() => {
-                  if (requiresGrownUpCheck("expand-adults")) {
-                    setPendingPath("expand-adults");
-                    return;
-                  }
-                  setAdultsExpanded(true);
-                }}
-                className={`group flex flex-col justify-between rounded-[22px] border bg-white p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#7a2e7e] hover:shadow-[0_10px_24px_rgba(122,46,126,0.12)] ${adultsExpanded
-                    ? "border-[#7a2e7e] ring-2 ring-[#7a2e7e]/20"
-                    : "border-[#ead8e8]"
-                  }`}
+                onClick={() => requestPathSelection("adult-campus")}
+                className="group flex flex-col justify-between rounded-[22px] border border-[#ead8e8] bg-white p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#0e7c86] hover:shadow-[0_10px_24px_rgba(14,124,134,0.12)]"
               >
                 <div>
                   <div className="mb-4 overflow-hidden rounded-2xl border border-[#ead8e8] bg-[#fdf8fc]">
                     <Image
                       src={campusWorkImg}
-                      alt="Adults learning with books and a laptop"
+                      alt="Two young adults with a book and laptop"
                       className="aspect-[4/3] w-full object-cover"
                     />
                   </div>
-                  <div className="mb-2.5 flex items-center justify-between">
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#e0f3f4] text-[#0e7c86]">
-                      <Users className="h-5 w-5" />
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e0f3f4] text-[#0e7c86]">
+                      <BookOpen className="h-5 w-5" />
                     </span>
                     <span className="text-xs font-bold uppercase tracking-wider text-[#0e7c86]">
-                      Ages 18+
+                      18+ · Unmarried
                     </span>
                   </div>
-                  <h2 className="text-xl font-bold text-[#2b1a2e] group-hover:text-[#7a2e7e]">
-                    Adults
+                  <h2 className="text-lg font-bold text-[#2b1a2e] group-hover:text-[#0e7c86]">
+                    Campus and Work
                   </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#6a566d]">
-                    Choose Campus and Work (unmarried adults) or Home and Family (married adults).
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#6a566d]">
+                    Unmarried adults path covering consent, campus/workplace harassment, digital
+                    safety, and reporting rights.
+                  </p>
+                </div>
+                <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#0e7c86]">
+                  <span>Set Up Unmarried 18+</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </button>
+
+              {/* 4. 18+ Married */}
+              <button
+                type="button"
+                onClick={() => requestPathSelection("adult-family")}
+                className="group flex flex-col justify-between rounded-[22px] border border-[#ead8e8] bg-white p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#7a2e7e] hover:shadow-[0_10px_24px_rgba(122,46,126,0.12)]"
+              >
+                <div>
+                  <div className="mb-4 overflow-hidden rounded-2xl border border-[#ead8e8] bg-[#fdf8fc]">
+                    <Image
+                      src={homeFamilyImg}
+                      alt="Ethiopian family portrait"
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                  </div>
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#f1dff0] text-[#7a2e7e]">
+                      <Users className="h-5 w-5" />
+                    </span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#7a2e7e]">
+                      18+ · Married
+                    </span>
+                  </div>
+                  <h2 className="text-lg font-bold text-[#2b1a2e] group-hover:text-[#7a2e7e]">
+                    Home and Family
+                  </h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#6a566d]">
+                    Married adults path with Family / Safe Space setup, healthy marriage, and
+                    optional child profile creation.
                   </p>
                 </div>
                 <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#7a2e7e]">
-                  <span>Choose adult path</span>
+                  <span>Set Up Married 18+</span>
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </button>
             </div>
-
-            {/* Second Selection for Adults Modal (visible immediately without scrolling) */}
-            <Dialog open={adultsExpanded} onOpenChange={setAdultsExpanded}>
-              <DialogContent className="max-w-2xl border-[#ead8e8] bg-white p-6">
-                <DialogHeader>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#0e7c86]">
-                    Adults · Ages 18+
-                  </span>
-                  <DialogTitle className="text-xl font-bold text-[#2b1a2e]">
-                    Choose your adult registration path
-                  </DialogTitle>
-                  <DialogDescription className="text-xs sm:text-sm text-[#6a566d]">
-                    Select a focus area below to set up your anonymous 18+ profile.
-                  </DialogDescription>
-                </DialogHeader>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => requestPathSelection("adult-campus")}
-                    className="flex flex-col justify-between rounded-2xl border border-[#ead8e8] p-4 sm:p-5 text-left transition-all hover:border-[#0e7c86] hover:bg-[#e0f3f4]/25"
-                  >
-                    <div>
-                      <div className="mb-3 overflow-hidden rounded-xl border border-[#ead8e8]">
-                        <Image
-                          src={campusWorkImg}
-                          alt="Two young adults with a book and laptop"
-                          className="aspect-[16/9] w-full object-cover"
-                        />
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#e0f3f4] text-[#0e7c86]">
-                          <BookOpen className="h-4 w-4" />
-                        </span>
-                        <span className="rounded-full bg-[#e0f3f4] px-2.5 py-0.5 text-[11px] font-semibold text-[#0e7c86]">
-                          Unmarried adults
-                        </span>
-                      </div>
-                      <h3 className="mt-3 text-lg font-bold text-[#2b1a2e]">Campus and Work</h3>
-                      <p className="mt-1 text-sm text-[#6a566d]">
-                        Unmarried adult learning path covering consent, campus/workplace
-                        harassment, and reporting rights.
-                      </p>
-                    </div>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#0e7c86]">
-                      Register for Campus and Work <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => requestPathSelection("adult-family")}
-                    className="flex flex-col justify-between rounded-2xl border border-[#ead8e8] p-4 sm:p-5 text-left transition-all hover:border-[#7a2e7e] hover:bg-[#f1dff0]/30"
-                  >
-                    <div>
-                      <div className="mb-3 overflow-hidden rounded-xl border border-[#ead8e8]">
-                        <Image
-                          src={homeFamilyImg}
-                          alt="Ethiopian family portrait"
-                          className="aspect-[16/9] w-full object-cover"
-                        />
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f1dff0] text-[#7a2e7e]">
-                          <Home className="h-4 w-4" />
-                        </span>
-                        <span className="rounded-full bg-[#f1dff0] px-2.5 py-0.5 text-[11px] font-semibold text-[#7a2e7e]">
-                          Married adults
-                        </span>
-                      </div>
-                      <h3 className="mt-3 text-lg font-bold text-[#2b1a2e]">Home and Family</h3>
-                      <p className="mt-1 text-sm text-[#6a566d]">
-                        Married adult learning path with Family / Safe Space setup and optional
-                        child profile creation.
-                      </p>
-                    </div>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#7a2e7e]">
-                      Register for Home and Family <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </button>
-                </div>
-              </DialogContent>
-            </Dialog>
           </>
         ) : (
           <RegistrationFlow
             key={selectedPath}
             selectedPath={selectedPath}
             onBackToSelection={() => setSelectedPath(null)}
-            onResetAll={() => {
-              setSelectedPath(null);
-              setAdultsExpanded(false);
-            }}
+            onResetAll={() => setSelectedPath(null)}
           />
         )}
 
@@ -414,7 +364,9 @@ export default function RegisterPage() {
         targetLabel={
           pendingPath === "teen"
             ? "Know Your Rights (Ages 11–18)"
-            : "Adults (Ages 18+) Registration"
+            : pendingPath === "adult-campus"
+            ? "Campus and Work (18+ · Unmarried)"
+            : "Home and Family (18+ · Married)"
         }
         onCancel={() => setPendingPath(null)}
         onVerified={() => {
@@ -422,9 +374,7 @@ export default function RegisterPage() {
           setPendingPath(null);
           unlockChildSession();
           unlockTeenSession();
-          if (next === "expand-adults") {
-            setAdultsExpanded(true);
-          } else if (next) {
+          if (next) {
             openPath(next);
           }
         }}
