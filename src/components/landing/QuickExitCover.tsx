@@ -7,7 +7,6 @@ import React, {
   useEffect,
   useMemo,
   useRef,
-  useState,
 } from "react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -18,27 +17,22 @@ interface QuickExitContextValue {
   restoreFromQuickExit: () => void;
 }
 
+const QUICK_EXIT_FOOD_URL = "https://www.bbcgoodfood.com/recipes";
+
 const QuickExitContext = createContext<QuickExitContextValue | null>(null);
 
 function useLocalQuickExitState(): QuickExitContextValue {
-  const [hiddenMode, setHiddenMode] = useState(false);
   const escCountRef = useRef(0);
   const escTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const prevTitleRef = useRef<string>("እሷስ – Learn. Stay safe. Get help.");
 
   const activateQuickExit = useCallback(() => {
-    if (typeof document !== "undefined") {
-      prevTitleRef.current = document.title;
-      document.title = "Recipes";
+    if (typeof window !== "undefined") {
+      window.location.replace(QUICK_EXIT_FOOD_URL);
     }
-    setHiddenMode(true);
   }, []);
 
   const restoreFromQuickExit = useCallback(() => {
-    if (typeof document !== "undefined") {
-      document.title = prevTitleRef.current || "እሷስ – Learn. Stay safe. Get help.";
-    }
-    setHiddenMode(false);
+    // Redirects externally on Quick Exit
   }, []);
 
   useEffect(() => {
@@ -63,14 +57,14 @@ function useLocalQuickExitState(): QuickExitContextValue {
   }, [activateQuickExit]);
 
   return useMemo(
-    () => ({ hiddenMode, activateQuickExit, restoreFromQuickExit }),
-    [hiddenMode, activateQuickExit, restoreFromQuickExit]
+    () => ({ hiddenMode: false, activateQuickExit, restoreFromQuickExit }),
+    [activateQuickExit, restoreFromQuickExit]
   );
 }
 
 /**
- * Provides global Quick Exit state (including double-Escape shortcut) and renders
- * the decoy cover overlay across every page in the application.
+ * Provides global Quick Exit state (including double-Escape shortcut) that
+ * immediately redirects away to a neutral recipes page.
  */
 export function QuickExitProvider({ children }: { children: React.ReactNode }) {
   const state = useLocalQuickExitState();
@@ -78,18 +72,10 @@ export function QuickExitProvider({ children }: { children: React.ReactNode }) {
   return (
     <QuickExitContext.Provider value={state}>
       {children}
-      <QuickExitOverlay
-        visible={state.hiddenMode}
-        onRestore={state.restoreFromQuickExit}
-      />
     </QuickExitContext.Provider>
   );
 }
 
-/**
- * Shared Quick Exit trigger + decoy cover ("Injera and Shiro: Weekend Recipes")
- * matching the landing page safety specification, including double-Escape shortcut.
- */
 export function useQuickExit(): QuickExitContextValue {
   const ctx = useContext(QuickExitContext);
   if (!ctx) {
@@ -123,39 +109,5 @@ export function QuickExitButton({
     >
       <X className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.5]" aria-hidden="true" />
     </button>
-  );
-}
-
-export function QuickExitOverlay({
-  visible,
-  onRestore,
-}: {
-  visible: boolean;
-  onRestore: () => void;
-}) {
-  const t = useTranslations("common");
-  if (!visible) return null;
-
-  return (
-    <div
-      id="cover"
-      role="dialog"
-      aria-label={t("quickExitTitle")}
-      className="fixed inset-0 z-[999] overflow-auto bg-white p-6 font-serif text-[#222]"
-    >
-      <div className="mx-auto max-w-2xl space-y-4">
-        <h1 className="text-3xl font-bold">{t("quickExitTitle")}</h1>
-        <p className="text-base leading-relaxed">{t("quickExitRecipe")}</p>
-        <p className="text-sm">
-          <button
-            type="button"
-            onClick={onRestore}
-            className="text-[#7a2e7e] underline hover:opacity-80"
-          >
-            {t("quickExitReturn")}
-          </button>
-        </p>
-      </div>
-    </div>
   );
 }

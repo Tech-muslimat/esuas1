@@ -25,6 +25,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isPublicRoute =
     normalizedPath === "/" ||
     normalizedPath === "/login" ||
+    normalizedPath === "/yourspace" ||
     normalizedPath === "/register";
   const isAdminRoute =
     normalizedPath === "/admin" || normalizedPath.startsWith("/admin/");
@@ -62,11 +63,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hasHydrated) return;
     if (!isPublicRoute && !isAdminRoute && isLoggedOut) {
-      router.replace("/login");
+      router.replace("/yourspace");
       return;
     }
     if (isAgeRestricted) {
-      router.replace(isLoggedOut ? "/login" : "/dashboard");
+      router.replace(isLoggedOut ? "/yourspace" : "/dashboard");
     }
   }, [hasHydrated, isAdminRoute, isAgeRestricted, isPublicRoute, isLoggedOut, router]);
 

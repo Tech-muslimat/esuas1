@@ -288,7 +288,7 @@ export function Sidebar() {
                 return;
               }
               logout();
-              router.push("/login");
+              router.push("/yourspace");
             }}
             className={cn(
               "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors",
@@ -346,7 +346,7 @@ export function Sidebar() {
           setGrownUpCheckOpen(false);
           unlockChildSession();
           logout();
-          router.push("/login");
+          router.push("/yourspace");
         }}
       />
     </>

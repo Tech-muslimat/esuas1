@@ -114,10 +114,10 @@ export default function RegisterPage() {
       </Suspense>
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-[#ead8e8] bg-[#fdf8fc]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3 px-5 py-3">
+        <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-2 px-4 sm:px-5 py-2.5 sm:py-3">
           <Link
             href="/"
-            className="flex items-center gap-2 text-[1.15rem] font-extrabold tracking-tight text-[#7a2e7e] no-underline"
+            className="flex items-center gap-2 text-[1.1rem] sm:text-[1.15rem] font-extrabold tracking-tight text-[#7a2e7e] no-underline shrink-0"
           >
             <Image
               src={logoImg}
@@ -128,34 +128,23 @@ export default function RegisterPage() {
             <span>እሷስ</span>
           </Link>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <LanguageSelector variant="select" showIcon={false} />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#ead8e8] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
+              aria-label={tCommon("backToHome")}
+              title={tCommon("backToHome")}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#ead8e8] bg-white text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
             >
               <ArrowLeft className="h-4 w-4" />
-              {tCommon("backToHome")}
             </Link>
             <Link
-              href="/dashboard"
-              className="inline-block rounded-xl border border-[#ead8e8] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
-            >
-              Dashboard
-            </Link>
-            <Link
-              href="/help-support"
-              className="inline-block rounded-xl border border-[#ead8e8] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
-            >
-              Help &amp; Support
-            </Link>
-            <Link
-              href="/login"
-              className="inline-block rounded-xl border border-[#ead8e8] bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
+              href="/yourspace"
+              className="inline-block rounded-xl border border-[#ead8e8] bg-white px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
             >
               {tLanding("nav.login")}
             </Link>
-            <QuickExitButton />
+            <QuickExitButton compact />
           </div>
         </div>
       </header>
@@ -412,10 +401,10 @@ export default function RegisterPage() {
             </span>
           </span>
           <Link
-            href="/login"
+            href="/yourspace"
             className="rounded-xl border border-[#ead8e8] bg-[#fdf8fc] px-3.5 py-2 text-xs font-semibold text-[#7a2e7e] no-underline hover:bg-[#f1dff0]"
           >
-            Continue as Guest on Login →
+            Continue as Guest in Your Space →
           </Link>
         </div>
       </main>

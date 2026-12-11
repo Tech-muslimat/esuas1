@@ -60,7 +60,7 @@ const LEARNING_PATHS: LearningPathCardData[] = [
     description:
       "An animated guide, stories, songs and games teach body safety, feelings and who to tell, covering every kind of abuse, for girls and boys.",
     ctaLabel: "20 lessons",
-    href: "/login?path=child",
+    href: "/yourspace?path=child",
     icon: Heart,
     iconTone: "amber",
     image: littleLearnersImg,
@@ -72,7 +72,7 @@ const LEARNING_PATHS: LearningPathCardData[] = [
     description:
       "Real stories and choose-your-path scenarios on consent, school life, online safety and Ethiopian law.",
     ctaLabel: "20 lessons + media safety",
-    href: "/login?path=teen",
+    href: "/yourspace?path=teen",
     icon: Scale,
     iconTone: "plum",
     image: knowYourRightsImg,
@@ -84,7 +84,7 @@ const LEARNING_PATHS: LearningPathCardData[] = [
     description:
       "Consent, harassment, workplace rights, digital safety and how to report and support others.",
     ctaLabel: "20 lessons",
-    href: "/login?path=adult-campus",
+    href: "/yourspace?path=adult-campus",
     icon: BookOpen,
     iconTone: "teal",
     image: campusWorkImg,
@@ -96,7 +96,7 @@ const LEARNING_PATHS: LearningPathCardData[] = [
     description:
       "Healthy marriage, recognising abuse, family rights, parenting and a private safety plan.",
     ctaLabel: "20 lessons",
-    href: "/login?path=adult-family",
+    href: "/yourspace?path=adult-family",
     icon: Users,
     iconTone: "plum",
     image: homeFamilyImg,
@@ -154,7 +154,7 @@ export default function LandingPage() {
       title: t("paths.kidTitle"),
       description: t("paths.kidDesc"),
       ctaLabel: t("paths.kidCta"),
-      href: "/login?path=child",
+      href: "/yourspace?path=child",
       icon: Heart,
       iconTone: "amber",
       image: littleLearnersImg,
@@ -165,7 +165,7 @@ export default function LandingPage() {
       title: t("paths.teenTitle"),
       description: t("paths.teenDesc"),
       ctaLabel: t("paths.teenCta"),
-      href: "/login?path=teen",
+      href: "/yourspace?path=teen",
       icon: Scale,
       iconTone: "plum",
       image: knowYourRightsImg,
@@ -176,7 +176,7 @@ export default function LandingPage() {
       title: t("paths.unTitle"),
       description: t("paths.unDesc"),
       ctaLabel: t("paths.unCta"),
-      href: "/login?path=adult-campus",
+      href: "/yourspace?path=adult-campus",
       icon: BookOpen,
       iconTone: "teal",
       image: campusWorkImg,
@@ -187,7 +187,7 @@ export default function LandingPage() {
       title: t("paths.marTitle"),
       description: t("paths.marDesc"),
       ctaLabel: t("paths.marCta"),
-      href: "/login?path=adult-family",
+      href: "/yourspace?path=adult-family",
       icon: Users,
       iconTone: "plum",
       image: homeFamilyImg,
@@ -283,7 +283,7 @@ export default function LandingPage() {
                 {t("nav.register")}
               </Link>
               <Link
-                href="/login"
+                href="/yourspace"
                 className="inline-flex items-center rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-4 py-2 text-[0.95rem] font-semibold text-white no-underline transition-opacity hover:opacity-95 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300]"
               >
                 {tCommon("quickStart")}
@@ -316,7 +316,7 @@ export default function LandingPage() {
 
               <div className="mb-2.5 mt-6 flex flex-wrap gap-3">
                 <Link
-                  href="/login"
+                  href="/yourspace"
                   className="inline-block rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-6 py-3.5 text-[1.05rem] font-semibold text-white no-underline transition-opacity hover:opacity-95"
                 >
                   {t("hero.ctaPrimary")}
@@ -651,7 +651,7 @@ export default function LandingPage() {
               {t("finalCta.subtitle")}
             </p>
             <Link
-              href="/login"
+              href="/yourspace"
               className="inline-block rounded-xl bg-white px-7 py-3.5 text-[1.05rem] font-bold text-[#7a2e7e] no-underline transition-opacity hover:opacity-95"
             >
               {t("finalCta.button")}
