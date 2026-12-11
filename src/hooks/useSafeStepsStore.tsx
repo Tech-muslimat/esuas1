@@ -173,6 +173,7 @@ interface SafeStepsContextValue {
     awardedLessonIds: string[];
     completedModulesCount: number;
     totalModulesCount: number;
+    totalLessonsCount: number;
   };
   updateLessonProgress: (lessonId: string, percent: number) => void;
   savePrivateReflection: (lessonId: string, lessonTitle: string, text: string) => void;
@@ -318,6 +319,7 @@ function deriveChildCandySummary(
   awardedLessonIds: string[];
   completedModulesCount: number;
   totalModulesCount: number;
+  totalLessonsCount: number;
 } {
   const moduleGroups = new Map<string, LessonItem[]>();
   lessons.forEach((l) => {
@@ -326,26 +328,35 @@ function deriveChildCandySummary(
     moduleGroups.set(l.moduleId, list);
   });
 
-  const awardedModuleSet = new Set<string>(
-    (progressRecord?.awardedCandyLessonIds ?? []).filter((id) => id.startsWith("mod:"))
-  );
+  const awardedSet = new Set<string>(progressRecord?.awardedCandyLessonIds ?? []);
+  lessons.forEach((l) => {
+    if (l.status === "completed") {
+      awardedSet.add(l.id);
+    }
+  });
 
   let completedModulesCount = 0;
   moduleGroups.forEach((groupLessons, modId) => {
     if (groupLessons.length > 0 && groupLessons.every((l) => l.status === "completed")) {
       completedModulesCount += 1;
-      awardedModuleSet.add(`mod:${modId}`);
+      awardedSet.add(`mod:${modId}`);
     }
   });
 
-  const awardedLessonIds = Array.from(awardedModuleSet);
-  const totalCandies = awardedLessonIds.length;
+  const completedLessonIds = lessons
+    .filter((l) => l.status === "completed")
+    .map((l) => l.id);
+  const totalCandies = Math.max(
+    completedLessonIds.length,
+    Array.from(awardedSet).filter((id) => !id.startsWith("mod:")).length
+  );
 
   return {
     totalCandies,
-    awardedLessonIds,
+    awardedLessonIds: Array.from(awardedSet),
     completedModulesCount,
     totalModulesCount: moduleGroups.size,
+    totalLessonsCount: Math.max(1, lessons.length),
   };
 }
 
@@ -968,9 +979,9 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
           completedModuleTitle = targetLesson.moduleTitle;
         }
 
-        const alreadyAwardedModuleCandy =
-          wasModuleAlreadyComplete || existingAwardedSet.has(moduleKey);
-        candyGained = isModuleNowComplete && !alreadyAwardedModuleCandy ? 1 : 0;
+        const alreadyAwardedLessonCandy =
+          wasAlreadyCompleted || existingAwardedSet.has(lessonId);
+        candyGained = alreadyAwardedLessonCandy ? 0 : targetLesson.candyReward ?? 1;
 
         setChildProgressById((prevMap) => {
           const existing =
@@ -1012,9 +1023,8 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
             earnedSet.add(`mod-badge-${targetLesson.moduleId}`);
           }
 
-          const awardedCandySet = new Set(
-            (existing.awardedCandyLessonIds ?? []).filter((id) => id.startsWith("mod:"))
-          );
+          const awardedCandySet = new Set(existing.awardedCandyLessonIds ?? []);
+          awardedCandySet.add(lessonId);
           if (isModuleNowComplete) {
             awardedCandySet.add(moduleKey);
           }

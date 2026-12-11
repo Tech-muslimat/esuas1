@@ -189,7 +189,7 @@ export default function SettingsPage() {
           variant="destructive"
           size="sm"
           onClick={() => {
-            if (ageGroup === "child" && childSessionLocked) {
+            if (ageGroup === "child") {
               setGrownUpCheckOpen(true);
               return;
             }

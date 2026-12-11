@@ -283,7 +283,7 @@ export function Sidebar() {
             type="button"
             onClick={() => {
               if (isMobile) setMobileMenuOpen(false);
-              if (ageGroup === "child" && childSessionLocked) {
+              if (ageGroup === "child") {
                 setGrownUpCheckOpen(true);
                 return;
               }
