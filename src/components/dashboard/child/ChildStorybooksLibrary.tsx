@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
@@ -63,7 +64,7 @@ export function ChildStorybooksLibrary() {
   const [autoRead, setAutoRead] = useState(false);
   const [voiceSource, setVoiceSource] = useState<"hasab" | "browser" | null>(null);
   const [translationCache, setTranslationCache] = useState<
-    Record<string, { chapterTitle: string; body: string; keyLesson: string }>
+    Record<string, { chapterTitle: string; paragraphs: string[]; keyLesson: string }>
   >({});
   const [isTranslating, setIsTranslating] = useState(false);
 
@@ -145,20 +146,21 @@ export function ChildStorybooksLibrary() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        texts: [activePage.chapterTitle, activePage.body, activePage.keyLesson],
+        texts: [activePage.chapterTitle, activePage.keyLesson, ...activePage.paragraphs],
         sourceLanguage: "English",
         targetLanguage: accessibility.language,
       }),
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { translations?: string[]; translatedByHasab?: boolean } | null) => {
-        if (cancelled || !data?.translations || data.translations.length < 3) return;
+        if (cancelled || !data?.translations || data.translations.length < 2) return;
+        const [translatedChapter, translatedLesson, ...translatedParas] = data.translations;
         setTranslationCache((prev) => ({
           ...prev,
           [pageCacheKey]: {
-            chapterTitle: data.translations![0] || activePage.chapterTitle,
-            body: data.translations![1] || activePage.body,
-            keyLesson: data.translations![2] || activePage.keyLesson,
+            chapterTitle: translatedChapter || activePage.chapterTitle,
+            keyLesson: translatedLesson || activePage.keyLesson,
+            paragraphs: activePage.paragraphs.map((orig, idx) => translatedParas[idx] || orig),
           },
         }));
       })
@@ -182,14 +184,14 @@ export function ChildStorybooksLibrary() {
   ]);
 
   const displayedChapter = cachedTranslation?.chapterTitle ?? activePage?.chapterTitle ?? "";
-  const displayedBody = cachedTranslation?.body ?? activePage?.body ?? "";
+  const displayedParagraphs = cachedTranslation?.paragraphs ?? activePage?.paragraphs ?? [];
   const displayedLesson = cachedTranslation?.keyLesson ?? activePage?.keyLesson ?? "";
 
   const speakCurrentPage = useCallback(
     async (
       book: ChildStorybook,
       targetPageIdx: number,
-      overrideText?: { chapter: string; body: string; lesson: string }
+      overrideText?: { chapter: string; paragraphs: string[]; lesson: string }
     ) => {
       const page = book.pages[targetPageIdx];
       if (!page) return;
@@ -206,7 +208,7 @@ export function ChildStorybooksLibrary() {
         if (cached) {
           resolved = {
             chapter: cached.chapterTitle,
-            body: cached.body,
+            paragraphs: cached.paragraphs,
             lesson: cached.keyLesson,
           };
         } else if (accessibility.language !== "English" && isOnline) {
@@ -215,23 +217,24 @@ export function ChildStorybooksLibrary() {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                texts: [page.chapterTitle, page.body, page.keyLesson],
+                texts: [page.chapterTitle, page.keyLesson, ...page.paragraphs],
                 sourceLanguage: "English",
                 targetLanguage: accessibility.language,
               }),
             });
             if (res.ok) {
               const data = (await res.json()) as { translations?: string[] };
-              if (data.translations && data.translations.length >= 3) {
+              if (data.translations && data.translations.length >= 2) {
+                const [translatedChapter, translatedLesson, ...translatedParas] = data.translations;
                 const translated = {
-                  chapterTitle: data.translations[0] || page.chapterTitle,
-                  body: data.translations[1] || page.body,
-                  keyLesson: data.translations[2] || page.keyLesson,
+                  chapterTitle: translatedChapter || page.chapterTitle,
+                  keyLesson: translatedLesson || page.keyLesson,
+                  paragraphs: page.paragraphs.map((orig, idx) => translatedParas[idx] || orig),
                 };
                 setTranslationCache((prev) => ({ ...prev, [key]: translated }));
                 resolved = {
                   chapter: translated.chapterTitle,
-                  body: translated.body,
+                  paragraphs: translated.paragraphs,
                   lesson: translated.keyLesson,
                 };
               }
@@ -244,9 +247,10 @@ export function ChildStorybooksLibrary() {
 
       if (playbackSessionRef.current !== sessionId) return;
 
-      const textToRead = resolved
-        ? `${resolved.chapter}. ${resolved.body} Key lesson: ${resolved.lesson}`
-        : `${page.chapterTitle}. ${page.body} Key lesson: ${page.keyLesson}`;
+      const bodyJoined = (resolved?.paragraphs ?? page.paragraphs).join(" ");
+      const chapterText = resolved?.chapter ?? page.chapterTitle;
+      const lessonText = resolved?.lesson ?? page.keyLesson;
+      const textToRead = `${chapterText}. ${bodyJoined} Key lesson: ${lessonText}`;
 
       const source = await speakTutorText(textToRead, {
         language: accessibility.language,
@@ -286,7 +290,7 @@ export function ChildStorybooksLibrary() {
     }
     void speakCurrentPage(selectedBook, pageIndex, {
       chapter: displayedChapter,
-      body: displayedBody,
+      paragraphs: displayedParagraphs,
       lesson: displayedLesson,
     });
   };
@@ -363,37 +367,52 @@ export function ChildStorybooksLibrary() {
         <Card className="overflow-hidden rounded-3xl border-2 border-[#ead8e8] bg-[#fffdf9] shadow-card">
           {/* Book Header & Progress */}
           <div className="border-b border-[#ead8e8] bg-gradient-to-r from-[#f6e9f4] via-white to-[#e0f3f4] p-4 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Badge
-                  variant={selectedBook.section === "boys" ? "secondary" : "default"}
-                  className="gap-1.5"
-                >
-                  {selectedBook.section !== "shared" && (
-                    <ChildPathIcon path={selectedBook.section} className="h-3.5 w-3.5" />
-                  )}
-                  <span>
-                    {selectedBook.section === "girls"
-                      ? "Girls' Storybook"
-                      : selectedBook.section === "boys"
-                      ? "Boys' Storybook"
-                      : "Shared Safety Textbook"}
-                  </span>
-                </Badge>
-                <span className="text-xs font-semibold text-[#6a566d]">
-                  {selectedBook.ageRange}
-                </span>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="w-full sm:w-32 shrink-0 overflow-hidden rounded-2xl border border-[#ead8e8] bg-[#fdf8fc] shadow-sm">
+                <Image
+                  src={selectedBook.coverImage}
+                  alt={selectedBook.title}
+                  className="aspect-[4/3] w-full object-cover"
+                />
               </div>
 
-              <span className="text-xs font-bold text-[#7a2e7e]">
-                Page {pageIndex + 1} of {selectedBook.pages.length}
-              </span>
-            </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Badge
+                      variant={selectedBook.section === "boys" ? "secondary" : "default"}
+                      className="gap-1.5"
+                    >
+                      {selectedBook.section !== "shared" && (
+                        <ChildPathIcon path={selectedBook.section} className="h-3.5 w-3.5" />
+                      )}
+                      <span>
+                        {selectedBook.section === "girls"
+                          ? "Girls' Storybook"
+                          : selectedBook.section === "boys"
+                          ? "Boys' Storybook"
+                          : "Shared Safety Textbook"}
+                      </span>
+                    </Badge>
+                    <span className="text-xs font-semibold text-[#6a566d]">
+                      {selectedBook.ageRange}
+                    </span>
+                  </div>
 
-            <h3 className="mt-2 font-display text-xl sm:text-2xl font-bold text-[#2b1a2e]">
-              {selectedBook.title}
-            </h3>
-            <Progress value={progressPct} className="mt-3 h-2" />
+                  <span className="text-xs font-bold text-[#7a2e7e]">
+                    Page {pageIndex + 1} of {selectedBook.pages.length}
+                  </span>
+                </div>
+
+                <h3 className="mt-2 font-display text-xl sm:text-2xl font-bold text-[#2b1a2e]">
+                  {selectedBook.title}
+                </h3>
+                <p className="mt-0.5 text-[11px] font-medium text-[#6a566d]">
+                  {selectedBook.sourceCredit}
+                </p>
+                <Progress value={progressPct} className="mt-3 h-2" />
+              </div>
+            </div>
           </div>
 
           <CardContent className="p-5 sm:p-8 space-y-6">
@@ -449,17 +468,22 @@ export function ChildStorybooksLibrary() {
             {/* Book Page Body */}
             <div className="flex flex-col sm:flex-row items-start gap-5">
               <LessonIllustration type={activePage.illustrationType} />
-              <div className="space-y-3 flex-1 min-w-0">
+              <div className="space-y-3.5 flex-1 min-w-0">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#0e7c86]">
                   {displayedChapter}
                 </p>
-                <p
-                  className={`leading-relaxed text-[#2b1a2e] ${
-                    largeText ? "text-lg sm:text-xl" : "text-base sm:text-[1.08rem]"
-                  }`}
-                >
-                  {displayedBody}
-                </p>
+                <div className="space-y-3.5">
+                  {displayedParagraphs.map((para, pIdx) => (
+                    <p
+                      key={pIdx}
+                      className={`leading-relaxed text-[#2b1a2e] ${
+                        largeText ? "text-lg sm:text-xl" : "text-base sm:text-[1.06rem]"
+                      }`}
+                    >
+                      {para}
+                    </p>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -618,45 +642,57 @@ export function ChildStorybooksLibrary() {
           return (
             <Card
               key={book.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#ead8e8] bg-white transition-all hover:-translate-y-0.5 hover:border-[#7a2e7e]/50 hover:shadow-card"
+              className="group overflow-hidden flex flex-col justify-between rounded-2xl border border-[#ead8e8] bg-white transition-all hover:-translate-y-0.5 hover:border-[#7a2e7e]/50 hover:shadow-card"
             >
-              <CardContent className="p-5 flex flex-col justify-between h-full gap-4">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${accentClass}`}
-                    >
-                      {book.section !== "shared" && (
-                        <ChildPathIcon path={book.section} className="h-3 w-3" />
-                      )}
-                      <span>
-                        {book.section === "girls"
-                          ? "Girls' Section"
-                          : book.section === "boys"
-                          ? "Boys' Section"
-                          : "Shared"}
-                      </span>
-                    </span>
-
-                    {isCompleted ? (
-                      <Badge variant="secondary" className="gap-1 text-[11px]">
-                        <CheckCircle2 className="h-3 w-3" /> Read
-                      </Badge>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6a566d]">
-                        <Clock className="h-3 w-3" /> {book.readingMinutes} min •{" "}
-                        {book.pages.length} pages
-                      </span>
+              <div className="relative overflow-hidden border-b border-[#ead8e8] bg-[#fdf8fc]">
+                <Image
+                  src={book.coverImage}
+                  alt={book.title}
+                  className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+                <div className="absolute left-3 top-3">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-sm bg-white/90 ${accentClass}`}
+                  >
+                    {book.section !== "shared" && (
+                      <ChildPathIcon path={book.section} className="h-3 w-3" />
                     )}
+                    <span>
+                      {book.section === "girls"
+                        ? "Girls' Section"
+                        : book.section === "boys"
+                        ? "Boys' Section"
+                        : "Shared"}
+                    </span>
+                  </span>
+                </div>
+                {isCompleted && (
+                  <div className="absolute right-3 top-3">
+                    <Badge variant="secondary" className="gap-1 text-[11px] shadow-sm">
+                      <CheckCircle2 className="h-3 w-3" /> Read
+                    </Badge>
+                  </div>
+                )}
+              </div>
+
+              <CardContent className="p-5 flex flex-col justify-between flex-1 gap-4">
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-semibold text-[#0e7c86]">{book.subtitle}</p>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-[#6a566d]">
+                      <Clock className="h-3 w-3" /> {book.readingMinutes}m • {book.pages.length}p
+                    </span>
                   </div>
 
                   <div>
-                    <p className="text-[11px] font-semibold text-[#0e7c86]">{book.subtitle}</p>
-                    <h3 className="mt-0.5 font-display text-lg font-bold text-[#2b1a2e]">
+                    <h3 className="font-display text-lg font-bold text-[#2b1a2e]">
                       {book.title}
                     </h3>
-                    <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#6a566d]">
+                    <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[#6a566d]">
                       {book.description}
+                    </p>
+                    <p className="mt-2 text-[11px] font-medium text-[#7a2e7e]/80">
+                      {book.sourceCredit}
                     </p>
                   </div>
                 </div>
