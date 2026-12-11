@@ -43,6 +43,78 @@ export interface LocalizedTeenContextBox {
   reviewBadge: string;
 }
 
+export interface TranslatedLessonSeed {
+  moduleTitle: string;
+  moduleTag: string;
+  title: string;
+  shortDescription: string;
+  storyTitle: string;
+  storyBody: string;
+  learnTitle: string;
+  keyTakeaway: string;
+  actionSteps: [string, string];
+  activityTitle: string;
+  question: string;
+  options: [string, string, string];
+  correctIndex: number;
+  correctPrefix: string;
+  incorrectPrefix: string;
+  explanation: string;
+  actionLabel?: string;
+}
+
+export function buildTranslatedOverlay(
+  seed: TranslatedLessonSeed
+): LessonTranslationOverlay {
+  const actionPrefix = seed.actionLabel ?? "";
+  const learnBody = actionPrefix
+    ? `${seed.keyTakeaway} ${actionPrefix} ${seed.actionSteps[0]} ${seed.actionSteps[1]}`
+    : `${seed.keyTakeaway} ${seed.actionSteps[0]} ${seed.actionSteps[1]}`;
+
+  return {
+    moduleTitle: seed.moduleTitle,
+    moduleTag: seed.moduleTag,
+    title: seed.title,
+    shortDescription: seed.shortDescription,
+    rememberTakeaway: seed.keyTakeaway,
+    safeActionSteps: seed.actionSteps,
+    learningObjectives: [seed.shortDescription, seed.keyTakeaway],
+    slides: [
+      {
+        title: seed.storyTitle,
+        body: seed.storyBody,
+        simpleBody: seed.shortDescription,
+        keyTakeaway: seed.keyTakeaway,
+      },
+      {
+        title: seed.learnTitle,
+        body: learnBody,
+        simpleBody: seed.keyTakeaway,
+        keyTakeaway: seed.keyTakeaway,
+      },
+    ],
+    activity: {
+      title: seed.activityTitle,
+      prompt: seed.question,
+      choices: seed.options.map((opt, idx) => ({
+        label: opt,
+        feedback:
+          idx === seed.correctIndex
+            ? `${seed.correctPrefix} ${seed.explanation}`
+            : `${seed.incorrectPrefix} ${seed.explanation}`,
+      })),
+    },
+    quiz: [
+      {
+        question: seed.question,
+        options: seed.options,
+        explanation: seed.explanation,
+      },
+    ],
+    transcript: `${seed.storyTitle}. ${seed.storyBody} ${seed.keyTakeaway}`,
+  };
+}
+
 export function applyLessonOverlay(
   lesson: LessonItem,
   overlay: LessonTranslationOverlay | undefined
