@@ -33,6 +33,7 @@ interface ChildDraft {
   nickname: string;
   ageBand: "8-10";
   learningPath: ChildLearningPath | "";
+  gender: "prefer_not_to_say" | "girl" | "boy";
   avatarId: ChildAvatarId;
 }
 
@@ -41,6 +42,7 @@ const DEFAULT_CHILD_DRAFT = (seed = 1): ChildDraft => ({
   nickname: "",
   ageBand: "8-10",
   learningPath: "",
+  gender: "prefer_not_to_say",
   avatarId: "sun",
 });
 
