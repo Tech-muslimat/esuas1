@@ -127,7 +127,12 @@ function ChildProfilesEditor({
                   <button
                     key={pathKey}
                     type="button"
-                    onClick={() => updateChild(idx, { learningPath: pathKey })}
+                    onClick={() =>
+                      updateChild(idx, {
+                        learningPath: pathKey,
+                        gender: pathKey === "girls" ? "girl" : "boy",
+                      })
+                    }
                     className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition ${
                       selected
                         ? isGirls
@@ -166,23 +171,50 @@ function ChildProfilesEditor({
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-[#6a566d]">Avatar</label>
-            <div className="grid grid-cols-4 gap-2">
-              {(["sun", "lion", "star", "tree"] as ChildAvatarId[]).map((av) => (
-                <button
-                  key={av}
-                  type="button"
-                  onClick={() => updateChild(idx, { avatarId: av })}
-                  className={`h-10 rounded-xl border text-xs font-semibold capitalize ${
-                    child.avatarId === av
-                      ? "border-[#7a2e7e] bg-[#f1dff0] text-[#7a2e7e]"
-                      : "border-[#ead8e8] bg-white text-[#6a566d]"
-                  }`}
-                >
-                  {av}
-                </button>
-              ))}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-[#6a566d]">
+                Preference (optional)
+              </label>
+              <select
+                value={child.gender}
+                onChange={(e) => {
+                  const nextGender = e.target.value as ChildDraft["gender"];
+                  updateChild(idx, {
+                    gender: nextGender,
+                    ...(nextGender === "girl"
+                      ? { learningPath: "girls" }
+                      : nextGender === "boy"
+                        ? { learningPath: "boys" }
+                        : {}),
+                  });
+                }}
+                className="flex h-10 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm text-[#2b1a2e]"
+              >
+                <option value="prefer_not_to_say">Prefer not to say</option>
+                <option value="girl">Girl</option>
+                <option value="boy">Boy</option>
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-[#6a566d]">Avatar</label>
+              <div className="grid grid-cols-4 gap-1.5">
+                {(["sun", "lion", "star", "tree"] as ChildAvatarId[]).map((av) => (
+                  <button
+                    key={av}
+                    type="button"
+                    onClick={() => updateChild(idx, { avatarId: av })}
+                    className={`h-10 rounded-xl border text-xs font-semibold capitalize ${
+                      child.avatarId === av
+                        ? "border-[#7a2e7e] bg-[#f1dff0] text-[#7a2e7e]"
+                        : "border-[#ead8e8] bg-white text-[#6a566d]"
+                    }`}
+                  >
+                    {av}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

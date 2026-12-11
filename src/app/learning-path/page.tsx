@@ -31,6 +31,15 @@ export default function LearningPathPage() {
     ageGroup === "child" && activeChild?.learningPath
       ? CHILD_PATH_META[activeChild.learningPath]
       : null;
+  const lockedChildPath: ChildLearningPath | null =
+    activeChild?.gender === "boy"
+      ? "boys"
+      : activeChild?.gender === "girl"
+        ? "girls"
+        : activeChild?.learningPath ?? null;
+  const visibleChildren = lockedChildPath
+    ? managedChildren.filter((c) => c.learningPath === lockedChildPath)
+    : managedChildren;
 
   const handleChoosePath = (path: ChildLearningPath) => {
     if (activeChild) {
@@ -41,7 +50,7 @@ export default function LearningPathPage() {
   };
 
   return (
-    <div className="max-w-4xl space-y-6 pb-8">
+    <div className="max-w-4xl w-full min-w-0 space-y-6 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight">
@@ -73,12 +82,12 @@ export default function LearningPathPage() {
         </div>
       </div>
 
-      {ageGroup === "child" && managedChildren.length > 1 && (
+      {ageGroup === "child" && visibleChildren.length > 1 && (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-white/90 px-4 py-2.5">
           <span className="text-xs font-semibold text-muted-foreground mr-1">
             Switch Child:
           </span>
-          {managedChildren.map((child) => {
+          {visibleChildren.map((child) => {
             const selected = activeChild?.id === child.id;
             return (
               <button

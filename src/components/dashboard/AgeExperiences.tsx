@@ -146,8 +146,17 @@ export function ChildOverview() {
   const [sectionOverride, setSectionOverride] = useState<ChildLearningPath | null>(null);
 
   const childName = activeChild?.nickname ?? profile.learnerFirstName;
-  const learningPath = sectionOverride ?? activeChild?.learningPath;
+  const lockedChildPath: ChildLearningPath | null =
+    activeChild?.gender === "boy"
+      ? "boys"
+      : activeChild?.gender === "girl"
+        ? "girls"
+        : activeChild?.learningPath ?? null;
+  const learningPath = lockedChildPath ?? sectionOverride ?? activeChild?.learningPath;
   const childKey = activeChild?.id ?? "legacy-child";
+  const sameSectionChildren = lockedChildPath
+    ? managedChildren.filter((c) => c.learningPath === lockedChildPath)
+    : managedChildren;
 
   const girlsProfileMatch = managedChildren.find((c) => c.learningPath === "girls");
   const boysProfileMatch = managedChildren.find((c) => c.learningPath === "boys");
@@ -202,8 +211,9 @@ export function ChildOverview() {
 
   return (
     <div className="space-y-6">
-      {/* Separate Females (Girls) & Males (Boys) Section Switcher */}
-      <div className="grid gap-3 sm:grid-cols-2 rounded-3xl border border-eswas-border bg-white p-3 shadow-soft">
+      {/* Show Girls/Boys Section Switcher only when child has no assigned gender/path */}
+      {!lockedChildPath && (
+        <div className="grid gap-3 sm:grid-cols-2 rounded-3xl border border-eswas-border bg-white p-3 shadow-soft">
         <button
           type="button"
           onClick={() => handleSelectSection("girls")}
@@ -271,7 +281,17 @@ export function ChildOverview() {
             {learningPath === "boys" ? ui.active : ui.open}
           </span>
         </button>
-      </div>
+        </div>
+      )}
+
+      <ChildProfileSwitcherBar
+        managedChildren={sameSectionChildren}
+        activeChildId={activeChild?.id ?? null}
+        onSelectChild={(childId) => {
+          setSectionOverride(null);
+          selectActiveChild(childId);
+        }}
+      />
 
       {learningPath === "girls" ? (
         <GirlsDashboard
@@ -482,7 +502,7 @@ export function TeenOverview() {
                 </p>
                 <div className="pt-1 flex flex-wrap items-center gap-2.5">
                   <Button
-                    className="shadow-[0_3px_0_0_rgba(122,46,126,0.35)]"
+                    className="shadow-[0_3px_0_0_rgba(122,46,126,0.35)] whitespace-normal text-center h-auto min-h-[40px] py-2 max-w-full"
                     onClick={() => router.push(`/lessons/${currentLesson.id}`)}
                   >
                     <Play className="h-4 w-4 fill-current" />
@@ -752,7 +772,7 @@ export function AdultOverview() {
             {isCampusWork ? extra.adultCampusTrackNote : extra.adultHomeTrackNote}
           </span>
         </div>
-        <div className="inline-flex rounded-xl border border-border bg-muted p-1 gap-1">
+        <div className="inline-flex flex-wrap max-w-full rounded-xl border border-border bg-muted p-1 gap-1">
           <button
             type="button"
             onClick={() => selectAdultTrack("campus-work")}

@@ -189,12 +189,12 @@ export default function SettingsPage() {
           variant="destructive"
           size="sm"
           onClick={() => {
-            if (ageGroup === "child" && childSessionLocked) {
+            if (ageGroup === "child") {
               setGrownUpCheckOpen(true);
               return;
             }
             clearAllDeviceData();
-            router.push("/login");
+            router.push("/yourspace");
           }}
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -210,7 +210,7 @@ export default function SettingsPage() {
           setGrownUpCheckOpen(false);
           unlockChildSession();
           clearAllDeviceData();
-          router.push("/login");
+          router.push("/yourspace");
         }}
       />
     </div>

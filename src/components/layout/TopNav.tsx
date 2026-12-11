@@ -56,7 +56,7 @@ export function TopNav() {
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-6 sm:py-3 lg:px-8">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-[140px] flex-1">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
@@ -180,12 +180,12 @@ export function TopNav() {
                     type="button"
                     onClick={() => {
                       setProfileOpen(false);
-                      if (ageGroup === "child" && childSessionLocked) {
+                      if (ageGroup === "child") {
                         setGrownUpCheckOpen(true);
                         return;
                       }
                       logout();
-                      router.push("/login");
+                      router.push("/yourspace");
                     }}
                     className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-destructive hover:bg-destructive/10"
                   >
@@ -206,7 +206,7 @@ export function TopNav() {
           setGrownUpCheckOpen(false);
           unlockChildSession();
           logout();
-          router.push("/login");
+          router.push("/yourspace");
         }}
       />
     </header>
