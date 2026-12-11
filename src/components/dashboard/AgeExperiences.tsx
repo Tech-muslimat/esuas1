@@ -51,6 +51,7 @@ import {
   ProgressRing,
 } from "./Illustrations";
 import { LearningPathPreview } from "./LearningPathPreview";
+import { ChildProfileSwitcherBar } from "./child/ChildSharedWidgets";
 import { GirlsDashboard } from "./child/GirlsDashboard";
 import { BoysDashboard } from "./child/BoysDashboard";
 import { LegacyChildDashboard } from "./child/LegacyChildDashboard";
