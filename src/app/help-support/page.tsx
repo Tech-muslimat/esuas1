@@ -29,7 +29,7 @@ function formatDialDisplay(tel: string): string {
 }
 
 export default function HelpSupportPage() {
-  const { profile, submitVoluntarySupportRequest } = useSafeSteps();
+  const { profile, adminSupportResources, submitVoluntarySupportRequest } = useSafeSteps();
   const tSupport = useTranslations("support");
   const tCommon = useTranslations("common");
   const [hidden, setHidden] = useState(false);
@@ -41,17 +41,22 @@ export default function HelpSupportPage() {
   const [note, setNote] = useState("");
   const [saved, setSaved] = useState(false);
 
+  const allSupportResources = useMemo(() => {
+    const publishedAdmin = adminSupportResources.filter((res) => res.status === "published");
+    return [...publishedAdmin, ...profile.supportResources];
+  }, [adminSupportResources, profile.supportResources]);
+
   const categories = useMemo(() => {
     const set = new Set<string>();
-    profile.supportResources.forEach((res) => {
+    allSupportResources.forEach((res) => {
       if (res.category) set.add(res.category);
     });
     return ["All", ...Array.from(set)];
-  }, [profile.supportResources]);
+  }, [allSupportResources]);
 
   const filteredResources = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    return profile.supportResources.filter((res) => {
+    return allSupportResources.filter((res) => {
       if (selectedCategory !== "All" && res.category !== selectedCategory) {
         return false;
       }
@@ -68,7 +73,7 @@ export default function HelpSupportPage() {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [profile.supportResources, searchTerm, selectedCategory]);
+  }, [allSupportResources, searchTerm, selectedCategory]);
 
   const handleRequest = (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,7 +142,7 @@ export default function HelpSupportPage() {
               </div>
 
               <p className="text-[11px] text-muted-foreground">
-                Showing {filteredResources.length} of {profile.supportResources.length} support
+                Showing {filteredResources.length} of {allSupportResources.length} support
                 services
               </p>
             </CardContent>
