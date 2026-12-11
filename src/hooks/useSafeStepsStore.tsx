@@ -35,6 +35,7 @@ import {
 } from "@/stores/safesteps-helpers";
 import {
   AccessibilitySettings,
+  AdminSupportResource,
   AdultTrack,
   AgeGroup,
   AgeGroupProfile,
@@ -74,6 +75,7 @@ const TUTOR_KEY_PREFIX = "safesteps_isolated_tutor_v2_";
 const TEEN_REGION_KEY = "safesteps_teen_region_v1";
 const CHILD_SESSION_LOCK_KEY = "safesteps_child_session_lock_v1";
 const TEEN_SESSION_LOCK_KEY = "safesteps_teen_session_lock_v1";
+const ADMIN_SUPPORT_KEY = "eswas_admin_support_resources_v1";
 
 function mergeSeedLessonsWithSaved(
   seedLessons: LessonItem[],
@@ -226,6 +228,15 @@ interface SafeStepsContextValue {
   };
   resetCurrentAgeDemoData: () => void;
   clearAllDeviceData: () => void;
+  adminSupportResources: AdminSupportResource[];
+  addAdminSupportResource: (
+    resource: Omit<AdminSupportResource, "id" | "updatedAt">
+  ) => AdminSupportResource;
+  updateAdminSupportResource: (
+    id: string,
+    updates: Partial<Omit<AdminSupportResource, "id">>
+  ) => void;
+  deleteAdminSupportResource: (id: string) => void;
 }
 
 const SafeStepsContext = createContext<SafeStepsContextValue | null>(null);
@@ -439,6 +450,9 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     Record<string, ChildProgressRecord>
   >({});
   const [isTutorResponding, setIsTutorResponding] = useState(false);
+  const [adminSupportResources, setAdminSupportResources] = useState<
+    AdminSupportResource[]
+  >([]);
 
   const [tutorByAge, setTutorByAge] = useState<Record<AgeGroup, TutorMessage[]>>(() => ({
     child: [buildInitialTutorGreeting(AGE_PROFILES.child, true)],
@@ -551,6 +565,14 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
             ...(parsedParent.agePasscodes ?? {}),
           },
         });
+      }
+
+      const rawAdminSupport = localStorage.getItem(ADMIN_SUPPORT_KEY);
+      if (rawAdminSupport) {
+        const parsedSupport = JSON.parse(rawAdminSupport) as AdminSupportResource[];
+        if (Array.isArray(parsedSupport)) {
+          setAdminSupportResources(parsedSupport);
+        }
       }
 
       (["child", "teen", "adult"] as AgeGroup[]).forEach((group) => {
@@ -1587,6 +1609,72 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     [updateActiveProfile]
   );
 
+  const persistAdminSupport = useCallback((next: AdminSupportResource[]) => {
+    try {
+      localStorage.setItem(ADMIN_SUPPORT_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key !== ADMIN_SUPPORT_KEY) return;
+      try {
+        const parsed = e.newValue ? (JSON.parse(e.newValue) as AdminSupportResource[]) : [];
+        if (Array.isArray(parsed)) {
+          setAdminSupportResources(parsed);
+        }
+      } catch {
+        // Ignore malformed storage event
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  const addAdminSupportResource = useCallback(
+    (resource: Omit<AdminSupportResource, "id" | "updatedAt">): AdminSupportResource => {
+      const created: AdminSupportResource = {
+        ...resource,
+        id: `adm-sup-${Date.now()}`,
+        updatedAt: new Date().toISOString().slice(0, 10),
+      };
+      setAdminSupportResources((prev) => {
+        const next = [created, ...prev];
+        persistAdminSupport(next);
+        return next;
+      });
+      return created;
+    },
+    [persistAdminSupport]
+  );
+
+  const updateAdminSupportResource = useCallback(
+    (id: string, updates: Partial<Omit<AdminSupportResource, "id">>) => {
+      const today = new Date().toISOString().slice(0, 10);
+      setAdminSupportResources((prev) => {
+        const next = prev.map((item) =>
+          item.id === id ? { ...item, ...updates, updatedAt: today } : item
+        );
+        persistAdminSupport(next);
+        return next;
+      });
+    },
+    [persistAdminSupport]
+  );
+
+  const deleteAdminSupportResource = useCallback(
+    (id: string) => {
+      setAdminSupportResources((prev) => {
+        const next = prev.filter((item) => item.id !== id);
+        persistAdminSupport(next);
+        return next;
+      });
+    },
+    [persistAdminSupport]
+  );
+
   const sendTutorMessage = useCallback(
     async (
       text: string,
@@ -2139,6 +2227,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       teen: [buildInitialTutorGreeting(AGE_PROFILES.teen, true)],
       adult: [buildInitialTutorGreeting(AGE_PROFILES.adult, true)],
     });
+    setAdminSupportResources([]);
   }, [isOnline]);
 
   const selectAdultTrack = useCallback((track: AdultTrack) => {
@@ -2246,6 +2335,10 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       getChildCompletionSummary,
       resetCurrentAgeDemoData,
       clearAllDeviceData,
+      adminSupportResources,
+      addAdminSupportResource,
+      updateAdminSupportResource,
+      deleteAdminSupportResource,
     }),
     [
       ageGroup,
@@ -2321,6 +2414,10 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       getChildCompletionSummary,
       resetCurrentAgeDemoData,
       clearAllDeviceData,
+      adminSupportResources,
+      addAdminSupportResource,
+      updateAdminSupportResource,
+      deleteAdminSupportResource,
     ]
   );
 
