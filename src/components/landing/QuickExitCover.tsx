@@ -9,7 +9,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { LogOut } from "lucide-react";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 interface QuickExitContextValue {
@@ -117,12 +117,11 @@ export function QuickExitButton({
       title={`${t("quickExit")} (Esc × 2)`}
       className={
         compact
-          ? "inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#b3261e] bg-[#b3261e] px-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300] shrink-0"
-          : "inline-flex items-center gap-1.5 rounded-xl border border-[#b3261e] bg-[#b3261e] px-3.5 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300] shrink-0"
+          ? "inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#b3261e] bg-[#b3261e] text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300] shrink-0"
+          : "inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#b3261e] bg-[#b3261e] text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300] shrink-0"
       }
     >
-      <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-      <span>{t("quickExit")}</span>
+      <X className="h-4 w-4 sm:h-5 sm:w-5 stroke-[2.5]" aria-hidden="true" />
     </button>
   );
 }

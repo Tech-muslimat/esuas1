@@ -73,11 +73,13 @@
   },
   "landing": {
     "nav": {
+      "home": "Fuula duraa",
       "paths": "Daandii barnootaa",
       "modules": "Mooduloota",
       "features": "Amaloota",
       "safety": "Nageenya kee",
       "how": "Akkamitti hojjeta",
+      "helpSupport": "Gargaarsa fi Deeggarsa",
       "community": "Hawaasa",
       "login": "Seeni",
       "register": "Galmaa'i"
@@ -178,6 +180,12 @@
       "s2Desc": "Barnoota gaggabaaboo, gaaffilee fi haalota afaan keetiin, seerri salphaatti ibsamee.",
       "s3Title": "Yeroo barbaachisu gargaarsa argadhu",
       "s3Desc": "Maddoota mirkanaa'oo ilaali, eessatti akka gabaafamu bari ykn gargaaraa amanamaa qunnami."
+    },
+    "emergency": {
+      "pill": "Sararoota Gargaarsa Hatattamaa 24/7",
+      "title": "Gargaarsa hatattamaa barbaaddaa? Amma bilbilaa.",
+      "subtitle": "Lakkoofsota bilisaa fi iccitii guutuu Itoophiyaatti argaman. Bilbiluuf lakkoofsa kamiyyuu tuqi.",
+      "directoryCta": "Galmee Gargaarsaa fi Deeggarsaa guutuu bani"
     },
     "finalCta": {
       "title": "Kophaa miti. Tarkaanfii jalqabaa fudhadhu.",

@@ -73,11 +73,13 @@
   },
   "landing": {
     "nav": {
+      "home": "Home",
       "paths": "Learning paths",
       "modules": "Modules",
       "features": "Features",
       "safety": "Your safety",
       "how": "How it works",
+      "helpSupport": "Help & Support",
       "community": "Community",
       "login": "Log in",
       "register": "Register"
@@ -178,6 +180,12 @@
       "s2Desc": "Short lessons, quizzes and scenarios in your language, with law explained simply.",
       "s3Title": "Get help when needed",
       "s3Desc": "Explore verified resources, find where to report, or reach a trusted helper."
+    },
+    "emergency": {
+      "pill": "24/7 Emergency & Helplines",
+      "title": "Need urgent help? Call right now.",
+      "subtitle": "Free, confidential emergency numbers and toll-free helplines across Ethiopia. Tap any number to call immediately.",
+      "directoryCta": "Open full Help & Support directory"
     },
     "finalCta": {
       "title": "You are not alone. Take the first step.",

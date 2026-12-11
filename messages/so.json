@@ -73,11 +73,13 @@
   },
   "landing": {
     "nav": {
+      "home": "Bogga hore",
       "paths": "Jidadka waxbarashada",
       "modules": "Cutubyada",
       "features": "Astaamaha",
       "safety": "Badbaadadaada",
       "how": "Sida uu u shaqeeyo",
+      "helpSupport": "Caawimo & Taageero",
       "community": "Bulshada",
       "login": "Gal",
       "register": "Isdiiwaangeli"
@@ -178,6 +180,12 @@
       "s2Desc": "Casharro gaagaaban, su'aalo iyo xaalado afkaaga ah, iyadoo sharciga si fudud loo sharxay.",
       "s3Title": "Hel caawimo markaad u baahato",
       "s3Desc": "Baadh ilaha la hubiyay, ogow halka laga dacwoodo ama la xiriir caawiye la aamini karo."
+    },
+    "emergency": {
+      "pill": "Khadadka Degdegga ah 24/7",
+      "title": "Ma u baahan tahay caawimo degdeg ah? Hadda wac.",
+      "subtitle": "Lambarrada degdegga ah ee bilaashka ah iyo khadadka qarsoodiga ah ee Itoobiya oo dhan. Taabo lambar kasta si aad u wacdo.",
+      "directoryCta": "Fur liiska buuxa ee Caawimada & Taageerada"
     },
     "finalCta": {
       "title": "Keli ma tihid. Qaad tallaabada ugu horreysa.",
