@@ -7,7 +7,11 @@ import { LifeBuoy, PlayCircle, RotateCcw, ShieldCheck, Video } from "lucide-reac
 import { useTranslations } from "next-intl";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { AGE_CONFIGS } from "@/lib/age-config";
-import { getCompanionVideo } from "@/lib/companion-videos";
+import {
+  getCompanionVideo,
+  getDefaultStaticChildVideo,
+  STATIC_CHILD_VIDEOS,
+} from "@/lib/companion-videos";
 import {
   createIndexedDBChildVideoBackend,
   getVisibleChildLumiVideos,
@@ -20,7 +24,7 @@ import { Button } from "@/components/ui/button";
 
 function ChildLumiVideosView() {
   const { adminChildVideos, childPath, locale, profile } = useSafeSteps();
-  const companionVideo = getCompanionVideo("child", locale);
+  const defaultStatic = useMemo(() => getDefaultStaticChildVideo(locale), [locale]);
 
   const publishedVideos = useMemo(
     () => getVisibleChildLumiVideos(adminChildVideos, childPath),
@@ -28,7 +32,11 @@ function ChildLumiVideosView() {
   );
 
   const [blobUrls, setBlobUrls] = useState<Record<string, string>>({});
-  const [selectedVideoId, setSelectedVideoId] = useState<string>("companion");
+  const [selectedVideoId, setSelectedVideoId] = useState<string>(defaultStatic.id);
+
+  useEffect(() => {
+    setSelectedVideoId((prev) => (prev.startsWith("static-child-") ? defaultStatic.id : prev));
+  }, [defaultStatic.id]);
 
   useEffect(() => {
     let active = true;
@@ -73,12 +81,14 @@ function ChildLumiVideosView() {
 
   const activeAdminVideo =
     publishedVideos.find((v) => v.id === selectedVideoId) ?? null;
+  const activeStaticVideo =
+    STATIC_CHILD_VIDEOS.find((v) => v.id === selectedVideoId) ?? defaultStatic;
 
   const activeVideoUrl = activeAdminVideo
     ? activeAdminVideo.hasUploadedFile
       ? blobUrls[activeAdminVideo.id] ?? ""
       : activeAdminVideo.videoUrl
-    : companionVideo.src;
+    : activeStaticVideo.src;
 
   const youtubeEmbed = activeAdminVideo ? getYouTubeEmbedUrl(activeVideoUrl) : null;
 
@@ -91,7 +101,7 @@ function ChildLumiVideosView() {
             <span>{profile.mascotName} Safety Videos</span>
           </h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Watch safe learning videos uploaded for Little Learners. AI chat is turned off here to
+            Watch safe learning videos for Little Learners. AI chat is turned off here to
             keep children safe.
           </p>
         </div>
@@ -107,7 +117,7 @@ function ChildLumiVideosView() {
           {youtubeEmbed ? (
             <iframe
               src={youtubeEmbed}
-              title={activeAdminVideo?.title ?? companionVideo.label}
+              title={activeAdminVideo?.title ?? activeStaticVideo.label}
               className="block w-full aspect-video border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
@@ -119,9 +129,9 @@ function ChildLumiVideosView() {
               controls
               playsInline
               preload="metadata"
-              aria-label={activeAdminVideo?.title ?? companionVideo.label}
+              aria-label={activeAdminVideo?.title ?? activeStaticVideo.label}
               className={`block w-full ${
-                activeAdminVideo ? "aspect-video" : companionVideo.aspectClass
+                activeAdminVideo ? "aspect-video" : activeStaticVideo.aspectClass
               } bg-black object-cover`}
             />
           ) : (
@@ -132,9 +142,9 @@ function ChildLumiVideosView() {
           <CardContent className="p-4 sm:p-5 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">
-                {activeAdminVideo ? activeAdminVideo.language : "Built-in Video"}
+                {activeAdminVideo ? activeAdminVideo.language : activeStaticVideo.languageLabel}
               </Badge>
-              {activeAdminVideo && (
+              {activeAdminVideo ? (
                 <Badge variant="outline">
                   {activeAdminVideo.targetPath === "all"
                     ? "All Children"
@@ -142,15 +152,15 @@ function ChildLumiVideosView() {
                       ? "Girls' Path"
                       : "Boys' Path"}
                 </Badge>
+              ) : (
+                <Badge variant="outline">Built-in Static Video</Badge>
               )}
             </div>
             <h3 className="font-display text-lg font-bold">
-              {activeAdminVideo ? activeAdminVideo.title : companionVideo.label}
+              {activeAdminVideo ? activeAdminVideo.title : activeStaticVideo.label}
             </h3>
             <p className="text-sm text-muted-foreground">
-              {activeAdminVideo
-                ? activeAdminVideo.description
-                : `Watch ${profile.mascotName} explain body safety, kind boundaries, and talking to trusted grown-ups.`}
+              {activeAdminVideo ? activeAdminVideo.description : activeStaticVideo.description}
             </p>
           </CardContent>
         </Card>
@@ -160,8 +170,8 @@ function ChildLumiVideosView() {
             <CardContent className="p-4 flex items-start gap-2.5 text-xs text-muted-foreground">
               <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
               <span>
-                Only curated safety videos uploaded by an administrator are shown here. If you
-                need help, ask a trusted grown-up or visit{" "}
+                Only curated safety videos and administrator-published child videos are shown here.
+                If you need help, ask a trusted grown-up or visit{" "}
                 <Link href="/help-support" className="font-semibold text-primary underline">
                   Safe Helpers
                 </Link>
@@ -173,56 +183,56 @@ function ChildLumiVideosView() {
           <Card>
             <CardContent className="p-4 space-y-2.5">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Video Playlist ({publishedVideos.length + 1})
+                Video Playlist ({STATIC_CHILD_VIDEOS.length + publishedVideos.length})
               </p>
 
-              <button
-                type="button"
-                onClick={() => setSelectedVideoId("companion")}
-                className={`w-full flex items-center gap-3 rounded-xl border p-3 text-left transition ${
-                  !activeAdminVideo
-                    ? "border-primary bg-primary/10"
-                    : "border-border bg-card hover:border-primary/40"
-                }`}
-              >
-                <PlayCircle className="h-5 w-5 text-primary shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold truncate">{companionVideo.label}</p>
-                  <p className="text-[11px] text-muted-foreground">
-                    Default {profile.mascotName} introduction video
-                  </p>
-                </div>
-              </button>
+              {STATIC_CHILD_VIDEOS.map((video) => {
+                const selected = !activeAdminVideo && activeStaticVideo.id === video.id;
+                return (
+                  <button
+                    key={video.id}
+                    type="button"
+                    onClick={() => setSelectedVideoId(video.id)}
+                    className={`w-full flex items-center gap-3 rounded-xl border p-3 text-left transition ${
+                      selected
+                        ? "border-primary bg-primary/10"
+                        : "border-border bg-card hover:border-primary/40"
+                    }`}
+                  >
+                    <PlayCircle className="h-5 w-5 text-primary shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold truncate">{video.label}</p>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {video.languageLabel} · Built-in safety video
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
 
-              {publishedVideos.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground text-center">
-                  No additional videos have been published by Admin for this path yet.
-                </p>
-              ) : (
-                publishedVideos.map((video) => {
-                  const selected = activeAdminVideo?.id === video.id;
-                  return (
-                    <button
-                      key={video.id}
-                      type="button"
-                      onClick={() => setSelectedVideoId(video.id)}
-                      className={`w-full flex items-center gap-3 rounded-xl border p-3 text-left transition ${
-                        selected
-                          ? "border-primary bg-primary/10"
-                          : "border-border bg-card hover:border-primary/40"
-                      }`}
-                    >
-                      <PlayCircle className="h-5 w-5 text-secondary shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold truncate">{video.title}</p>
-                        <p className="text-[11px] text-muted-foreground truncate">
-                          {video.description}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })
-              )}
+              {publishedVideos.map((video) => {
+                const selected = activeAdminVideo?.id === video.id;
+                return (
+                  <button
+                    key={video.id}
+                    type="button"
+                    onClick={() => setSelectedVideoId(video.id)}
+                    className={`w-full flex items-center gap-3 rounded-xl border p-3 text-left transition ${
+                      selected
+                        ? "border-primary bg-primary/10"
+                        : "border-border bg-card hover:border-primary/40"
+                    }`}
+                  >
+                    <PlayCircle className="h-5 w-5 text-secondary shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold truncate">{video.title}</p>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {video.description}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
             </CardContent>
           </Card>
         </div>

@@ -1,4 +1,4 @@
-import { AgeGroup, LocaleCode } from "@/types/dashboard";
+import type { AgeGroup, LocaleCode } from "../types/dashboard.ts";
 
 export interface CompanionVideoEntry {
   src: string;
@@ -6,6 +6,59 @@ export interface CompanionVideoEntry {
   exactMatch: boolean;
   aspectClass: "aspect-video" | "aspect-[9/16]";
 }
+
+export interface StaticChildVideoItem {
+  id: string;
+  locale: LocaleCode;
+  languageLabel: string;
+  src: string;
+  label: string;
+  description: string;
+  aspectClass: "aspect-video" | "aspect-[9/16]";
+}
+
+export const STATIC_CHILD_VIDEOS: StaticChildVideoItem[] = [
+  {
+    id: "static-child-am",
+    locale: "am",
+    languageLabel: "አማርኛ",
+    src: "/videos/ai/child-amharic.mp4",
+    label: "Lumi • አማርኛ (Child)",
+    description:
+      "Lumi teaches body safety, kind boundaries, and talking to trusted grown-ups in Amharic.",
+    aspectClass: "aspect-video",
+  },
+  {
+    id: "static-child-om",
+    locale: "om",
+    languageLabel: "Afaan Oromoo",
+    src: "/videos/ai/child-oromifa.mp4",
+    label: "Lumi • Afaan Oromoo (Child)",
+    description:
+      "Lumi teaches body safety, kind boundaries, and talking to trusted grown-ups in Afaan Oromoo.",
+    aspectClass: "aspect-video",
+  },
+  {
+    id: "static-child-so",
+    locale: "so",
+    languageLabel: "Af-Soomaali",
+    src: "/videos/ai/child-somali.mp4",
+    label: "Lumi • Af-Soomaali (Child)",
+    description:
+      "Lumi teaches body safety, kind boundaries, and talking to trusted grown-ups in Somali.",
+    aspectClass: "aspect-video",
+  },
+  {
+    id: "static-child-ti",
+    locale: "ti",
+    languageLabel: "ትግርኛ",
+    src: "/videos/ai/child-tigrinya.mp4",
+    label: "Lumi • ትግርኛ (Child)",
+    description:
+      "Lumi teaches body safety, kind boundaries, and talking to trusted grown-ups in Tigrinya.",
+    aspectClass: "aspect-video",
+  },
+];
 
 const CHILD_VIDEOS: Record<LocaleCode, CompanionVideoEntry> = {
   am: {
@@ -33,12 +86,16 @@ const CHILD_VIDEOS: Record<LocaleCode, CompanionVideoEntry> = {
     aspectClass: "aspect-video",
   },
   en: {
-    src: "/videos/ai/adult-english.mp4",
-    label: "Lumi • English",
+    src: "/videos/ai/child-amharic.mp4",
+    label: "Lumi • አማርኛ (Child)",
     exactMatch: false,
     aspectClass: "aspect-video",
   },
 };
+
+export function getDefaultStaticChildVideo(locale: LocaleCode): StaticChildVideoItem {
+  return STATIC_CHILD_VIDEOS.find((v) => v.locale === locale) ?? STATIC_CHILD_VIDEOS[0];
+}
 
 const ADULT_VIDEOS: Record<LocaleCode, CompanionVideoEntry> = {
   en: {

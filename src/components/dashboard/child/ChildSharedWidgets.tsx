@@ -154,7 +154,7 @@ export function LegacyPathChooserBanner({
   const extra = getExtraUi(locale);
 
   return (
-    <Card className="rounded-3xl border-2 border-eswas-plum/25 bg-gradient-to-r from-[#f6e9f4]/75 via-white to-[#e0f3f4]/75 shadow-soft">
+    <Card className="rounded-3xl border-2 border-eswas-plum/25 bg-[#fdf8fc] shadow-soft">
       <CardContent className="p-5 sm:p-6 space-y-4">
         <div>
           <Badge className="mb-1.5 bg-eswas-plum/10 text-eswas-plum border border-eswas-plum/20">
@@ -180,8 +180,8 @@ export function LegacyPathChooserBanner({
                 className={cn(
                   "flex flex-col justify-between gap-3 rounded-2xl border-2 p-4 text-left transition hover:shadow-card bg-white",
                   isGirls
-                    ? "border-eswas-plum/30 hover:border-eswas-plum bg-gradient-to-br from-[#fdf8fc] to-white"
-                    : "border-eswas-teal/35 hover:border-eswas-teal bg-gradient-to-br from-[#f4fbfb] to-white"
+                    ? "border-eswas-plum/30 hover:border-eswas-plum bg-[#fdf8fc]"
+                    : "border-eswas-teal/35 hover:border-eswas-teal bg-[#f4fbfb]"
                 )}
               >
                 <div className="flex items-start gap-3">

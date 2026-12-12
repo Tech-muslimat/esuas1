@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Roasted barley besso breakfast bowl with honey and spiced tea">
+  <rect width="800" height="600" fill="#f3ebe0" />
+  <rect x="44" y="44" width="712" height="512" rx="28" fill="#fbf7f0" stroke="#e4d8c8" stroke-width="4" />
+  <!-- Linen napkin -->
+  <path d="M510 110 L710 110 L690 480 L490 480 Z" fill="#efe6d7" />
+  <!-- Tea saucer & cup -->
+  <circle cx="600" cy="195" r="78" fill="#e5dac8" />
+  <circle cx="600" cy="195" r="60" fill="#ffffff" stroke="#d9cbb7" stroke-width="3" />
+  <circle cx="600" cy="195" r="46" fill="#9c5a2b" />
+  <circle cx="595" cy="190" r="14" fill="#b77743" opacity="0.55" />
+  <!-- Main breakfast bowl -->
+  <circle cx="330" cy="325" r="190" fill="#e6dccd" />
+  <circle cx="330" cy="318" r="176" fill="#ffffff" stroke="#d8cbb8" stroke-width="5" />
+  <circle cx="330" cy="318" r="152" fill="#d9b47c" />
+  <circle cx="330" cy="318" r="140" fill="#e3c089" />
+  <!-- Honey swirl -->
+  <path d="M270 305 Q315 260 365 295 Q405 330 345 365 Q290 385 275 340" fill="none" stroke="#c77a1c" stroke-width="11" stroke-linecap="round" />
+  <!-- Fruit & toasted seeds -->
+  <circle cx="285" cy="272" r="22" fill="#8b3b4e" />
+  <circle cx="285" cy="272" r="12" fill="#d98994" />
+  <circle cx="378" cy="268" r="20" fill="#8b3b4e" />
+  <circle cx="378" cy="268" r="10" fill="#d98994" />
+  <circle cx="395" cy="348" r="18" fill="#8b3b4e" />
+  <circle cx="395" cy="348" r="9" fill="#d98994" />
+  <ellipse cx="322" cy="252" rx="7" ry="4" fill="#5e3a1c" transform="rotate(-20 322 252)" />
+  <ellipse cx="348" cy="326" rx="7" ry="4" fill="#5e3a1c" transform="rotate(35 348 326)" />
+  <ellipse cx="268" cy="355" rx="7" ry="4" fill="#5e3a1c" transform="rotate(15 268 355)" />
+  <ellipse cx="340" cy="384" rx="7" ry="4" fill="#5e3a1c" transform="rotate(-12 340 384)" />
+  <!-- Cardamom pods on linen -->
+  <ellipse cx="570" cy="365" rx="14" ry="8" fill="#7c8b4e" transform="rotate(-25 570 365)" />
+  <ellipse cx="615" cy="388" rx="13" ry="7" fill="#6d7c42" transform="rotate(18 615 388)" />
+  <ellipse cx="590" cy="415" rx="12" ry="7" fill="#7c8b4e" transform="rotate(-10 590 415)" />
+  <!-- Wooden spoon -->
+  <rect x="465" y="420" width="175" height="18" rx="9" fill="#a87042" transform="rotate(24 465 420)" />
+  <ellipse cx="468" cy="422" rx="34" ry="24" fill="#b87e4e" transform="rotate(24 468 422)" />
+</svg>

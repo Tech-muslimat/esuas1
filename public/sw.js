@@ -1,4 +1,4 @@
-const CACHE_NAME = "eswas-pwa-v6";
+const CACHE_NAME = "eswas-pwa-v7";
 const PRECACHE_URLS = [
   "/",
   "/recipes",
@@ -17,6 +17,10 @@ const PRECACHE_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon.svg",
+  "/images/recipes/injera-platter.jpg",
+  "/images/recipes/shiro-stew.jpg",
+  "/images/recipes/misir-wot.jpg",
+  "/images/recipes/besso-breakfast.svg",
 ];
 
 self.addEventListener("install", (event) => {

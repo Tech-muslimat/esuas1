@@ -10,6 +10,11 @@ import {
   getVisibleChildLumiVideos,
   getYouTubeEmbedUrl,
 } from "../src/lib/child-videos-db.ts";
+import {
+  getCompanionVideo,
+  getDefaultStaticChildVideo,
+  STATIC_CHILD_VIDEOS,
+} from "../src/lib/companion-videos.ts";
 import { clearAllEsuasDeviceData } from "../src/lib/device-data-clear.ts";
 import type { AdminChildVideo } from "../src/types/dashboard.ts";
 
@@ -142,6 +147,7 @@ test("5. Kindness Corner renders interactive scenario game for children while pr
   const kindnessSrc = readSource("components/dashboard/child/ChildKindnessGame.tsx");
   assert.ok(kindnessSrc.includes("CHILD_KINDNESS_SCENARIOS"));
   assert.ok(kindnessSrc.includes("Great! That's the right answer!"));
+  assert.equal(kindnessSrc.includes("bg-gradient-"), false);
   // Scenario game keeps state in memory only (no localStorage or IndexedDB)
   assert.equal(kindnessSrc.includes("localStorage"), false);
   assert.equal(kindnessSrc.includes("indexedDB"), false);
@@ -153,4 +159,19 @@ test("5. Kindness Corner renders interactive scenario game for children while pr
   const spacesDialog = readSource("components/spaces/LearningSpacesDialog.tsx");
   assert.ok(spacesDialog.includes("Free Play Mode"));
   assert.ok(spacesDialog.includes("My Star Folders"));
+});
+
+test("6. Static child safety videos include child-amharic and never fall back to adult video for children", () => {
+  assert.ok(STATIC_CHILD_VIDEOS.length >= 4);
+  const amVideo = STATIC_CHILD_VIDEOS.find((v) => v.src === "/videos/ai/child-amharic.mp4");
+  assert.ok(amVideo);
+  assert.equal(getDefaultStaticChildVideo("en").src, "/videos/ai/child-amharic.mp4");
+  assert.equal(getCompanionVideo("child", "en").src, "/videos/ai/child-amharic.mp4");
+  assert.equal(getCompanionVideo("child", "am").src, "/videos/ai/child-amharic.mp4");
+  assert.equal(getCompanionVideo("child", "om").src, "/videos/ai/child-oromifa.mp4");
+  assert.equal(getCompanionVideo("child", "so").src, "/videos/ai/child-somali.mp4");
+  assert.equal(getCompanionVideo("child", "ti").src, "/videos/ai/child-tigrinya.mp4");
+
+  const aiTutorSrc = readSource("app/ai-tutor/page.tsx");
+  assert.ok(aiTutorSrc.includes("STATIC_CHILD_VIDEOS.map"));
 });

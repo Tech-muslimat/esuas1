@@ -13,6 +13,8 @@ import { LanguageSelector } from "./LanguageSelector";
 import { QuickExitButton, QuickExitProvider } from "@/components/landing/QuickExitCover";
 import { PwaInstallBanner } from "@/components/layout/PwaInstallBanner";
 import { isRouteAllowedForAge } from "@/lib/age-access";
+import { NEUTRAL_EXIT_PATH } from "@/lib/quick-exit";
+import { ACTIVE_SESSION_STORAGE_KEY } from "@/lib/session-manager";
 
 const GENERAL_SAFETY_PREFIXES = ["/help-support", "/rights-laws", "/accessibility"];
 
@@ -106,6 +108,23 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     router,
     vaultUnlocked,
   ]);
+
+  // Prevent browser back/forward cache (bfcache) from showing an exited session page
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (isNeutralExitRoute || isPublicRoute || isGeneralSafetyRoute || isAdminRoute) return;
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      const hasSession = Boolean(window.sessionStorage.getItem(ACTIVE_SESSION_STORAGE_KEY));
+      if (event.persisted || !hasSession) {
+        if (!hasSession) {
+          window.location.replace(NEUTRAL_EXIT_PATH);
+        }
+      }
+    };
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, [isAdminRoute, isGeneralSafetyRoute, isNeutralExitRoute, isPublicRoute]);
 
   if (isNeutralExitRoute) {
     return <>{children}</>;

@@ -169,6 +169,17 @@ describe("Phase 5: Quick Exit and Emergency Privacy Behavior", () => {
 
     const swSrc = readSrc("public/sw.js");
     assert.match(swSrc, /"\/recipes"/);
+
+    const portalSrc = readSrc("src/components/recipes/RecipesPortal.tsx");
+    assert.doesNotMatch(portalSrc, /useSafeSteps/);
+    assert.doesNotMatch(
+      portalSrc,
+      /\b(እሷስ|Esuas|SafeSteps|Quick Exit|vault|lesson|avatar|learning space)\b/i
+    );
+    assert.doesNotMatch(portalSrc, /Return to|href="\//i);
+    assert.doesNotMatch(portalSrc, /bg-gradient-/);
+    assert.match(portalSrc, /addEventListener\("popstate"/);
+    assert.match(portalSrc, /history\.pushState/);
   });
 
   it("10 & 11. browser back navigation and direct experience route visits cannot restore an exited session", () => {
@@ -199,6 +210,8 @@ describe("Phase 5: Quick Exit and Emergency Privacy Behavior", () => {
     const shellSrc = readSrc("src/components/layout/DashboardShell.tsx");
     assert.match(shellSrc, /needsActiveSessionRedirect/);
     assert.match(shellSrc, /if \(needsActiveSessionRedirect\) \{\s*router\.replace\("\/"\);/);
+    assert.match(shellSrc, /addEventListener\("pageshow"/);
+    assert.match(shellSrc, /NEUTRAL_EXIT_PATH/);
   });
 
   it("12 & 13. aborts pending AI requests and rejects late responses after Quick Exit", async () => {

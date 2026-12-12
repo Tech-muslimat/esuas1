@@ -65,6 +65,7 @@ import { Switch } from "@/components/ui/switch";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { ETHIOPIA_HELP_CENTERS } from "@/data/help-centers";
+import { STATIC_CHILD_VIDEOS } from "@/lib/companion-videos";
 import {
   AdminChildVideo,
   AdminSupportResource,
@@ -3593,7 +3594,31 @@ export default function AdminDashboardPage() {
                     </Button>
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-5">
+                  <div className="space-y-2.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Built-in Static Child Videos ({STATIC_CHILD_VIDEOS.length})
+                    </p>
+                    <div className="grid gap-3 md:grid-cols-2">
+                      {STATIC_CHILD_VIDEOS.map((item) => (
+                        <div
+                          key={item.id}
+                          className="rounded-xl border border-border/80 bg-muted/20 p-3 space-y-1"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge variant="secondary">Static Built-in</Badge>
+                            <Badge variant="outline">{item.languageLabel}</Badge>
+                            <Badge variant="outline">All Children</Badge>
+                          </div>
+                          <p className="font-display font-bold text-sm">{item.label}</p>
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            {item.src}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
                   {adminChildVideos.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-border p-8 text-center space-y-2">
                       <Video className="h-8 w-8 mx-auto text-muted-foreground" />

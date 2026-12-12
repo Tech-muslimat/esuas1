@@ -273,10 +273,10 @@ export function ChildKindnessGame() {
   return (
     <div className="max-w-3xl space-y-5 pb-8">
       {/* Header Banner */}
-      <div className="rounded-3xl border-2 border-primary/25 bg-gradient-to-r from-[#7a2e7e] to-[#0e7c86] p-5 sm:p-6 text-white shadow-lg">
+      <div className="rounded-3xl border-2 border-[#632267] bg-[#7a2e7e] p-5 sm:p-6 text-white shadow-soft">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
               <Heart className="h-3.5 w-3.5 fill-current text-[#ffd5ca]" />
               <span>Kindness Corner Game</span>
             </div>
@@ -304,7 +304,11 @@ export function ChildKindnessGame() {
             </span>
             <span>{progressPct}%</span>
           </div>
-          <Progress value={progressPct} className="bg-white/25" />
+          <Progress
+            value={progressPct}
+            className="bg-white/25"
+            indicatorClassName="bg-[#f5a300]"
+          />
         </div>
       </div>
 
