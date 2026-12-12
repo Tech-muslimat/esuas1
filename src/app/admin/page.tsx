@@ -65,7 +65,12 @@ import { Switch } from "@/components/ui/switch";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { ETHIOPIA_HELP_CENTERS } from "@/data/help-centers";
-import { AdminSupportResource } from "@/types/dashboard";
+import {
+  AdminChildVideo,
+  AdminSupportResource,
+  ChildLearningPath,
+  SupportedLanguage,
+} from "@/types/dashboard";
 import {
   AdminAccount,
   AdminAccountStatus,
@@ -82,6 +87,7 @@ import logoImg from "@assets/logo.png";
 type AdminSection =
   | "overview"
   | "lessons"
+  | "child-videos"
   | "collaborations"
   | "finance"
   | "help-support"
@@ -473,6 +479,10 @@ export default function AdminDashboardPage() {
     addAdminSupportResource,
     updateAdminSupportResource,
     deleteAdminSupportResource,
+    adminChildVideos,
+    addAdminChildVideo,
+    updateAdminChildVideo,
+    deleteAdminChildVideo,
     isDark,
     toggleTheme,
     isOnline,
@@ -640,6 +650,31 @@ export default function AdminDashboardPage() {
   const [viewingSupport, setViewingSupport] = useState<AdminSupportResource | null>(null);
   const [deletingSupport, setDeletingSupport] = useState<AdminSupportResource | null>(null);
   const [supportFormError, setSupportFormError] = useState("");
+
+  // Child Lumi Videos Management State (replaces AI chat for children)
+  const [childVideoFormOpen, setChildVideoFormOpen] = useState(false);
+  const [editingChildVideoId, setEditingChildVideoId] = useState<string | null>(null);
+  const [childVideoError, setChildVideoError] = useState("");
+  const [childVideoSaving, setChildVideoSaving] = useState(false);
+  const [childVideoBlob, setChildVideoBlob] = useState<File | null>(null);
+  const [childVideoPreviewUrl, setChildVideoPreviewUrl] = useState<string>("");
+  const [childVideoForm, setChildVideoForm] = useState<{
+    title: string;
+    description: string;
+    videoUrl: string;
+    videoFileName: string;
+    targetPath: "all" | ChildLearningPath;
+    language: SupportedLanguage | "All";
+    status: PublishStatus;
+  }>({
+    title: "",
+    description: "",
+    videoUrl: "",
+    videoFileName: "",
+    targetPath: "all",
+    language: "All",
+    status: "published",
+  });
   const [supportForm, setSupportForm] = useState<{
     name: string;
     role: string;
@@ -1127,6 +1162,108 @@ export default function AdminDashboardPage() {
     setDeletingSupport(null);
   };
 
+  const resetChildVideoPreview = (nextPreview = "") => {
+    if (childVideoPreviewUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(childVideoPreviewUrl);
+    }
+    setChildVideoPreviewUrl(nextPreview);
+  };
+
+  const openCreateChildVideo = () => {
+    setEditingChildVideoId(null);
+    setChildVideoError("");
+    setChildVideoBlob(null);
+    resetChildVideoPreview("");
+    setChildVideoForm({
+      title: "",
+      description: "",
+      videoUrl: "",
+      videoFileName: "",
+      targetPath: "all",
+      language: "All",
+      status: "published",
+    });
+    setChildVideoFormOpen(true);
+  };
+
+  const openEditChildVideo = (video: AdminChildVideo) => {
+    setEditingChildVideoId(video.id);
+    setChildVideoError("");
+    setChildVideoBlob(null);
+    resetChildVideoPreview(video.videoUrl);
+    setChildVideoForm({
+      title: video.title,
+      description: video.description,
+      videoUrl: video.videoUrl,
+      videoFileName: video.videoFileName ?? "",
+      targetPath: video.targetPath,
+      language: video.language,
+      status: video.status,
+    });
+    setChildVideoFormOpen(true);
+  };
+
+  const handleChildLumiVideoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const preview = URL.createObjectURL(file);
+    setChildVideoBlob(file);
+    resetChildVideoPreview(preview);
+    setChildVideoForm((prev) => ({
+      ...prev,
+      videoUrl: "",
+      videoFileName: file.name,
+    }));
+  };
+
+  const handleSaveChildVideo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setChildVideoError("");
+    const title = childVideoForm.title.trim();
+    const description = childVideoForm.description.trim();
+    const url = childVideoForm.videoUrl.trim();
+    const existingItem = editingChildVideoId
+      ? adminChildVideos.find((v) => v.id === editingChildVideoId)
+      : undefined;
+
+    if (!title || !description) {
+      setChildVideoError("Please enter both a video title and description.");
+      return;
+    }
+    if (!childVideoBlob && !url && !existingItem?.hasUploadedFile) {
+      setChildVideoError("Please upload a video file or paste a valid video URL.");
+      return;
+    }
+
+    setChildVideoSaving(true);
+    try {
+      const payload: Omit<AdminChildVideo, "id" | "updatedAt"> = {
+        title,
+        description,
+        videoUrl: url,
+        videoFileName: childVideoForm.videoFileName.trim() || undefined,
+        hasUploadedFile: childVideoBlob
+          ? true
+          : url
+            ? false
+            : Boolean(existingItem?.hasUploadedFile),
+        targetPath: childVideoForm.targetPath,
+        language: childVideoForm.language,
+        status: childVideoForm.status,
+      };
+      if (editingChildVideoId) {
+        await updateAdminChildVideo(editingChildVideoId, payload, childVideoBlob);
+      } else {
+        await addAdminChildVideo(payload, childVideoBlob);
+      }
+      resetChildVideoPreview("");
+      setChildVideoBlob(null);
+      setChildVideoFormOpen(false);
+    } finally {
+      setChildVideoSaving(false);
+    }
+  };
+
   // Collaboration Finance computed + handlers
   const filteredFinanceRecords = useMemo(() => {
     const q = financeSearch.trim().toLowerCase();
@@ -1538,6 +1675,17 @@ export default function AdminDashboardPage() {
               </button>
               <button
                 type="button"
+                onClick={() => setActiveSection("child-videos")}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${activeSection === "child-videos"
+                  ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                  : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
+                  }`}
+              >
+                <Video className="h-4 w-4 shrink-0" />
+                <span className="truncate">Lumi Videos</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setActiveSection("collaborations")}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${activeSection === "collaborations"
                   ? "bg-primary text-primary-foreground font-semibold shadow-sm"
@@ -1683,6 +1831,7 @@ export default function AdminDashboardPage() {
               [
                 { id: "overview", label: "Dashboard", icon: BarChart3 },
                 { id: "lessons", label: "Lessons", icon: BookOpen },
+                { id: "child-videos", label: "Lumi Videos", icon: Video },
                 { id: "collaborations", label: "Partners", icon: Handshake },
                 { id: "finance", label: "Finance", icon: Wallet },
                 { id: "help-support", label: "Support", icon: LifeBuoy },
@@ -3422,6 +3571,291 @@ export default function AdminDashboardPage() {
               </Card>
             </div>
           )}
+
+          {/* SECTION: CHILD LUMI SAFETY VIDEOS */}
+          {activeSection === "child-videos" && (
+            <div className="space-y-4">
+              <Card>
+                <CardHeader className="pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Video className="h-5 w-5 text-primary" />
+                        <span>Children&apos;s Lumi Safety Videos (Ages 5–10)</span>
+                      </CardTitle>
+                      <CardDescription>
+                        Upload or link child-safe videos displayed in the Lumi Videos area for Little Learners (AI chat is disabled for children).
+                      </CardDescription>
+                    </div>
+                    <Button onClick={openCreateChildVideo}>
+                      <Plus className="h-4 w-4" />
+                      Upload Lumi Video
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {adminChildVideos.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-border p-8 text-center space-y-2">
+                      <Video className="h-8 w-8 mx-auto text-muted-foreground" />
+                      <p className="font-semibold text-sm">
+                        No custom Lumi safety videos uploaded yet.
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Upload an MP4/WebM video file or paste a video link to publish it immediately to the Children&apos;s Lumi Videos library.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {adminChildVideos.map((video) => (
+                        <Card key={video.id} className="border-border/80">
+                          <CardContent className="p-4 space-y-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                                  <Badge variant={video.status === "published" ? "secondary" : "outline"}>
+                                    {video.status === "published" ? "Published" : "Draft"}
+                                  </Badge>
+                                  <Badge variant="outline">
+                                    {video.targetPath === "all"
+                                      ? "All Children"
+                                      : video.targetPath === "girls"
+                                        ? "Girls' Path"
+                                        : "Boys' Path"}
+                                  </Badge>
+                                  <Badge variant="outline">{video.language}</Badge>
+                                </div>
+                                <h4 className="font-display font-bold text-sm truncate">
+                                  {video.title}
+                                </h4>
+                                <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+                                  {video.description}
+                                </p>
+                              </div>
+                            </div>
+                            <p className="text-[11px] text-muted-foreground truncate">
+                              {video.hasUploadedFile
+                                ? `Uploaded file: ${video.videoFileName ?? "Local video"}`
+                                : `Video URL: ${video.videoUrl}`}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/60">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => openEditChildVideo(video)}
+                              >
+                                <Edit3 className="h-3.5 w-3.5" /> Edit
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() =>
+                                  void updateAdminChildVideo(video.id, {
+                                    status: video.status === "published" ? "draft" : "published",
+                                  })
+                                }
+                              >
+                                {video.status === "published" ? "Unpublish" : "Publish"}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="text-destructive ml-auto"
+                                onClick={() => void deleteAdminChildVideo(video.id)}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" /> Delete
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* DIALOG: Upload / Edit Child Lumi Video */}
+          <Dialog
+            open={childVideoFormOpen}
+            onOpenChange={(open) => {
+              if (!open) {
+                resetChildVideoPreview("");
+                setChildVideoBlob(null);
+              }
+              setChildVideoFormOpen(open);
+            }}
+          >
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>
+                  {editingChildVideoId ? "Edit Lumi Child Video" : "Upload Lumi Child Video"}
+                </DialogTitle>
+                <DialogDescription>
+                  Published videos appear on the Children&apos;s Lumi Videos page (Ages 5–10) without AI chat.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={(e) => void handleSaveChildVideo(e)} className="space-y-3.5">
+                <div>
+                  <label className="text-xs font-semibold block mb-1">Video Title</label>
+                  <Input
+                    value={childVideoForm.title}
+                    onChange={(e) =>
+                      setChildVideoForm((p) => ({ ...p, title: e.target.value }))
+                    }
+                    placeholder="e.g., Safe vs. Unsafe Secrets"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold block mb-1">Description</label>
+                  <Input
+                    value={childVideoForm.description}
+                    onChange={(e) =>
+                      setChildVideoForm((p) => ({ ...p, description: e.target.value }))
+                    }
+                    placeholder="Short child-friendly explanation"
+                  />
+                </div>
+                <div className="space-y-2 rounded-xl border border-border p-3 bg-muted/25">
+                  <label className="text-xs font-semibold flex items-center gap-1.5">
+                    <Video className="h-3.5 w-3.5 text-primary" />
+                    <span>Upload Video File or Paste Video URL</span>
+                  </label>
+                  <Input
+                    value={childVideoForm.videoUrl}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setChildVideoBlob(null);
+                      resetChildVideoPreview(val);
+                      setChildVideoForm((p) => ({
+                        ...p,
+                        videoUrl: val,
+                        videoFileName: "",
+                      }));
+                    }}
+                    placeholder="Paste YouTube or MP4 video URL..."
+                    className="bg-background"
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold hover:bg-muted">
+                      <Upload className="h-3.5 w-3.5 text-primary" />
+                      <span>Choose Video File</span>
+                      <input
+                        type="file"
+                        accept="video/*"
+                        className="sr-only"
+                        onChange={handleChildLumiVideoFile}
+                      />
+                    </label>
+                    {childVideoForm.videoFileName && (
+                      <span className="text-xs text-muted-foreground truncate">
+                        Selected: {childVideoForm.videoFileName}
+                      </span>
+                    )}
+                  </div>
+                  {(childVideoPreviewUrl || childVideoForm.videoUrl.trim()) && (
+                    <div className="pt-2">
+                      {getYouTubeEmbedUrl(childVideoPreviewUrl || childVideoForm.videoUrl) ? (
+                        <iframe
+                          src={
+                            getYouTubeEmbedUrl(childVideoPreviewUrl || childVideoForm.videoUrl) ?? ""
+                          }
+                          title="Child video preview"
+                          className="w-full aspect-video rounded-xl border border-border"
+                        />
+                      ) : (
+                        <video
+                          src={childVideoPreviewUrl || childVideoForm.videoUrl}
+                          controls
+                          playsInline
+                          className="w-full aspect-video rounded-xl border border-border bg-black"
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Learning Path</label>
+                    <select
+                      aria-label="Target learning path"
+                      value={childVideoForm.targetPath}
+                      onChange={(e) =>
+                        setChildVideoForm((p) => ({
+                          ...p,
+                          targetPath: e.target.value as "all" | ChildLearningPath,
+                        }))
+                      }
+                      className="h-10 w-full rounded-xl border border-input bg-background px-2.5 text-xs"
+                    >
+                      <option value="all">All Children</option>
+                      <option value="girls">Girls&apos; Path</option>
+                      <option value="boys">Boys&apos; Path</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Language</label>
+                    <select
+                      aria-label="Video language"
+                      value={childVideoForm.language}
+                      onChange={(e) =>
+                        setChildVideoForm((p) => ({
+                          ...p,
+                          language: e.target.value as SupportedLanguage | "All",
+                        }))
+                      }
+                      className="h-10 w-full rounded-xl border border-input bg-background px-2.5 text-xs"
+                    >
+                      <option value="All">All</option>
+                      <option value="English">English</option>
+                      <option value="Amharic">Amharic</option>
+                      <option value="Afaan Oromoo">Afaan Oromoo</option>
+                      <option value="Somali">Somali</option>
+                      <option value="Tigrinya">Tigrinya</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Status</label>
+                    <select
+                      aria-label="Video status"
+                      value={childVideoForm.status}
+                      onChange={(e) =>
+                        setChildVideoForm((p) => ({
+                          ...p,
+                          status: e.target.value as PublishStatus,
+                        }))
+                      }
+                      className="h-10 w-full rounded-xl border border-input bg-background px-2.5 text-xs"
+                    >
+                      <option value="published">Published</option>
+                      <option value="draft">Draft</option>
+                    </select>
+                  </div>
+                </div>
+                {childVideoError && (
+                  <p role="alert" className="text-xs font-medium text-destructive">
+                    {childVideoError}
+                  </p>
+                )}
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setChildVideoFormOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={childVideoSaving}>
+                    {childVideoSaving
+                      ? "Saving..."
+                      : editingChildVideoId
+                        ? "Save Changes"
+                        : "Save Video"}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
 
           {/* DIALOG: Add / Edit Help & Support */}
           <Dialog open={supportFormOpen} onOpenChange={setSupportFormOpen}>

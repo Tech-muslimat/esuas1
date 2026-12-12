@@ -23,6 +23,7 @@ import { ChildJourneyMap } from "./ChildJourneyMap";
 import {
   ChildLumiCompanionCard,
   ChildProgressSummaryCard,
+  ChildQuickPlayTiles,
   ChildSafeHelpersCard,
 } from "./ChildSharedWidgets";
 
@@ -133,6 +134,8 @@ export function GirlsDashboard({
         </div>
       </motion.div>
 
+      <ChildQuickPlayTiles variant="girls" />
+
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-8 space-y-6">
           {/* Confidence & Self-Worth Daily Voice Strip */}
@@ -223,7 +226,7 @@ export function GirlsDashboard({
           </div>
         </div>
 
-        {/* Right Sidebar: Candy Jar, Safe Helpers, Lumi & Progress */}
+        {/* Right Sidebar: Candy Jar, Safe Helpers & Progress */}
         <div className="lg:col-span-4 space-y-5">
           <CandyJarWidget
             totalCandies={candySummary.totalCandies}
@@ -237,7 +240,6 @@ export function GirlsDashboard({
           <ChildLumiCompanionCard
             mascotName={profile.mascotName}
             description={extra.childGirlsLumiDesc}
-            starterPrompt={extra.childGirlsLumiPrompt}
             variant="girls"
           />
           <ChildProgressSummaryCard

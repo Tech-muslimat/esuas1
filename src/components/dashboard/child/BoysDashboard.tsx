@@ -35,6 +35,7 @@ import { ChildJourneyMap } from "./ChildJourneyMap";
 import {
   ChildLumiCompanionCard,
   ChildProgressSummaryCard,
+  ChildQuickPlayTiles,
   ChildSafeHelpersCard,
 } from "./ChildSharedWidgets";
 
@@ -163,6 +164,8 @@ export function BoysDashboard({
         </div>
       </motion.div>
 
+      <ChildQuickPlayTiles variant="boys" />
+
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-8 space-y-6">
           {/* Understanding My Emotions + Ephemeral Feelings Check-In */}
@@ -287,7 +290,7 @@ export function BoysDashboard({
           </div>
         </div>
 
-        {/* Right Sidebar: Candy Jar, Safe Helpers, Lumi & Progress */}
+        {/* Right Sidebar: Candy Jar, Safe Helpers & Progress */}
         <div className="lg:col-span-4 space-y-5">
           <CandyJarWidget
             totalCandies={candySummary.totalCandies}
@@ -301,7 +304,6 @@ export function BoysDashboard({
           <ChildLumiCompanionCard
             mascotName={profile.mascotName}
             description={extra.childBoysLumiDesc}
-            starterPrompt={extra.childBoysLumiPrompt}
             variant="boys"
           />
           <ChildProgressSummaryCard

@@ -130,7 +130,18 @@ describe("Age-isolated routes and lessons remain preserved", () => {
     assert.equal(isLessonAllowedForAge("child", "adult-1"), false);
     assert.equal(isRouteAllowedForAge("child", "/dashboard"), true);
     assert.equal(isRouteAllowedForAge("child", "/learning-path"), true);
+    assert.equal(isRouteAllowedForAge("child", "/ai-tutor"), true);
     assert.equal(isRouteAllowedForAge("child", "/parent-educator"), false);
+
+    // Child dashboards link to /ai-tutor for Lumi Safety Videos (no AI chat card/prompts)
+    const girlsDash = readSrc("src/components/dashboard/child/GirlsDashboard.tsx");
+    const boysDash = readSrc("src/components/dashboard/child/BoysDashboard.tsx");
+    const legacyDash = readSrc("src/components/dashboard/child/LegacyChildDashboard.tsx");
+    assert.ok(girlsDash.includes("ChildLumiCompanionCard"));
+    assert.ok(boysDash.includes("ChildLumiCompanionCard"));
+    assert.ok(legacyDash.includes("ChildLumiCompanionCard"));
+    assert.equal(girlsDash.includes("starterPrompt"), false);
+    assert.equal(boysDash.includes("starterPrompt"), false);
   });
 
   it("isolates adult-only routes and lessons from teens", () => {
@@ -139,6 +150,7 @@ describe("Age-isolated routes and lessons remain preserved", () => {
     assert.equal(isLessonAllowedForAge("teen", "girl-1"), false);
     assert.equal(isLessonAllowedForAge("teen", "boy-1"), false);
     assert.equal(isRouteAllowedForAge("teen", "/dashboard"), true);
+    assert.equal(isRouteAllowedForAge("teen", "/ai-tutor"), true);
     assert.equal(isRouteAllowedForAge("teen", "/rights-laws"), true);
     assert.equal(isRouteAllowedForAge("teen", "/parent-educator"), false);
     assert.equal(isRouteAllowedForAge("teen", "/admin"), false);
@@ -147,6 +159,7 @@ describe("Age-isolated routes and lessons remain preserved", () => {
   it("allows adults to access both adult experiences and support pages", () => {
     assert.equal(isLessonAllowedForAge("adult", "adult-1"), true);
     assert.equal(isRouteAllowedForAge("adult", "/dashboard"), true);
+    assert.equal(isRouteAllowedForAge("adult", "/ai-tutor"), true);
     assert.equal(isRouteAllowedForAge("adult", "/parent-educator"), true);
     assert.equal(isRouteAllowedForAge("adult", "/rights-laws"), true);
   });

@@ -99,8 +99,10 @@ import {
   INITIAL_FAMILY_MISSIONS,
   INITIAL_MODERATOR_LOGS,
 } from "@/stores/safesteps-helpers";
+import { createIndexedDBChildVideoBackend } from "@/lib/child-videos-db";
 import {
   AccessibilitySettings,
+  AdminChildVideo,
   AdminSupportResource,
   AdultTrack,
   AdultTrackProgress,
@@ -139,6 +141,7 @@ const ACCESSIBILITY_KEY = "safesteps_accessibility_v1";
 const PARENT_KEY = "safesteps_parent_educator_v1";
 const TEEN_REGION_KEY = "safesteps_teen_region_v1";
 const ADMIN_SUPPORT_KEY = "eswas_admin_support_resources_v1";
+const ADMIN_CHILD_VIDEOS_KEY = "eswas_admin_child_videos_v1";
 const ACTIVE_SPACE_SESSION_KEY = "eswas_active_space_session_v1";
 const GUEST_PROGRESS_SESSION_KEY = "eswas_guest_progress_v1";
 const SAVE_INVITE_DISMISSED_KEY = "eswas_save_invite_dismissed_v1";
@@ -374,6 +377,17 @@ interface SafeStepsContextValue {
     updates: Partial<Omit<AdminSupportResource, "id">>
   ) => void;
   deleteAdminSupportResource: (id: string) => void;
+  adminChildVideos: AdminChildVideo[];
+  addAdminChildVideo: (
+    video: Omit<AdminChildVideo, "id" | "updatedAt">,
+    fileBlob?: Blob | null
+  ) => Promise<AdminChildVideo>;
+  updateAdminChildVideo: (
+    id: string,
+    updates: Partial<Omit<AdminChildVideo, "id">>,
+    fileBlob?: Blob | null
+  ) => Promise<void>;
+  deleteAdminChildVideo: (id: string) => Promise<void>;
 }
 
 const SafeStepsContext = createContext<SafeStepsContextValue | null>(null);
@@ -506,6 +520,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
   const [adminSupportResources, setAdminSupportResources] = useState<
     AdminSupportResource[]
   >([]);
+  const [adminChildVideos, setAdminChildVideos] = useState<AdminChildVideo[]>([]);
 
   const [tutorByAge, setTutorByAge] = useState<Record<AgeGroup, TutorMessage[]>>(() => ({
     child: [buildInitialTutorGreeting(AGE_PROFILES.child, true)],
@@ -574,6 +589,14 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
         const parsedSupport = JSON.parse(rawAdminSupport) as AdminSupportResource[];
         if (Array.isArray(parsedSupport)) {
           setAdminSupportResources(parsedSupport);
+        }
+      }
+
+      const rawAdminChildVideos = localStorage.getItem(ADMIN_CHILD_VIDEOS_KEY);
+      if (rawAdminChildVideos) {
+        const parsedVideos = JSON.parse(rawAdminChildVideos) as AdminChildVideo[];
+        if (Array.isArray(parsedVideos)) {
+          setAdminChildVideos(parsedVideos);
         }
       }
 
@@ -1927,6 +1950,123 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     [persistAdminSupport]
   );
 
+  const persistAdminChildVideos = useCallback((next: AdminChildVideo[]) => {
+    try {
+      localStorage.setItem(ADMIN_CHILD_VIDEOS_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleVideoStorage = (e: StorageEvent) => {
+      if (e.key !== ADMIN_CHILD_VIDEOS_KEY) return;
+      try {
+        const parsed = e.newValue ? (JSON.parse(e.newValue) as AdminChildVideo[]) : [];
+        if (Array.isArray(parsed)) {
+          setAdminChildVideos(parsed);
+        }
+      } catch {
+        // Ignore malformed storage event
+      }
+    };
+    window.addEventListener("storage", handleVideoStorage);
+    return () => window.removeEventListener("storage", handleVideoStorage);
+  }, []);
+
+  const addAdminChildVideo = useCallback(
+    async (
+      video: Omit<AdminChildVideo, "id" | "updatedAt">,
+      fileBlob?: Blob | null
+    ): Promise<AdminChildVideo> => {
+      const id = `adm-vid-${Date.now()}`;
+      let storedInDb = Boolean(video.hasUploadedFile);
+      if (fileBlob) {
+        try {
+          await createIndexedDBChildVideoBackend().putVideoBlob(id, fileBlob);
+          storedInDb = true;
+        } catch {
+          storedInDb = false;
+        }
+      }
+      const created: AdminChildVideo = {
+        ...video,
+        id,
+        videoUrl: storedInDb ? "" : video.videoUrl,
+        hasUploadedFile: storedInDb,
+        updatedAt: new Date().toISOString().slice(0, 10),
+      };
+      setAdminChildVideos((prev) => {
+        const next = [created, ...prev];
+        persistAdminChildVideos(next);
+        return next;
+      });
+      return created;
+    },
+    [persistAdminChildVideos]
+  );
+
+  const updateAdminChildVideo = useCallback(
+    async (
+      id: string,
+      updates: Partial<Omit<AdminChildVideo, "id">>,
+      fileBlob?: Blob | null
+    ) => {
+      let nextHasUploadedFile = updates.hasUploadedFile;
+      let nextVideoUrl = updates.videoUrl;
+      if (fileBlob) {
+        try {
+          await createIndexedDBChildVideoBackend().putVideoBlob(id, fileBlob);
+          nextHasUploadedFile = true;
+          nextVideoUrl = "";
+        } catch {
+          nextHasUploadedFile = false;
+        }
+      } else if (nextHasUploadedFile === false) {
+        try {
+          await createIndexedDBChildVideoBackend().deleteVideoBlob(id);
+        } catch {
+          // Ignore blob cleanup failure
+        }
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      setAdminChildVideos((prev) => {
+        const next = prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                ...updates,
+                ...(nextHasUploadedFile !== undefined
+                  ? { hasUploadedFile: nextHasUploadedFile }
+                  : {}),
+                ...(nextVideoUrl !== undefined ? { videoUrl: nextVideoUrl } : {}),
+                updatedAt: today,
+              }
+            : item
+        );
+        persistAdminChildVideos(next);
+        return next;
+      });
+    },
+    [persistAdminChildVideos]
+  );
+
+  const deleteAdminChildVideo = useCallback(
+    async (id: string) => {
+      try {
+        await createIndexedDBChildVideoBackend().deleteVideoBlob(id);
+      } catch {
+        // Ignore blob cleanup errors
+      }
+      setAdminChildVideos((prev) => {
+        const next = prev.filter((item) => item.id !== id);
+        persistAdminChildVideos(next);
+        return next;
+      });
+    },
+    [persistAdminChildVideos]
+  );
+
   const grantTutorTextConsent = useCallback(() => {
     setTutorConsent((prev) => grantTextExternalConsent(prev));
   }, []);
@@ -1953,6 +2093,9 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       lessonContextTitle?: string,
       options?: { allowExternal?: boolean }
     ): Promise<TutorMessage | null> => {
+      // Children's AI chat is disabled for child safety (available for Teens and Adults only)
+      if (ageGroup === "child") return null;
+
       const trimmed = text.trim();
       if (!trimmed) return null;
 
@@ -2974,6 +3117,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     });
     setTutorConsent(createDefaultTutorConsentState());
     setAdminSupportResources([]);
+    setAdminChildVideos([]);
 
     if (!result.ok) {
       return {
@@ -3134,6 +3278,10 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       addAdminSupportResource,
       updateAdminSupportResource,
       deleteAdminSupportResource,
+      adminChildVideos,
+      addAdminChildVideo,
+      updateAdminChildVideo,
+      deleteAdminChildVideo,
       vaultUnlocked: Boolean(vaultPayload),
       vaultPayload,
       checkVaultExists,
@@ -3256,6 +3404,10 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       addAdminSupportResource,
       updateAdminSupportResource,
       deleteAdminSupportResource,
+      adminChildVideos,
+      addAdminChildVideo,
+      updateAdminChildVideo,
+      deleteAdminChildVideo,
       vaultPayload,
       checkVaultExists,
       createAdultVault,

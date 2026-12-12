@@ -7,7 +7,6 @@ import {
   Heart,
   MessageSquare,
   Send,
-  Lock,
   AlertCircle,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -15,6 +14,7 @@ import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { AGE_CONFIGS } from "@/lib/age-config";
 import { STANDARD_COMMUNITY_CATEGORIES } from "@/stores/safesteps-helpers";
 import { CommunityCategory } from "@/types/dashboard";
+import { ChildKindnessGame } from "@/components/dashboard/child/ChildKindnessGame";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,10 @@ export default function CommunityPage() {
     });
   };
 
+  if (ageGroup === "child") {
+    return <ChildKindnessGame />;
+  }
+
   const approvedPosts = profile.communityPosts.filter((p) => {
     const isApproved = p.moderationStatus === "approved";
     const matchesCat = activeFilter === "All" || p.category === activeFilter;
@@ -72,50 +76,35 @@ export default function CommunityPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          {ageGroup !== "child" && (
-            <div className="inline-flex rounded-xl border border-border bg-card p-1 gap-1">
-              <button
-                type="button"
-                onClick={() => setTab("feed")}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold ${
-                  tab === "feed" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
-                }`}
-              >
-                Discussions
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab("compose")}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold ${
-                  tab === "compose"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground"
-                }`}
-              >
-                Share Post
-              </button>
-            </div>
-          )}
-          {ageGroup !== "child" && (
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/moderator">Moderator</Link>
-            </Button>
-          )}
+          <div className="inline-flex rounded-xl border border-border bg-card p-1 gap-1">
+            <button
+              type="button"
+              onClick={() => setTab("feed")}
+              className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                tab === "feed" ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+              }`}
+            >
+              Discussions
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("compose")}
+              className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                tab === "compose"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground"
+              }`}
+            >
+              Share Post
+            </button>
+          </div>
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/moderator">Moderator</Link>
+          </Button>
         </div>
       </div>
 
-      {ageGroup === "child" && (
-        <Card className="border-eswas-coral/35 dark:border-accent/35 bg-eswas-coralTint/50 dark:bg-accent/15">
-          <CardContent className="p-4 flex items-center gap-3 text-xs">
-            <Lock className="h-4 w-4 text-eswas-coral shrink-0" />
-            <span>
-              Protected Read-Only Space for Ages 5–10. Open posting is turned off to keep kids safe.
-            </span>
-          </CardContent>
-        </Card>
-      )}
-
-      {tab === "compose" && ageGroup !== "child" ? (
+      {tab === "compose" ? (
         <Card>
           <CardContent className="p-5 sm:p-6 space-y-4">
             <div>
@@ -235,17 +224,15 @@ export default function CommunityPage() {
                       </span>
                     </div>
 
-                    {ageGroup !== "child" && (
-                      <button
-                        type="button"
-                        disabled={post.reported}
-                        onClick={() => reportCommunityPost(post.id)}
-                        className="inline-flex items-center gap-1 hover:text-foreground disabled:opacity-50"
-                      >
-                        <Flag className="h-3.5 w-3.5" />
-                        {post.reported ? "Flagged" : "Report"}
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      disabled={post.reported}
+                      onClick={() => reportCommunityPost(post.id)}
+                      className="inline-flex items-center gap-1 hover:text-foreground disabled:opacity-50"
+                    >
+                      <Flag className="h-3.5 w-3.5" />
+                      {post.reported ? "Flagged" : "Report"}
+                    </button>
                   </div>
 
                   {post.comments.length > 0 && (
@@ -258,29 +245,27 @@ export default function CommunityPage() {
                     </div>
                   )}
 
-                  {ageGroup !== "child" && (
-                    <div className="flex gap-2">
-                      <Input
-                        value={commentDrafts[post.id] ?? ""}
-                        onChange={(e) =>
-                          setCommentDrafts((p) => ({ ...p, [post.id]: e.target.value }))
-                        }
-                        placeholder="Add an anonymous reply..."
-                        className="h-8 text-xs"
-                      />
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          const txt = commentDrafts[post.id] ?? "";
-                          const res = addCommunityComment(post.id, txt);
-                          if (res.ok) setCommentDrafts((p) => ({ ...p, [post.id]: "" }));
-                        }}
-                      >
-                        Reply
-                      </Button>
-                    </div>
-                  )}
+                  <div className="flex gap-2">
+                    <Input
+                      value={commentDrafts[post.id] ?? ""}
+                      onChange={(e) =>
+                        setCommentDrafts((p) => ({ ...p, [post.id]: e.target.value }))
+                      }
+                      placeholder="Add an anonymous reply..."
+                      className="h-8 text-xs"
+                    />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const txt = commentDrafts[post.id] ?? "";
+                        const res = addCommunityComment(post.id, txt);
+                        if (res.ok) setCommentDrafts((p) => ({ ...p, [post.id]: "" }));
+                      }}
+                    >
+                      Reply
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}

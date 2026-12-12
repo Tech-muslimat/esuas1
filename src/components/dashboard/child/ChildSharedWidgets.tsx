@@ -9,12 +9,13 @@ import {
   Hand,
   Info,
   Lock,
-  MessageCircle,
   Play,
   ShieldCheck,
   Sparkles,
   Star,
   Users,
+  Video,
+  Volume2,
 } from "lucide-react";
 import { CHILD_PATH_META } from "@/data/child-paths";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
@@ -441,6 +442,81 @@ export function SharedFoundationSection({
   );
 }
 
+const HELPER_FINGER_EMOJIS = ["👨‍👩‍👧", "👵", "👩‍🏫", "👩‍⚕️", "🛡️"];
+
+export function ChildQuickPlayTiles({
+  variant = "girls",
+}: {
+  variant?: "girls" | "boys" | "shared";
+}) {
+  const isBoys = variant === "boys";
+  const tiles = [
+    {
+      href: "/learning-path",
+      emoji: "📖",
+      title: "Picture Books",
+      subtitle: "Read & listen!",
+      tone: isBoys
+        ? "border-eswas-teal/35 bg-[#e6f7f8] hover:border-eswas-teal"
+        : "border-eswas-plum/30 bg-[#f8ecf7] hover:border-eswas-plum",
+    },
+    {
+      href: "/ai-tutor",
+      emoji: "🎬",
+      title: "Lumi Videos",
+      subtitle: "Watch fun videos!",
+      tone: "border-amber-300 bg-amber-50/90 hover:border-amber-500",
+    },
+    {
+      href: "/community",
+      emoji: "🌟",
+      title: "Kindness Game",
+      subtitle: "Pick the right answer!",
+      tone: "border-emerald-300 bg-emerald-50/90 hover:border-emerald-500",
+    },
+    {
+      href: "/help-support",
+      emoji: "🖐️",
+      title: "Safe Helpers",
+      subtitle: "Grown-ups who help!",
+      tone: "border-rose-300 bg-rose-50/90 hover:border-rose-400",
+    },
+  ];
+
+  return (
+    <div className="space-y-2">
+      <p className="font-display text-sm sm:text-base font-extrabold text-foreground px-1">
+        Pick Something Fun! ✨
+      </p>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {tiles.map((tile) => (
+          <Link
+            key={tile.href}
+            href={tile.href}
+            className={cn(
+              "group flex flex-col items-center text-center rounded-3xl border-2 p-4 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-card",
+              tile.tone
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-3xl shadow-xs group-hover:scale-105 transition-transform"
+            >
+              {tile.emoji}
+            </span>
+            <span className="font-display text-sm font-extrabold text-foreground">
+              {tile.title}
+            </span>
+            <span className="text-[11px] font-medium text-muted-foreground mt-0.5">
+              {tile.subtitle}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ChildSafeHelpersCard({
   accent = "coral",
 }: {
@@ -459,7 +535,7 @@ export function ChildSafeHelpersCard({
       )}
     >
       <CardContent className="p-5 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <h3 className="font-display text-base font-bold flex items-center gap-2">
             <Hand
               className={cn(
@@ -467,12 +543,12 @@ export function ChildSafeHelpersCard({
                 accent === "teal" ? "text-eswas-teal" : "text-eswas-coral"
               )}
             />
-            {extra.childSafeHelpersTitle}
+            <span>🖐️ {extra.childSafeHelpersTitle}</span>
           </h3>
           <span className="text-[11px] text-muted-foreground">{extra.childTapEachFinger}</span>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {extra.childSafeHelpers.map((helper, idx) => (
             <button
               key={helper.label}
@@ -482,7 +558,7 @@ export function ChildSafeHelpersCard({
                 speakText(`${helper.label}. ${helper.tip}`, speechLang);
               }}
               className={cn(
-                "rounded-2xl px-3 py-1.5 text-xs font-bold transition-all min-h-[36px]",
+                "inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-bold transition-all min-h-[42px]",
                 selectedHelper === idx
                   ? accent === "teal"
                     ? "bg-eswas-teal text-white shadow-sm scale-105"
@@ -490,19 +566,31 @@ export function ChildSafeHelpersCard({
                   : "bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
-              {idx + 1}. {helper.label}
+              <span aria-hidden="true">{HELPER_FINGER_EMOJIS[idx] ?? "⭐"}</span>
+              <span>{helper.label}</span>
             </button>
           ))}
         </div>
 
-        <p
+        <div
           className={cn(
-            "rounded-2xl p-3 text-xs text-foreground leading-relaxed",
+            "rounded-2xl p-3.5 text-xs sm:text-sm font-medium text-foreground leading-relaxed flex items-start justify-between gap-2",
             accent === "teal" ? "bg-eswas-tealTint/70" : "bg-eswas-coralTint/70"
           )}
         >
-          {extra.childSafeHelpers[selectedHelper]?.tip}
-        </p>
+          <span>{extra.childSafeHelpers[selectedHelper]?.tip}</span>
+          <button
+            type="button"
+            aria-label="Listen"
+            onClick={() => {
+              const h = extra.childSafeHelpers[selectedHelper];
+              if (h) speakText(`${h.label}. ${h.tip}`, speechLang);
+            }}
+            className="shrink-0 rounded-xl bg-white/80 p-1.5 text-primary hover:bg-white"
+          >
+            <Volume2 className="h-4 w-4" />
+          </button>
+        </div>
       </CardContent>
     </Card>
   );
@@ -511,17 +599,12 @@ export function ChildSafeHelpersCard({
 export function ChildLumiCompanionCard({
   mascotName,
   description,
-  starterPrompt,
   variant = "girls",
 }: {
   mascotName: string;
   description: string;
-  starterPrompt?: string;
   variant?: "girls" | "boys" | "shared";
 }) {
-  const { locale } = useSafeSteps();
-  const extra = getExtraUi(locale);
-
   return (
     <Card
       className={cn(
@@ -533,15 +616,10 @@ export function ChildLumiCompanionCard({
         <AnimatedAiCompanion ageGroup="child" />
         <div className="space-y-2 min-w-0">
           <p className="text-[10px] font-bold uppercase tracking-wider text-secondary">
-            {extra.childFriendlyGuide}
+            Safe Child Videos
           </p>
-          <h3 className="font-display text-lg font-bold">{extra.adultAskTitlePrefix} {mascotName}</h3>
+          <h3 className="font-display text-lg font-bold">{mascotName} Safety Videos</h3>
           <p className="text-xs text-muted-foreground leading-snug">{description}</p>
-          {starterPrompt && (
-            <p className="rounded-xl bg-muted/60 px-2.5 py-1.5 text-[11px] font-medium text-foreground/90">
-              {extra.childTryAsking} &ldquo;{starterPrompt}&rdquo;
-            </p>
-          )}
           <Button
             size="sm"
             variant={variant === "boys" ? "secondary" : "default"}
@@ -549,8 +627,8 @@ export function ChildLumiCompanionCard({
             asChild
           >
             <Link href="/ai-tutor">
-              <MessageCircle className="h-4 w-4" />
-              {extra.childChatWith} {mascotName}
+              <Video className="h-4 w-4" />
+              Watch {mascotName} Videos
             </Link>
           </Button>
         </div>

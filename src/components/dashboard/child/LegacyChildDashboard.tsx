@@ -20,6 +20,7 @@ import { ChildJourneyMap } from "./ChildJourneyMap";
 import {
   ChildLumiCompanionCard,
   ChildProgressSummaryCard,
+  ChildQuickPlayTiles,
   ChildSafeHelpersCard,
   LegacyPathChooserBanner,
 } from "./ChildSharedWidgets";
@@ -122,6 +123,8 @@ export function LegacyChildDashboard({
           </div>
         </div>
       </motion.div>
+
+      <ChildQuickPlayTiles variant="shared" />
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-8">

@@ -4,6 +4,7 @@ import type { LearningSpaceBackend } from "./learning-spaces-db.ts";
 export const ESUAS_KNOWN_INDEXED_DB_NAMES = [
   "eswas_anonymous_spaces",
   "eswas_adult_vault",
+  "eswas_child_videos",
 ] as const;
 
 export const ESUAS_STORAGE_PREFIXES = ["safesteps_", "eswas_", "eswas-"] as const;

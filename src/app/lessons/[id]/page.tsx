@@ -135,7 +135,7 @@ export default function LessonDetailPage() {
           </Button>
           <Button variant="ghost" size="sm" className="rounded-xl" asChild>
             <Link href="/ai-tutor">
-              <Bot className="h-4 w-4" /> Lumi
+              <Bot className="h-4 w-4" /> {ageGroup === "child" ? "Lumi Videos" : "Lumi"}
             </Link>
           </Button>
           <Button variant="ghost" size="sm" className="rounded-xl" asChild>

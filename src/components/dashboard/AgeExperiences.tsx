@@ -45,13 +45,11 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
   AnimatedAiCompanion,
-  ChildPathIcon,
   LessonIllustration,
   MascotIllustration,
   ProgressRing,
 } from "./Illustrations";
 import { LearningPathPreview } from "./LearningPathPreview";
-import { ChildProfileSwitcherBar } from "./child/ChildSharedWidgets";
 import { GirlsDashboard } from "./child/GirlsDashboard";
 import { BoysDashboard } from "./child/BoysDashboard";
 import { LegacyChildDashboard } from "./child/LegacyChildDashboard";
@@ -136,29 +134,15 @@ export function ChildOverview() {
   const router = useRouter();
   const {
     profile,
-    locale,
     activeSpace,
     childPath,
     childCandySummary,
     selectChildPath,
-    endSession,
   } = useSafeSteps();
-
-  // Allows cleanly viewing/keeping Females (Girls) and Males (Boys) sections apart
-  // on the Children page, even when switching between sections or previewing the other section.
-  const [pendingChildSwitch, setPendingChildSwitch] = useState<ChildLearningPath | null>(null);
 
   const childName = activeSpace?.label ?? profile.learnerFirstName;
   const learningPath = childPath;
   const childKey = activeSpace?.id ?? (childPath ? `anon-${childPath}` : "legacy-child");
-
-  const handleSelectSection = (section: ChildLearningPath) => {
-    if (learningPath && section !== learningPath) {
-      setPendingChildSwitch(section);
-      return;
-    }
-    selectChildPath(section);
-  };
 
   const handleAssignChildPath = (path: ChildLearningPath) => {
     selectChildPath(path);
@@ -170,94 +154,9 @@ export function ChildOverview() {
 
   const displayProfile = profile;
 
-  const ui = getUiDictionary(locale).dashboards;
-
   return (
     <div className="space-y-6">
       <LearningSpacesControl scopedChildPath={learningPath} />
-
-      <ExperienceSwitchDialog
-        open={pendingChildSwitch !== null}
-        kind="confirm-switch"
-        targetLabel={
-          pendingChildSwitch === "boys" ? ui.boysSectionTitle : ui.girlsSectionTitle
-        }
-        onCancel={() => setPendingChildSwitch(null)}
-        onConfirm={() => {
-          setPendingChildSwitch(null);
-          endSession("switched");
-          router.push("/#paths");
-        }}
-      />
-
-      {/* Separate Females (Girls) & Males (Boys) Section Switcher */}
-      <div className="grid gap-3 sm:grid-cols-2 rounded-3xl border border-eswas-border bg-white p-3 shadow-soft">
-        <button
-          type="button"
-          onClick={() => handleSelectSection("girls")}
-          className={`flex items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left transition ${
-            learningPath === "girls"
-              ? "border-eswas-plum bg-eswas-lavender/70 shadow-soft"
-              : "border-border bg-[#fdf8fc] hover:border-eswas-plum/45"
-          }`}
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f1dff0] text-eswas-plum">
-              <ChildPathIcon path="girls" className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-eswas-plum">
-                {ui.femalesSectionBadge}
-              </p>
-              <p className="font-display text-sm sm:text-base font-bold text-foreground truncate">
-                {ui.girlsSectionTitle}
-              </p>
-            </div>
-          </div>
-          <span
-            className={`shrink-0 rounded-xl px-2.5 py-1 text-[11px] font-bold ${
-              learningPath === "girls"
-                ? "bg-eswas-plum text-white"
-                : "bg-white text-eswas-plum border border-eswas-plum/25"
-            }`}
-          >
-            {learningPath === "girls" ? ui.active : ui.open}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleSelectSection("boys")}
-          className={`flex items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left transition ${
-            learningPath === "boys"
-              ? "border-eswas-teal bg-eswas-tealTint/75 shadow-soft"
-              : "border-border bg-[#f4fbfb] hover:border-eswas-teal/45"
-          }`}
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#d5eff1] text-eswas-teal">
-              <ChildPathIcon path="boys" className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-eswas-teal">
-                {ui.malesSectionBadge}
-              </p>
-              <p className="font-display text-sm sm:text-base font-bold text-foreground truncate">
-                {ui.boysSectionTitle}
-              </p>
-            </div>
-          </div>
-          <span
-            className={`shrink-0 rounded-xl px-2.5 py-1 text-[11px] font-bold ${
-              learningPath === "boys"
-                ? "bg-eswas-teal text-white"
-                : "bg-white text-eswas-teal border border-eswas-teal/25"
-            }`}
-          >
-            {learningPath === "boys" ? ui.active : ui.open}
-          </span>
-        </button>
-      </div>
 
       {learningPath === "girls" ? (
         <GirlsDashboard

@@ -88,14 +88,22 @@ export function LearningSpacesControl({
           )}
           <div className="min-w-0">
             <p className="font-semibold text-foreground truncate">
-              {activeSpace
-                ? `Local Space: ${activeSpace.label}`
-                : "Guest Mode (progress not saved after this visit)"}
+              {ageGroup === "child"
+                ? activeSpace
+                  ? `My Star Folder: ${activeSpace.label}`
+                  : "Free Play Mode ⭐"
+                : activeSpace
+                  ? `Local Space: ${activeSpace.label}`
+                  : "Guest Mode (progress not saved after this visit)"}
             </p>
             <p className="text-[11px] text-muted-foreground truncate">
-              {activeSpace
-                ? "Saved on this device only — not an online account."
-                : "Learning anonymously without an account or profile."}
+              {ageGroup === "child"
+                ? activeSpace
+                  ? "Your stars and storybooks stay saved here!"
+                  : "Save your stars in a folder anytime."
+                : activeSpace
+                  ? "Saved on this device only — not an online account."
+                  : "Learning anonymously without an account or profile."}
             </p>
           </div>
         </div>
@@ -109,7 +117,7 @@ export function LearningSpacesControl({
               className="h-8 text-xs"
               onClick={continueAsGuest}
             >
-              Continue as guest
+              {ageGroup === "child" ? "Free Play" : "Continue as guest"}
             </Button>
           )}
           <Button
@@ -122,7 +130,9 @@ export function LearningSpacesControl({
               setOpen(true);
             }}
           >
-            Local Learning Spaces ({scopedSpaces.length})
+            {ageGroup === "child"
+              ? `My Star Folders (${scopedSpaces.length})`
+              : `Local Learning Spaces (${scopedSpaces.length})`}
           </Button>
         </div>
       </div>

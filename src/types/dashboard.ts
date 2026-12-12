@@ -291,6 +291,19 @@ export interface AdminSupportResource extends SupportResource {
   updatedAt: string;
 }
 
+export interface AdminChildVideo {
+  id: string;
+  title: string;
+  description: string;
+  videoUrl: string;
+  videoFileName?: string;
+  hasUploadedFile?: boolean;
+  targetPath: "all" | ChildLearningPath;
+  language: SupportedLanguage | "All";
+  status: "published" | "draft";
+  updatedAt: string;
+}
+
 export interface VoluntarySupportRequest {
   id: string;
   topic: string;
