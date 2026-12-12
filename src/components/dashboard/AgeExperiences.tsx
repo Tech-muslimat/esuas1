@@ -55,6 +55,9 @@ import { GirlsDashboard } from "./child/GirlsDashboard";
 import { BoysDashboard } from "./child/BoysDashboard";
 import { LegacyChildDashboard } from "./child/LegacyChildDashboard";
 import { AdultCompletionCertificateModal } from "./adult/AdultCompletionCertificateModal";
+import { LearningSpacesControl } from "@/components/spaces/LearningSpacesDialog";
+import { AdultVaultControl } from "@/components/vault/AdultVaultDialog";
+import { ExperienceSwitchDialog } from "@/components/interactive/ExperienceSwitchDialog";
 
 /* -------------------------------------------------------------------------- */
 /* Reusable Interactive GBV Myth vs. Reality Card                             */
@@ -133,75 +136,59 @@ export function ChildOverview() {
   const {
     profile,
     locale,
-    activeChild,
-    managedChildren,
+    activeSpace,
+    childPath,
     childCandySummary,
-    selectActiveChild,
-    setChildLearningPath,
-    chooseLegacyChildPath,
+    selectChildPath,
+    endSession,
   } = useSafeSteps();
 
   // Allows cleanly viewing/keeping Females (Girls) and Males (Boys) sections apart
   // on the Children page, even when switching between sections or previewing the other section.
-  const [sectionOverride, setSectionOverride] = useState<ChildLearningPath | null>(null);
+  const [pendingChildSwitch, setPendingChildSwitch] = useState<ChildLearningPath | null>(null);
 
-  const childName = activeChild?.nickname ?? profile.learnerFirstName;
-  const learningPath = sectionOverride ?? activeChild?.learningPath;
-  const childKey = activeChild?.id ?? "legacy-child";
-
-  const girlsProfileMatch = managedChildren.find((c) => c.learningPath === "girls");
-  const boysProfileMatch = managedChildren.find((c) => c.learningPath === "boys");
+  const childName = activeSpace?.label ?? profile.learnerFirstName;
+  const learningPath = childPath;
+  const childKey = activeSpace?.id ?? (childPath ? `anon-${childPath}` : "legacy-child");
 
   const handleSelectSection = (section: ChildLearningPath) => {
-    const match = section === "girls" ? girlsProfileMatch : boysProfileMatch;
-    if (match) {
-      setSectionOverride(null);
-      selectActiveChild(match.id);
+    if (learningPath && section !== learningPath) {
+      setPendingChildSwitch(section);
       return;
     }
-    if (!activeChild?.learningPath) {
-      setSectionOverride(null);
-      chooseLegacyChildPath(section);
-      return;
-    }
-    setSectionOverride(section);
+    selectChildPath(section);
   };
 
   const handleAssignChildPath = (path: ChildLearningPath) => {
-    setSectionOverride(null);
-    if (activeChild) {
-      setChildLearningPath(activeChild.id, path);
-    } else {
-      chooseLegacyChildPath(path);
-    }
+    selectChildPath(path);
   };
 
   const handleOpenLessonPage = (lesson: LessonItem) => {
     router.push(`/lessons/${lesson.id}`);
   };
 
-  const previewLessons =
-    sectionOverride && sectionOverride !== activeChild?.learningPath
-      ? resolveLocalizedLessons(
-          getLessonsForChildPath(sectionOverride).map((l) =>
-            (sectionOverride === "boys" && l.id === "boy-1") ||
-            (sectionOverride === "girls" && l.id === "girl-1") ||
-            l.id === "child-1"
-              ? { ...l, status: "current" as const }
-              : l
-          ),
-          locale
-        )
-      : profile.lessons;
-  const displayProfile =
-    sectionOverride && sectionOverride !== activeChild?.learningPath
-      ? { ...profile, lessons: previewLessons }
-      : profile;
+  const displayProfile = profile;
 
   const ui = getUiDictionary(locale).dashboards;
 
   return (
     <div className="space-y-6">
+      <LearningSpacesControl scopedChildPath={learningPath} />
+
+      <ExperienceSwitchDialog
+        open={pendingChildSwitch !== null}
+        kind="confirm-switch"
+        targetLabel={
+          pendingChildSwitch === "boys" ? ui.boysSectionTitle : ui.girlsSectionTitle
+        }
+        onCancel={() => setPendingChildSwitch(null)}
+        onConfirm={() => {
+          setPendingChildSwitch(null);
+          endSession("switched");
+          router.push("/#paths");
+        }}
+      />
+
       {/* Separate Females (Girls) & Males (Boys) Section Switcher */}
       <div className="grid gap-3 sm:grid-cols-2 rounded-3xl border border-eswas-border bg-white p-3 shadow-soft">
         <button
@@ -223,7 +210,6 @@ export function ChildOverview() {
               </p>
               <p className="font-display text-sm sm:text-base font-bold text-foreground truncate">
                 {ui.girlsSectionTitle}
-                {girlsProfileMatch ? ` (${girlsProfileMatch.nickname})` : ""}
               </p>
             </div>
           </div>
@@ -257,7 +243,6 @@ export function ChildOverview() {
               </p>
               <p className="font-display text-sm sm:text-base font-bold text-foreground truncate">
                 {ui.boysSectionTitle}
-                {boysProfileMatch ? ` (${boysProfileMatch.nickname})` : ""}
               </p>
             </div>
           </div>
@@ -277,11 +262,7 @@ export function ChildOverview() {
         <GirlsDashboard
           key={`girls-${childKey}`}
           profile={displayProfile}
-          childName={
-            sectionOverride === "girls" && girlsProfileMatch
-              ? girlsProfileMatch.nickname
-              : childName
-          }
+          childName={childName}
           candySummary={childCandySummary}
           onSelectLesson={handleOpenLessonPage}
         />
@@ -289,11 +270,7 @@ export function ChildOverview() {
         <BoysDashboard
           key={`boys-${childKey}`}
           profile={displayProfile}
-          childName={
-            sectionOverride === "boys" && boysProfileMatch
-              ? boysProfileMatch.nickname
-              : childName
-          }
+          childName={childName}
           candySummary={childCandySummary}
           onSelectLesson={handleOpenLessonPage}
         />
@@ -357,6 +334,8 @@ export function TeenOverview() {
 
   return (
     <div className="space-y-6">
+      <LearningSpacesControl />
+
       {/* Sleek Premium Hero with Mastery Ring */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
@@ -706,10 +685,11 @@ export function TeenOverview() {
 /* -------------------------------------------------------------------------- */
 export function AdultOverview() {
   const router = useRouter();
-  const { profile, locale, adultTrack, selectAdultTrack } = useSafeSteps();
+  const { profile, locale, adultTrack, endSession } = useSafeSteps();
   const ui = getUiDictionary(locale).dashboards;
   const extra = getExtraUi(locale);
   const [certOpen, setCertOpen] = useState(false);
+  const [pendingTrackSwitch, setPendingTrackSwitch] = useState<AdultTrack | null>(null);
 
   const effectiveTrack: AdultTrack = adultTrack ?? "campus-work";
   const isCampusWork = effectiveTrack === "campus-work";
@@ -742,6 +722,8 @@ export function AdultOverview() {
 
   return (
     <div className="space-y-6">
+      <AdultVaultControl />
+
       {/* Track Switcher Bar (Keeps Campus & Work and Home & Family strictly isolated) */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
         <div className="text-xs">
@@ -755,7 +737,9 @@ export function AdultOverview() {
         <div className="inline-flex rounded-xl border border-border bg-muted p-1 gap-1">
           <button
             type="button"
-            onClick={() => selectAdultTrack("campus-work")}
+            onClick={() => {
+              if (!isCampusWork) setPendingTrackSwitch("campus-work");
+            }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               isCampusWork
                 ? "bg-secondary text-white shadow-sm"
@@ -767,7 +751,9 @@ export function AdultOverview() {
           </button>
           <button
             type="button"
-            onClick={() => selectAdultTrack("home-family")}
+            onClick={() => {
+              if (isCampusWork) setPendingTrackSwitch("home-family");
+            }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               !isCampusWork
                 ? "bg-primary text-white shadow-sm"
@@ -779,6 +765,22 @@ export function AdultOverview() {
           </button>
         </div>
       </div>
+
+      <ExperienceSwitchDialog
+        open={pendingTrackSwitch !== null}
+        kind="confirm-switch"
+        targetLabel={
+          pendingTrackSwitch === "home-family"
+            ? extra.adultHomeSwitchLabel
+            : extra.adultCampusSwitchLabel
+        }
+        onCancel={() => setPendingTrackSwitch(null)}
+        onConfirm={() => {
+          setPendingTrackSwitch(null);
+          endSession("switched");
+          router.push("/#paths");
+        }}
+      />
 
       {/* Mature Executive Hero Differentiated by Track */}
       <div

@@ -296,15 +296,15 @@ interface DailySmsLog {
 const DAILY_GBV_SMS_TEMPLATES = [
   {
     title: "Consent & Healthy Boundaries",
-    text: "Esuas Daily Tip: Respect & consent matter every day. Everyone has the right to safety and bodily autonomy. Need help? Call 911, 7711 (EWLA), or 936.",
+    text: "Esuas Daily Tip: Respect & consent matter every day. Everyone has the right to safety and bodily autonomy. Need help? Call 991, 7711 (EWLA), or 936.",
   },
   {
     title: "24/7 Emergency & Legal Helplines",
-    text: "Esuas GBV Support: You are not alone. Police 911 | Child Helpline 936 | EWLA Legal Aid 7711 | Mental Health 8335. Free & confidential across Ethiopia.",
+    text: "Esuas GBV Support: You are not alone. Police 991 | Child Helpline 936 | EWLA Legal Aid 7711 | Mental Health 8335. Free & confidential across Ethiopia.",
   },
   {
     title: "Bystander Safety & Reporting",
-    text: "Esuas Awareness: If you witness harassment or abuse, support safely, listen without blame, and connect survivors to trusted local One-Stop Centers or 911.",
+    text: "Esuas Awareness: If you witness harassment or abuse, support safely, listen without blame, and connect survivors to trusted local One-Stop Centers or 991.",
   },
   {
     title: "Digital Safety & Privacy",
@@ -473,8 +473,6 @@ export default function AdminDashboardPage() {
     addAdminSupportResource,
     updateAdminSupportResource,
     deleteAdminSupportResource,
-    registeredAccounts,
-    managedChildren,
     isDark,
     toggleTheme,
     isOnline,
@@ -972,17 +970,17 @@ export default function AdminDashboardPage() {
         prev.map((c) =>
           c.id === editingCollabId
             ? {
-                ...c,
-                organizationName: collabForm.organizationName.trim(),
-                logo: derivedLogo,
-                category: collabForm.category,
-                description: collabForm.description.trim(),
-                promotionalImage:
-                  collabForm.promotionalImage.trim() || "Promotional banner",
-                websiteOrContact: collabForm.websiteOrContact.trim(),
-                status: collabForm.status,
-                updatedAt: today,
-              }
+              ...c,
+              organizationName: collabForm.organizationName.trim(),
+              logo: derivedLogo,
+              category: collabForm.category,
+              description: collabForm.description.trim(),
+              promotionalImage:
+                collabForm.promotionalImage.trim() || "Promotional banner",
+              websiteOrContact: collabForm.websiteOrContact.trim(),
+              status: collabForm.status,
+              updatedAt: today,
+            }
             : c
         )
       );
@@ -1213,17 +1211,17 @@ export default function AdminDashboardPage() {
         financeRecords.map((rec) =>
           rec.id === editingFinanceId
             ? {
-                ...rec,
-                partnerName: financeForm.partnerName.trim(),
-                fundingType: financeForm.fundingType,
-                committedAmount: committed,
-                paidAmount: paid,
-                status: derivedStatus,
-                dueDate: financeForm.dueDate || today,
-                invoiceRef: financeForm.invoiceRef.trim() || rec.invoiceRef,
-                notes: financeForm.notes.trim(),
-                updatedAt: today,
-              }
+              ...rec,
+              partnerName: financeForm.partnerName.trim(),
+              fundingType: financeForm.fundingType,
+              committedAmount: committed,
+              paidAmount: paid,
+              status: derivedStatus,
+              dueDate: financeForm.dueDate || today,
+              invoiceRef: financeForm.invoiceRef.trim() || rec.invoiceRef,
+              notes: financeForm.notes.trim(),
+              updatedAt: today,
+            }
             : rec
         )
       );
@@ -1253,11 +1251,11 @@ export default function AdminDashboardPage() {
       financeRecords.map((item) =>
         item.id === rec.id
           ? {
-              ...item,
-              paidAmount: item.committedAmount,
-              status: "Paid",
-              updatedAt: today,
-            }
+            ...item,
+            paidAmount: item.committedAmount,
+            status: "Paid",
+            updatedAt: today,
+          }
           : item
       )
     );
@@ -1271,15 +1269,9 @@ export default function AdminDashboardPage() {
 
   // Student & Course Analytics for Admin Dashboard
   const studentAnalytics = useMemo(() => {
-    const childRegistered =
-      managedChildren.length +
-      registeredAccounts.filter((a) => a.ageGroup === "child").length;
-    const teenRegistered = registeredAccounts.filter(
-      (a) => a.ageGroup === "teen"
-    ).length;
-    const adultRegistered = registeredAccounts.filter(
-      (a) => a.ageGroup === "adult"
-    ).length;
+    const childRegistered = 0;
+    const teenRegistered = 0;
+    const adultRegistered = 0;
 
     const tracks = [
       {
@@ -1349,7 +1341,7 @@ export default function AdminDashboardPage() {
       avgCompletionRate,
       courseRows,
     };
-  }, [lessons, managedChildren.length, registeredAccounts]);
+  }, [lessons]);
 
   // Admin Management Handlers
   const filteredAdmins = useMemo(() => {
@@ -1408,13 +1400,13 @@ export default function AdminDashboardPage() {
       const next = adminAccounts.map((a) =>
         a.id === editingAdminId
           ? {
-              ...a,
-              name: adminForm.name.trim(),
-              email: adminForm.email.trim(),
-              passcode: adminForm.passcode.trim(),
-              role: a.isPrimary ? "Super Admin" : adminForm.role,
-              status: a.isPrimary ? "Active" : adminForm.status,
-            }
+            ...a,
+            name: adminForm.name.trim(),
+            email: adminForm.email.trim(),
+            passcode: adminForm.passcode.trim(),
+            role: a.isPrimary ? "Super Admin" : adminForm.role,
+            status: a.isPrimary ? "Active" : adminForm.status,
+          }
           : a
       );
       setAdminAccounts(next);
@@ -1441,9 +1433,9 @@ export default function AdminDashboardPage() {
     const next = adminAccounts.map((a) =>
       a.id === acc.id
         ? {
-            ...a,
-            status: (a.status === "Active" ? "Suspended" : "Active") as AdminAccountStatus,
-          }
+          ...a,
+          status: (a.status === "Active" ? "Suspended" : "Active") as AdminAccountStatus,
+        }
         : a
     );
     setAdminAccounts(next);
@@ -1525,11 +1517,10 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setActiveSection("overview")}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${
-                  activeSection === "overview"
-                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                    : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
-                }`}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${activeSection === "overview"
+                  ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                  : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
+                  }`}
               >
                 <BarChart3 className="h-4 w-4 shrink-0" />
                 <span className="truncate">Dashboard</span>
@@ -1537,11 +1528,10 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setActiveSection("lessons")}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${
-                  activeSection === "lessons"
-                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                    : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
-                }`}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${activeSection === "lessons"
+                  ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                  : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
+                  }`}
               >
                 <BookOpen className="h-4 w-4 shrink-0" />
                 <span className="truncate">Lessons</span>
@@ -1549,11 +1539,10 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setActiveSection("collaborations")}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${
-                  activeSection === "collaborations"
-                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                    : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
-                }`}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${activeSection === "collaborations"
+                  ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                  : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
+                  }`}
               >
                 <Handshake className="h-4 w-4 shrink-0" />
                 <span className="truncate">Collaborations</span>
@@ -1567,11 +1556,10 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setActiveSection("finance")}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${
-                  activeSection === "finance"
-                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                    : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
-                }`}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${activeSection === "finance"
+                  ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                  : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
+                  }`}
               >
                 <Wallet className="h-4 w-4 shrink-0" />
                 <span className="truncate">Finance</span>
@@ -1579,11 +1567,10 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setActiveSection("help-support")}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${
-                  activeSection === "help-support"
-                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                    : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
-                }`}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${activeSection === "help-support"
+                  ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                  : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
+                  }`}
               >
                 <LifeBuoy className="h-4 w-4 shrink-0" />
                 <span className="truncate">Help &amp; Support</span>
@@ -1591,11 +1578,10 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setActiveSection("daily-sms")}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${
-                  activeSection === "daily-sms"
-                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                    : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
-                }`}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${activeSection === "daily-sms"
+                  ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                  : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
+                  }`}
               >
                 <MessageSquare className="h-4 w-4 shrink-0" />
                 <span className="truncate">Daily GBV SMS</span>
@@ -1609,11 +1595,10 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setActiveSection("admins")}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${
-                  activeSection === "admins"
-                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                    : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
-                }`}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${activeSection === "admins"
+                  ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                  : "text-muted-foreground font-medium hover:bg-muted hover:text-foreground"
+                  }`}
               >
                 <UserPlus className="h-4 w-4 shrink-0" />
                 <span className="truncate">Manage Admins</span>
@@ -1637,11 +1622,10 @@ export default function AdminDashboardPage() {
           <button
             type="button"
             onClick={() => setActiveSection("settings")}
-            className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
-              activeSection === "settings"
-                ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            }`}
+            className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${activeSection === "settings"
+              ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
           >
             <Settings className="h-4 w-4 shrink-0" />
             <span>Settings</span>
@@ -1714,11 +1698,10 @@ export default function AdminDashboardPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveSection(item.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                    active
-                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                      : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${active
+                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                    : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
                   {item.label}
@@ -1729,2655 +1712,2657 @@ export default function AdminDashboardPage() {
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-6xl w-full mx-auto space-y-6 pb-12">
-      {/* Dynamic Section Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
-        <h2 className="font-display text-2xl sm:text-[1.7rem] font-extrabold tracking-tight">
-          {activeSection === "overview" && "Dashboard Overview"}
-          {activeSection === "lessons" && "Lesson Management"}
-          {activeSection === "collaborations" && "Collaborations"}
-          {activeSection === "finance" && "Collaboration Finance"}
-          {activeSection === "help-support" && "Help & Support"}
-          {activeSection === "daily-sms" && "Daily GBV SMS"}
-          {activeSection === "admins" && "Manage Admins"}
-          {activeSection === "settings" && "Settings"}
-        </h2>
-      </div>
-
-      {/* SECTION 0: ADMIN OVERVIEW DASHBOARD */}
-      {activeSection === "overview" && (
-        <div className="space-y-6">
-          {/* Overview Metric Cards */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card className="transition-shadow hover:shadow-md">
-              <CardContent className="p-5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Enrolled Students</p>
-                  <p className="font-display text-2xl font-bold mt-1">
-                    {studentAnalytics.totalStudents.toLocaleString()}
-                  </p>
-                  <p className="text-[11px] font-medium text-secondary mt-0.5">
-                    {studentAnalytics.totalActiveThisWeek.toLocaleString()} active this week
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-primary/10 p-3 text-primary shrink-0">
-                  <Users className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="transition-shadow hover:shadow-md">
-              <CardContent className="p-5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Published Courses</p>
-                  <p className="font-display text-2xl font-bold mt-1">
-                    {publishedLessonsCount} / {lessons.length}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Avg completion {studentAnalytics.avgCompletionRate}%
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-secondary/10 p-3 text-secondary shrink-0">
-                  <BookOpen className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="transition-shadow hover:shadow-md">
-              <CardContent className="p-5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Collaboration Received</p>
-                  <p className="font-display text-2xl font-bold mt-1">
-                    {formatEtb(financeSummary.totalPaid)}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    of {formatEtb(financeSummary.totalCommitted)} committed
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-primary/10 p-3 text-primary shrink-0">
-                  <Wallet className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="transition-shadow hover:shadow-md">
-              <CardContent className="p-5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Active Partners &amp; Support</p>
-                  <p className="font-display text-2xl font-bold mt-1">
-                    {publishedCollabsCount} / {adminSupportResources.filter((r) => r.status === "published").length + ETHIOPIA_HELP_CENTERS.length}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    Partners • Help Directory
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-secondary/10 p-3 text-secondary shrink-0">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
+          {/* Dynamic Section Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-1">
+            <h2 className="font-display text-2xl sm:text-[1.7rem] font-extrabold tracking-tight">
+              {activeSection === "overview" && "Dashboard Overview"}
+              {activeSection === "lessons" && "Lesson Management"}
+              {activeSection === "collaborations" && "Collaborations"}
+              {activeSection === "finance" && "Collaboration Finance"}
+              {activeSection === "help-support" && "Help & Support"}
+              {activeSection === "daily-sms" && "Daily GBV SMS"}
+              {activeSection === "admins" && "Manage Admins"}
+              {activeSection === "settings" && "Settings"}
+            </h2>
           </div>
 
-          {/* Students by Age Track */}
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <GraduationCap className="h-5 w-5 text-primary" />
-                    Student Enrollment by Learning Track
-                  </CardTitle>
-                  <CardDescription>
-                    Live device registrations ({registeredAccounts.length} accounts,{" "}
-                    {managedChildren.length} child profiles) combined with platform course cohorts.
-                  </CardDescription>
-                </div>
-                <Badge variant="secondary">
-                  <TrendingUp className="h-3.5 w-3.5" />
-                  {studentAnalytics.avgCompletionRate}% Avg Completion
-                </Badge>
+          {/* SECTION 0: ADMIN OVERVIEW DASHBOARD */}
+          {activeSection === "overview" && (
+            <div className="space-y-6">
+              {/* Overview Metric Cards */}
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Card className="transition-shadow hover:shadow-md">
+                  <CardContent className="p-5 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground">Enrolled Students</p>
+                      <p className="font-display text-2xl font-bold mt-1">
+                        {studentAnalytics.totalStudents.toLocaleString()}
+                      </p>
+                      <p className="text-[11px] font-medium text-secondary mt-0.5">
+                        {studentAnalytics.totalActiveThisWeek.toLocaleString()} active this week
+                      </p>
+                    </div>
+                    <div className="rounded-2xl bg-primary/10 p-3 text-primary shrink-0">
+                      <Users className="h-5 w-5" />
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="transition-shadow hover:shadow-md">
+                  <CardContent className="p-5 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground">Published Courses</p>
+                      <p className="font-display text-2xl font-bold mt-1">
+                        {publishedLessonsCount} / {lessons.length}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                        Avg completion {studentAnalytics.avgCompletionRate}%
+                      </p>
+                    </div>
+                    <div className="rounded-2xl bg-secondary/10 p-3 text-secondary shrink-0">
+                      <BookOpen className="h-5 w-5" />
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="transition-shadow hover:shadow-md">
+                  <CardContent className="p-5 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground">Collaboration Received</p>
+                      <p className="font-display text-2xl font-bold mt-1">
+                        {formatEtb(financeSummary.totalPaid)}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                        of {formatEtb(financeSummary.totalCommitted)} committed
+                      </p>
+                    </div>
+                    <div className="rounded-2xl bg-primary/10 p-3 text-primary shrink-0">
+                      <Wallet className="h-5 w-5" />
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="transition-shadow hover:shadow-md">
+                  <CardContent className="p-5 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground">Active Partners &amp; Support</p>
+                      <p className="font-display text-2xl font-bold mt-1">
+                        {publishedCollabsCount} / {adminSupportResources.filter((r) => r.status === "published").length + ETHIOPIA_HELP_CENTERS.length}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                        Partners • Help Directory
+                      </p>
+                    </div>
+                    <div className="rounded-2xl bg-secondary/10 p-3 text-secondary shrink-0">
+                      <Sparkles className="h-5 w-5" />
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
-            </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-3">
-              {studentAnalytics.tracks.map((track) => (
-                <div
-                  key={track.id}
-                  className="rounded-2xl border border-border/70 bg-gradient-to-br from-card to-muted/30 p-4 space-y-3 shadow-xs hover:shadow-sm transition-shadow"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-display font-bold text-sm">{track.label}</p>
-                    <Badge variant="outline" className="tabular-nums">
-                      {track.completionRate}%
+
+              {/* Students by Age Track */}
+              <Card>
+                <CardHeader className="pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <GraduationCap className="h-5 w-5 text-primary" />
+                        Student Enrollment by Learning Track
+                      </CardTitle>
+                      <CardDescription>
+                        Aggregate platform course cohorts (no local child accounts or personal profiles stored).
+                      </CardDescription>
+                    </div>
+                    <Badge variant="secondary">
+                      <TrendingUp className="h-3.5 w-3.5" />
+                      {studentAnalytics.avgCompletionRate}% Avg Completion
                     </Badge>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-xs">
-                    <div>
-                      <p className="text-muted-foreground">Enrolled</p>
-                      <p className="font-bold text-base tabular-nums">{track.enrolled}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Active</p>
-                      <p className="font-bold text-base text-secondary tabular-nums">
-                        {track.activeThisWeek}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Completed</p>
-                      <p className="font-bold text-base tabular-nums">{track.completedCourse}</p>
-                    </div>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                </CardHeader>
+                <CardContent className="grid gap-4 md:grid-cols-3">
+                  {studentAnalytics.tracks.map((track) => (
                     <div
-                      className="h-full rounded-full bg-primary transition-all"
-                      style={{ width: `${track.completionRate}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          {/* Per-Course Student Breakdown */}
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Award className="h-5 w-5 text-secondary" />
-                    Students per Course &amp; Completion
-                  </CardTitle>
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setActiveSection("lessons")}
-                >
-                  Manage Courses
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto rounded-xl border border-border/70">
-                <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="bg-muted/40">
-                    <tr className="border-b border-border text-muted-foreground">
-                      <th className="py-2.5 px-4 font-semibold">Course / Lesson</th>
-                      <th className="py-2.5 px-3 font-semibold">Age Group</th>
-                      <th className="py-2.5 px-3 font-semibold">Enrolled</th>
-                      <th className="py-2.5 px-3 font-semibold">Active</th>
-                      <th className="py-2.5 px-3 font-semibold">Completion</th>
-                      <th className="py-2.5 px-4 font-semibold text-right">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/60">
-                    {studentAnalytics.courseRows.map((row) => (
-                      <tr key={row.id} className="hover:bg-muted/30">
-                        <td className="py-3 pr-4 font-medium">{row.title}</td>
-                        <td className="py-3 px-3 text-muted-foreground">{row.ageGroup}</td>
-                        <td className="py-3 px-3 font-semibold">{row.enrolled}</td>
-                        <td className="py-3 px-3 text-secondary font-medium">
-                          {row.activeLearners}
-                        </td>
-                        <td className="py-3 px-3">
-                          <div className="flex items-center gap-2">
-                            <div className="h-1.5 w-16 rounded-full bg-muted overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-secondary"
-                                style={{ width: `${row.completionRate}%` }}
-                              />
-                            </div>
-                            <span className="text-xs">{row.completionRate}%</span>
-                          </div>
-                        </td>
-                        <td className="py-3 pl-3 text-right">
-                          <Badge
-                            variant={row.status === "published" ? "success" : "amber"}
-                          >
-                            {row.status === "published" ? "Published" : "Draft"}
-                          </Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Collaboration Finance & Platform Snapshot */}
-          <div className="grid gap-4 md:grid-cols-2">
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-primary" />
-                  Collaboration Finance Snapshot
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Total Committed</span>
-                  <span className="font-bold">{formatEtb(financeSummary.totalCommitted)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Received / Paid</span>
-                  <span className="font-bold text-secondary">
-                    {formatEtb(financeSummary.totalPaid)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Outstanding Balance</span>
-                  <span className="font-bold text-eswas-coral">
-                    {formatEtb(financeSummary.totalPending)}
-                  </span>
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="w-full mt-2"
-                  onClick={() => setActiveSection("finance")}
-                >
-                  Manage Collaboration Finance
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <LifeBuoy className="h-4 w-4 text-secondary" />
-                  Help &amp; Support Directory Status
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Built-in Ethiopian Helplines</span>
-                  <span className="font-bold">{ETHIOPIA_HELP_CENTERS.length}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Admin-Added (Published)</span>
-                  <span className="font-bold text-secondary">
-                    {adminSupportResources.filter((r) => r.status === "published").length}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Admin-Added (Draft)</span>
-                  <span className="font-bold">
-                    {adminSupportResources.filter((r) => r.status === "draft").length}
-                  </span>
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="w-full mt-2"
-                  onClick={() => setActiveSection("help-support")}
-                >
-                  Manage Help &amp; Support
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      )}
-
-      {/* SECTION 1: LESSON MANAGEMENT */}
-      {activeSection === "lessons" && (
-        <div className="space-y-4">
-          <Card>
-            <CardHeader className="pb-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <CardTitle className="text-lg">Lesson Management</CardTitle>
-                  <CardDescription>
-                    Create, preview, edit, publish, or remove Video, Text, and Image Puzzle lessons.
-                  </CardDescription>
-                </div>
-                <Button onClick={openCreateLesson}>
-                  <Plus className="h-4 w-4" />
-                  Add Lesson
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Search & Filters */}
-              <div className="grid gap-3 md:grid-cols-4">
-                <div className="relative md:col-span-1">
-                  <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-3" />
-                  <Input
-                    value={lessonSearch}
-                    onChange={(e) => setLessonSearch(e.target.value)}
-                    placeholder="Search lessons..."
-                    aria-label="Search lessons"
-                    className="pl-9"
-                  />
-                </div>
-                <select
-                  aria-label="Filter by lesson type"
-                  value={lessonTypeFilter}
-                  onChange={(e) => setLessonTypeFilter(e.target.value as "All" | LessonType)}
-                  className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="All">All Types</option>
-                  {LESSON_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Filter by age group"
-                  value={lessonAgeFilter}
-                  onChange={(e) =>
-                    setLessonAgeFilter(e.target.value as "All" | LessonAgeGroup)
-                  }
-                  className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="All">All Age Groups</option>
-                  {LESSON_AGE_GROUPS.map((age) => (
-                    <option key={age} value={age}>
-                      {age}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Filter by publish status"
-                  value={lessonStatusFilter}
-                  onChange={(e) =>
-                    setLessonStatusFilter(e.target.value as "All" | PublishStatus)
-                  }
-                  className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="All">All Statuses</option>
-                  <option value="published">Published</option>
-                  <option value="draft">Draft</option>
-                </select>
-              </div>
-
-              {/* Lessons List */}
-              {filteredLessons.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-                  No lessons match your current search or filters.
-                </div>
-              ) : (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {filteredLessons.map((lesson) => (
-                    <Card key={lesson.id} className="border-border/80 shadow-sm">
-                      <CardContent className="p-5 space-y-3">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                              <LessonTypeIcon type={lesson.type} />
-                            </div>
-                            <div className="min-w-0">
-                              <h3 className="font-display font-bold text-base truncate">
-                                {lesson.title}
-                              </h3>
-                              <p className="text-xs text-muted-foreground truncate">
-                                {lesson.category} • Updated {lesson.updatedAt}
-                              </p>
-                            </div>
-                          </div>
-                          <Badge
-                            variant={lesson.status === "published" ? "success" : "amber"}
-                            className="shrink-0"
-                          >
-                            {lesson.status === "published" ? "Published" : "Draft"}
-                          </Badge>
+                      key={track.id}
+                      className="rounded-2xl border border-border/70 bg-gradient-to-br from-card to-muted/30 p-4 space-y-3 shadow-xs hover:shadow-sm transition-shadow"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="font-display font-bold text-sm">{track.label}</p>
+                        <Badge variant="outline" className="tabular-nums">
+                          {track.completionRate}%
+                        </Badge>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 text-xs">
+                        <div>
+                          <p className="text-muted-foreground">Enrolled</p>
+                          <p className="font-bold text-base tabular-nums">{track.enrolled}</p>
                         </div>
-
-                        <p className="text-xs text-foreground/85 leading-relaxed line-clamp-2">
-                          {lesson.description}
-                        </p>
-
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <Badge variant="outline">
-                            <LessonTypeIcon type={lesson.type} />
-                            {lesson.type}
-                          </Badge>
-                          <Badge variant="default">{lesson.ageGroup}</Badge>
-                          {lesson.ageGroup === "Ages 5–10" && lesson.targetGender && (
-                            <Badge variant="secondary">
-                              {lesson.targetGender === "All"
-                                ? "Male & Female"
-                                : lesson.targetGender}
-                            </Badge>
-                          )}
-                          <Badge variant="outline" className="max-w-[200px] truncate">
-                            <ImageIcon className="h-3 w-3" />
-                            {lesson.thumbnail}
-                          </Badge>
+                        <div>
+                          <p className="text-muted-foreground">Active</p>
+                          <p className="font-bold text-base text-secondary tabular-nums">
+                            {track.activeThisWeek}
+                          </p>
                         </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-                          <div className="flex items-center gap-1.5">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setViewingLesson(lesson)}
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                              View
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => openEditLesson(lesson)}
-                            >
-                              <Edit3 className="h-3.5 w-3.5" />
-                              Edit
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setDeletingLesson(lesson)}
-                              className="text-destructive hover:text-destructive"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              Delete
-                            </Button>
-                          </div>
-
-                          <Button
-                            size="sm"
-                            variant={lesson.status === "published" ? "secondary" : "default"}
-                            onClick={() => toggleLessonPublish(lesson.id)}
-                          >
-                            {lesson.status === "published" ? "Unpublish" : "Publish"}
-                          </Button>
+                        <div>
+                          <p className="text-muted-foreground">Completed</p>
+                          <p className="font-bold text-base tabular-nums">{track.completedCourse}</p>
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* SECTION 2: PREMIUM / COLLABORATIONS */}
-      {activeSection === "collaborations" && (
-        <div className="space-y-4">
-          <Card>
-            <CardHeader className="pb-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <CardTitle className="text-lg">Premium / Collaborations</CardTitle>
-                    <Badge variant="secondary">Admin-Only Partner Hub</Badge>
-                  </div>
-                  <CardDescription>
-                    Manage promotional collaborations with companies, NGOs, and organizations
-                    supporting women.
-                  </CardDescription>
-                </div>
-                <Button onClick={openCreateCollab}>
-                  <Plus className="h-4 w-4" />
-                  Add Collaboration
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Search & Filters */}
-              <div className="grid gap-3 md:grid-cols-3">
-                <div className="relative">
-                  <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-3" />
-                  <Input
-                    value={collabSearch}
-                    onChange={(e) => setCollabSearch(e.target.value)}
-                    placeholder="Search organizations..."
-                    aria-label="Search collaborations"
-                    className="pl-9"
-                  />
-                </div>
-                <select
-                  aria-label="Filter by collaboration category"
-                  value={collabCategoryFilter}
-                  onChange={(e) =>
-                    setCollabCategoryFilter(e.target.value as "All" | CollaborationCategory)
-                  }
-                  className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="All">All Categories</option>
-                  {COLLAB_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Filter by collaboration status"
-                  value={collabStatusFilter}
-                  onChange={(e) =>
-                    setCollabStatusFilter(e.target.value as "All" | PublishStatus)
-                  }
-                  className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="All">All Statuses</option>
-                  <option value="published">Published</option>
-                  <option value="draft">Draft</option>
-                </select>
-              </div>
-
-              {/* Collaboration Cards */}
-              {filteredCollaborations.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-                  No collaboration posts match your current search or filters.
-                </div>
-              ) : (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {filteredCollaborations.map((post) => (
-                    <Card key={post.id} className="border-border/80 shadow-sm">
-                      <CardContent className="p-5 space-y-3">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground font-display text-sm font-bold">
-                              {post.logo.slice(0, 3)}
-                            </div>
-                            <div className="min-w-0">
-                              <h3 className="font-display font-bold text-base truncate">
-                                {post.organizationName}
-                              </h3>
-                              <p className="text-xs text-muted-foreground truncate">
-                                {post.category} • Updated {post.updatedAt}
-                              </p>
-                            </div>
-                          </div>
-                          <Badge
-                            variant={post.status === "published" ? "success" : "amber"}
-                            className="shrink-0"
-                          >
-                            {post.status === "published" ? "Published" : "Draft"}
-                          </Badge>
-                        </div>
-
-                        <p className="text-xs text-foreground/85 leading-relaxed line-clamp-2">
-                          {post.description}
-                        </p>
-
-                        <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                          <Badge variant="outline" className="max-w-[260px] truncate">
-                            <Globe className="h-3 w-3" />
-                            {post.websiteOrContact}
-                          </Badge>
-                          <Badge variant="outline" className="max-w-[200px] truncate">
-                            <ImageIcon className="h-3 w-3" />
-                            {post.promotionalImage}
-                          </Badge>
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-                          <div className="flex items-center gap-1.5">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setViewingCollab(post)}
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                              View
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => openEditCollab(post)}
-                            >
-                              <Edit3 className="h-3.5 w-3.5" />
-                              Edit
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setDeletingCollab(post)}
-                              className="text-destructive hover:text-destructive"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              Delete
-                            </Button>
-                          </div>
-
-                          <Button
-                            size="sm"
-                            variant={post.status === "published" ? "secondary" : "default"}
-                            onClick={() => toggleCollabPublish(post.id)}
-                          >
-                            {post.status === "published" ? "Unpublish" : "Publish"}
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* SECTION 2B: COLLABORATION FINANCE */}
-      {activeSection === "finance" && (
-        <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Card>
-              <CardContent className="p-4 flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground">Total Committed</p>
-                  <p className="font-display text-xl font-bold mt-1">
-                    {formatEtb(financeSummary.totalCommitted)}
-                  </p>
-                </div>
-                <Wallet className="h-5 w-5 text-primary" />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground">Total Received</p>
-                  <p className="font-display text-xl font-bold mt-1 text-secondary">
-                    {formatEtb(financeSummary.totalPaid)}
-                  </p>
-                </div>
-                <CheckCircle2 className="h-5 w-5 text-secondary" />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground">Outstanding Balance</p>
-                  <p className="font-display text-xl font-bold mt-1 text-eswas-coral">
-                    {formatEtb(financeSummary.totalPending)}
-                  </p>
-                </div>
-                <DollarSign className="h-5 w-5 text-eswas-coral" />
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card>
-            <CardHeader className="pb-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <CardTitle className="text-lg">Collaboration Finance Management</CardTitle>
-                  <CardDescription>
-                    Track partner sponsorships, grants, disbursements, invoices, and outstanding balances.
-                  </CardDescription>
-                </div>
-                <Button onClick={openCreateFinance}>
-                  <Plus className="h-4 w-4" />
-                  Add Finance Record
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-3 md:grid-cols-3">
-                <div className="relative">
-                  <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-3" />
-                  <Input
-                    value={financeSearch}
-                    onChange={(e) => setFinanceSearch(e.target.value)}
-                    placeholder="Search partner, invoice, or notes..."
-                    aria-label="Search collaboration finance"
-                    className="pl-9"
-                  />
-                </div>
-                <select
-                  aria-label="Filter by funding type"
-                  value={financeTypeFilter}
-                  onChange={(e) =>
-                    setFinanceTypeFilter(e.target.value as "All" | FinanceFundingType)
-                  }
-                  className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="All">All Funding Types</option>
-                  {FINANCE_FUNDING_TYPES.map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Filter by payment status"
-                  value={financeStatusFilter}
-                  onChange={(e) =>
-                    setFinanceStatusFilter(e.target.value as "All" | FinancePaymentStatus)
-                  }
-                  className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="All">All Payment Statuses</option>
-                  {FINANCE_STATUSES.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {filteredFinanceRecords.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-                  No collaboration finance records match your filters.
-                </div>
-              ) : (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {filteredFinanceRecords.map((rec) => {
-                    const remaining = Math.max(0, rec.committedAmount - rec.paidAmount);
-                    const pct =
-                      rec.committedAmount > 0
-                        ? Math.min(100, Math.round((rec.paidAmount / rec.committedAmount) * 100))
-                        : 0;
-                    const badgeVariant =
-                      rec.status === "Paid"
-                        ? "success"
-                        : rec.status === "Overdue"
-                          ? "destructive"
-                          : "amber";
-
-                    return (
-                      <Card key={rec.id} className="overflow-hidden border-border/80">
-                        <CardContent className="p-4 space-y-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <h3 className="font-display font-bold text-base truncate">
-                                {rec.partnerName}
-                              </h3>
-                              <p className="text-xs text-muted-foreground">
-                                {rec.fundingType} • {rec.invoiceRef} • Due {rec.dueDate}
-                              </p>
-                            </div>
-                            <Badge variant={badgeVariant} className="shrink-0">
-                              {rec.status}
-                            </Badge>
-                          </div>
-
-                          <div className="grid grid-cols-3 gap-2 rounded-xl bg-muted/40 p-3 text-xs">
-                            <div>
-                              <p className="text-muted-foreground">Committed</p>
-                              <p className="font-bold mt-0.5">{formatEtb(rec.committedAmount)}</p>
-                            </div>
-                            <div>
-                              <p className="text-muted-foreground">Paid</p>
-                              <p className="font-bold text-secondary mt-0.5">
-                                {formatEtb(rec.paidAmount)}
-                              </p>
-                            </div>
-                            <div>
-                              <p className="text-muted-foreground">Remaining</p>
-                              <p className="font-bold mt-0.5">{formatEtb(remaining)}</p>
-                            </div>
-                          </div>
-
-                          <div className="space-y-1">
-                            <div className="flex justify-between text-[11px] text-muted-foreground">
-                              <span>Disbursement Progress</span>
-                              <span>{pct}%</span>
-                            </div>
-                            <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-secondary transition-all"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-
-                          {rec.notes && (
-                            <p className="text-xs text-foreground/80 line-clamp-2">{rec.notes}</p>
-                          )}
-
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-                            <div className="flex items-center gap-1.5">
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => openEditFinance(rec)}
-                              >
-                                <Edit3 className="h-3.5 w-3.5" />
-                                Edit
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => setDeletingFinance(rec)}
-                              >
-                                <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                                Delete
-                              </Button>
-                            </div>
-
-                            {rec.status !== "Paid" && (
-                              <Button
-                                size="sm"
-                                variant="secondary"
-                                onClick={() => markFinanceFullyPaid(rec)}
-                              >
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                Mark Paid
-                              </Button>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* DIALOG: Add / Edit Collaboration Finance */}
-      <Dialog open={financeFormOpen} onOpenChange={setFinanceFormOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              {editingFinanceId ? "Edit Collaboration Finance" : "Add Collaboration Finance"}
-            </DialogTitle>
-            <DialogDescription>
-              Record partner sponsorship, grant funding, or payment progress.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSaveFinance} className="space-y-3.5">
-            <div>
-              <label className="text-xs font-semibold block mb-1">Partner Organization</label>
-              <Input
-                value={financeForm.partnerName}
-                onChange={(e) =>
-                  setFinanceForm((p) => ({ ...p, partnerName: e.target.value }))
-                }
-                placeholder="e.g., Zema Dignity Pads"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-semibold block mb-1">Funding Type</label>
-                <select
-                  value={financeForm.fundingType}
-                  onChange={(e) =>
-                    setFinanceForm((p) => ({
-                      ...p,
-                      fundingType: e.target.value as FinanceFundingType,
-                    }))
-                  }
-                  className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  {FINANCE_FUNDING_TYPES.map((type) => (
-                    <option key={type} value={type}>
-                      {type}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold block mb-1">Payment Status</label>
-                <select
-                  value={financeForm.status}
-                  onChange={(e) =>
-                    setFinanceForm((p) => ({
-                      ...p,
-                      status: e.target.value as FinancePaymentStatus,
-                    }))
-                  }
-                  className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  {FINANCE_STATUSES.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-semibold block mb-1">Committed Amount (ETB)</label>
-                <Input
-                  type="number"
-                  min={1}
-                  value={financeForm.committedAmount}
-                  onChange={(e) =>
-                    setFinanceForm((p) => ({ ...p, committedAmount: e.target.value }))
-                  }
-                  placeholder="e.g., 150000"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold block mb-1">Paid Amount (ETB)</label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={financeForm.paidAmount}
-                  onChange={(e) =>
-                    setFinanceForm((p) => ({ ...p, paidAmount: e.target.value }))
-                  }
-                  placeholder="e.g., 75000"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-semibold block mb-1">Invoice Reference</label>
-                <Input
-                  value={financeForm.invoiceRef}
-                  onChange={(e) =>
-                    setFinanceForm((p) => ({ ...p, invoiceRef: e.target.value }))
-                  }
-                  placeholder="INV-2026-025"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold block mb-1">Due Date</label>
-                <Input
-                  type="date"
-                  value={financeForm.dueDate}
-                  onChange={(e) =>
-                    setFinanceForm((p) => ({ ...p, dueDate: e.target.value }))
-                  }
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold block mb-1">Notes</label>
-              <textarea
-                rows={2}
-                value={financeForm.notes}
-                onChange={(e) => setFinanceForm((p) => ({ ...p, notes: e.target.value }))}
-                placeholder="Payment milestones or contract notes..."
-                className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-              />
-            </div>
-
-            {financeFormError && <p className="text-xs text-destructive">{financeFormError}</p>}
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => setFinanceFormOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit">
-                {editingFinanceId ? "Save Changes" : "Add Finance Record"}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* DIALOG: Confirm Delete Finance Record */}
-      <Dialog open={Boolean(deletingFinance)} onOpenChange={() => setDeletingFinance(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Delete Finance Record?</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to remove the finance record for &ldquo;
-              {deletingFinance?.partnerName}&rdquo; ({deletingFinance?.invoiceRef})?
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setDeletingFinance(null)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={confirmDeleteFinance}>
-              Delete Record
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* SECTION 3: HELP & SUPPORT MANAGEMENT */}
-      {activeSection === "help-support" && (
-        <div className="space-y-4">
-          <Card>
-            <CardHeader className="pb-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <CardTitle className="text-lg">Help &amp; Support Directory</CardTitle>
-                  <CardDescription>
-                    Add, edit, or publish support services. Published entries appear on the user{" "}
-                    <span className="font-medium text-foreground">Help &amp; Support</span> page alongside{" "}
-                    {ETHIOPIA_HELP_CENTERS.length} built-in Ethiopian helplines.
-                  </CardDescription>
-                </div>
-                <Button onClick={openCreateSupport}>
-                  <Plus className="h-4 w-4" />
-                  Add Help &amp; Support
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Search & Filters */}
-              <div className="grid gap-3 md:grid-cols-3">
-                <div className="relative">
-                  <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-3" />
-                  <Input
-                    value={supportSearch}
-                    onChange={(e) => setSupportSearch(e.target.value)}
-                    placeholder="Search support services..."
-                    aria-label="Search support services"
-                    className="pl-9"
-                  />
-                </div>
-                <select
-                  aria-label="Filter support by category"
-                  value={supportCategoryFilter}
-                  onChange={(e) => setSupportCategoryFilter(e.target.value)}
-                  className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="All">All Categories</option>
-                  {SUPPORT_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Filter support by status"
-                  value={supportStatusFilter}
-                  onChange={(e) =>
-                    setSupportStatusFilter(e.target.value as "All" | PublishStatus)
-                  }
-                  className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="All">All Statuses</option>
-                  <option value="published">Published</option>
-                  <option value="draft">Draft</option>
-                </select>
-              </div>
-
-              {filteredSupportResources.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border p-8 text-center space-y-2">
-                  <LifeBuoy className="h-8 w-8 mx-auto text-muted-foreground" />
-                  <p className="font-semibold text-sm">
-                    {adminSupportResources.length === 0
-                      ? "No custom Help & Support services added yet."
-                      : "No support services match your current filters."}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Click &ldquo;Add Help &amp; Support&rdquo; to publish a new helpline, clinic, or community desk to the user directory.
-                  </p>
-                </div>
-              ) : (
-                <div className="grid gap-4 md:grid-cols-2">
-                  {filteredSupportResources.map((item) => (
-                    <Card key={item.id} className="overflow-hidden border-border/80">
-                      <CardContent className="p-4 space-y-3">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <h3 className="font-display font-bold text-base truncate">
-                              {item.name}
-                            </h3>
-                            <p className="text-xs text-muted-foreground truncate">
-                              {item.role} • {item.category ?? "General"} • Updated {item.updatedAt}
-                            </p>
-                          </div>
-                          <Badge
-                            variant={item.status === "published" ? "success" : "amber"}
-                            className="shrink-0"
-                          >
-                            {item.status === "published" ? "Published" : "Draft"}
-                          </Badge>
-                        </div>
-
-                        {item.location && (
-                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
-                            <span className="truncate">{item.location}</span>
-                          </div>
-                        )}
-
-                        <p className="text-xs text-foreground/85 leading-relaxed line-clamp-2">
-                          {item.description}
-                        </p>
-
-                        <div className="rounded-xl bg-muted/40 px-3 py-2 text-xs font-medium flex items-center gap-2">
-                          <Phone className="h-3.5 w-3.5 text-secondary shrink-0" />
-                          <span className="truncate">{item.contactLabel}</span>
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-                          <div className="flex items-center gap-1.5">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setViewingSupport(item)}
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                              View
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => openEditSupport(item)}
-                            >
-                              <Edit3 className="h-3.5 w-3.5" />
-                              Edit
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setDeletingSupport(item)}
-                            >
-                              <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                              Delete
-                            </Button>
-                          </div>
-
-                          <Button
-                            size="sm"
-                            variant={item.status === "published" ? "secondary" : "default"}
-                            onClick={() => toggleSupportPublish(item)}
-                          >
-                            {item.status === "published" ? "Unpublish" : "Publish"}
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* SECTION 3B: DAILY GBV SMS BROADCAST (ETHIO TELECOM PARTNERSHIP) */}
-      {activeSection === "daily-sms" && (
-        <div className="space-y-6">
-          {/* Ethio Telecom Collaboration Banner */}
-          <Card className="overflow-hidden border-primary/25 bg-gradient-to-r from-primary/[0.08] via-card to-secondary/[0.08] shadow-sm">
-            <CardContent className="p-5 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md shadow-primary/20">
-                  <Globe className="h-6 w-6" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-display text-base font-bold">
-                      Ethio Telecom Nationwide SMS Collaboration
-                    </h3>
-                    <Badge variant="success">Partner Active</Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Daily GBV awareness, consent education, and 24/7 helpline alerts are delivered to all mobile subscribers in partnership with Ethio Telecom.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-4 text-xs">
-                <div className="rounded-xl border border-border/70 bg-background/80 px-3 py-2">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
-                    Sender ID
-                  </p>
-                  <p className="font-bold text-foreground mt-0.5">እሷስ / Esuas</p>
-                </div>
-                <div className="rounded-xl border border-border/70 bg-background/80 px-3 py-2">
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
-                    Coverage
-                  </p>
-                  <p className="font-bold text-secondary mt-0.5">All Ethiopia</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Summary Cards */}
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Card className="transition-shadow hover:shadow-md">
-              <CardContent className="p-5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Broadcast Reach</p>
-                  <p className="font-display text-xl font-bold mt-1">
-                    All Ethio Telecom Phones
-                  </p>
-                  <p className="text-[11px] text-secondary mt-0.5">Nationwide mobile network</p>
-                </div>
-                <div className="rounded-2xl bg-primary/10 p-3 text-primary shrink-0">
-                  <Phone className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="transition-shadow hover:shadow-md">
-              <CardContent className="p-5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Daily Auto-Send</p>
-                  <p className="font-display text-xl font-bold mt-1 text-secondary">
-                    {dailyAutoEnabled ? `Active · ${dailySendTime}` : "Paused"}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">{smsTargetRegion}</p>
-                </div>
-                <div className="rounded-2xl bg-secondary/10 p-3 text-secondary shrink-0">
-                  <Clock className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="transition-shadow hover:shadow-md">
-              <CardContent className="p-5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">Total Broadcasts</p>
-                  <p className="font-display text-xl font-bold mt-1">{smsLogs.length}</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">Delivered via Ethio Telecom</p>
-                </div>
-                <div className="rounded-2xl bg-primary/10 p-3 text-primary shrink-0">
-                  <MessageSquare className="h-5 w-5" />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Composer + Live Mobile Preview */}
-          <div className="grid gap-6 lg:grid-cols-3">
-            <Card className="lg:col-span-2 shadow-sm">
-              <CardHeader className="pb-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <CardTitle className="text-lg">Compose Daily GBV Awareness SMS</CardTitle>
-                    <CardDescription>
-                      Broadcast daily GBV prevention tips and emergency helplines across the Ethio Telecom network.
-                    </CardDescription>
-                  </div>
-                  <div className="flex items-center gap-2 rounded-xl border border-border bg-muted/30 px-3 py-1.5">
-                    <span className="text-xs font-medium">Daily Auto-Send</span>
-                    <Switch
-                      checked={dailyAutoEnabled}
-                      onCheckedChange={(checked) => {
-                        setDailyAutoEnabled(checked);
-                        persistSmsState({ dailyAutoEnabled: checked });
-                      }}
-                    />
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-muted-foreground">
-                    Quick GBV Awareness Templates
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {DAILY_GBV_SMS_TEMPLATES.map((tpl) => {
-                      const isSelected = smsDraft.trim() === tpl.text.trim();
-                      return (
-                        <button
-                          key={tpl.title}
-                          type="button"
-                          onClick={() => setSmsDraft(tpl.text)}
-                          className={`rounded-full border px-3 py-1 text-xs font-medium transition-all ${
-                            isSelected
-                              ? "border-primary bg-primary text-primary-foreground shadow-xs"
-                              : "border-border bg-background hover:border-primary hover:bg-primary/5 hover:text-primary"
-                          }`}
-                        >
-                          {tpl.title}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <form onSubmit={handleSendDailySms} className="space-y-4">
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-semibold">SMS Message</label>
-                      <span className="text-[11px] text-muted-foreground">
-                        {smsDraft.length} chars · {Math.max(1, Math.ceil(smsDraft.length / 160))} SMS segment
-                      </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-primary transition-all"
+                          style={{ width: `${track.completionRate}%` }}
+                        />
+                      </div>
                     </div>
-                    <textarea
-                      rows={4}
-                      value={smsDraft}
-                      onChange={(e) => setSmsDraft(e.target.value)}
-                      placeholder="Write daily GBV awareness SMS message..."
-                      className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    />
-                  </div>
+                  ))}
+                </CardContent>
+              </Card>
 
-                  <div className="grid gap-3 sm:grid-cols-3 items-end">
+              {/* Per-Course Student Breakdown */}
+              <Card>
+                <CardHeader className="pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <label className="text-xs font-semibold block mb-1">
-                        Ethio Telecom Coverage
-                      </label>
-                      <select
-                        value={smsTargetRegion}
-                        onChange={(e) => {
-                          setSmsTargetRegion(e.target.value);
-                          persistSmsState({ smsTargetRegion: e.target.value });
-                        }}
-                        className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                      >
-                        {ETHIO_TELECOM_REGIONS.map((region) => (
-                          <option key={region} value={region}>
-                            {region}
-                          </option>
-                        ))}
-                      </select>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Award className="h-5 w-5 text-secondary" />
+                        Students per Course &amp; Completion
+                      </CardTitle>
                     </div>
-                    <div>
-                      <label className="text-xs font-semibold block mb-1">Daily Send Time</label>
-                      <Input
-                        type="time"
-                        value={dailySendTime}
-                        onChange={(e) => {
-                          setDailySendTime(e.target.value);
-                          persistSmsState({ dailySendTime: e.target.value });
-                        }}
-                      />
-                    </div>
-                    <Button type="submit" className="w-full shadow-sm">
-                      <Send className="h-4 w-4" />
-                      Send via Ethio Telecom
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setActiveSection("lessons")}
+                    >
+                      Manage Courses
                     </Button>
                   </div>
-
-                  {smsFeedback && (
-                    <div className="rounded-xl border border-secondary/30 bg-secondary/10 px-3 py-2 text-xs font-medium text-secondary">
-                      {smsFeedback}
-                    </div>
-                  )}
-                </form>
-              </CardContent>
-            </Card>
-
-            {/* Live Mobile SMS Preview */}
-            <Card className="shadow-sm flex flex-col justify-between bg-gradient-to-b from-muted/30 to-card">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-semibold">Live Phone Preview</CardTitle>
-              </CardHeader>
-              <CardContent className="flex-1 flex items-center justify-center pt-1 pb-5">
-                <div className="w-full max-w-[270px] rounded-[34px] border-[5px] border-[#2b1a2e]/20 bg-card p-3.5 shadow-xl space-y-3">
-                  <div className="mx-auto h-1.5 w-14 rounded-full bg-foreground/15" />
-                  <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground px-1">
-                    <span>Ethio Telecom</span>
-                    <span>{dailySendTime}</span>
+                </CardHeader>
+                <CardContent>
+                  <div className="overflow-x-auto rounded-xl border border-border/70">
+                    <table className="w-full text-left text-xs sm:text-sm">
+                      <thead className="bg-muted/40">
+                        <tr className="border-b border-border text-muted-foreground">
+                          <th className="py-2.5 px-4 font-semibold">Course / Lesson</th>
+                          <th className="py-2.5 px-3 font-semibold">Age Group</th>
+                          <th className="py-2.5 px-3 font-semibold">Enrolled</th>
+                          <th className="py-2.5 px-3 font-semibold">Active</th>
+                          <th className="py-2.5 px-3 font-semibold">Completion</th>
+                          <th className="py-2.5 px-4 font-semibold text-right">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/60">
+                        {studentAnalytics.courseRows.map((row) => (
+                          <tr key={row.id} className="hover:bg-muted/30">
+                            <td className="py-3 pr-4 font-medium">{row.title}</td>
+                            <td className="py-3 px-3 text-muted-foreground">{row.ageGroup}</td>
+                            <td className="py-3 px-3 font-semibold">{row.enrolled}</td>
+                            <td className="py-3 px-3 text-secondary font-medium">
+                              {row.activeLearners}
+                            </td>
+                            <td className="py-3 px-3">
+                              <div className="flex items-center gap-2">
+                                <div className="h-1.5 w-16 rounded-full bg-muted overflow-hidden">
+                                  <div
+                                    className="h-full rounded-full bg-secondary"
+                                    style={{ width: `${row.completionRate}%` }}
+                                  />
+                                </div>
+                                <span className="text-xs">{row.completionRate}%</span>
+                              </div>
+                            </td>
+                            <td className="py-3 pl-3 text-right">
+                              <Badge
+                                variant={row.status === "published" ? "success" : "amber"}
+                              >
+                                {row.status === "published" ? "Published" : "Draft"}
+                              </Badge>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                  <div className="flex items-center gap-2 border-b border-border/60 pb-2.5">
-                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[11px] font-bold">
-                      እ
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-foreground leading-tight">
-                        እሷስ / Esuas
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">Public Safety SMS</p>
-                    </div>
-                  </div>
-                  <div className="rounded-2xl rounded-tl-sm bg-primary/10 border border-primary/15 p-3 text-xs leading-relaxed text-foreground">
-                    {smsDraft.trim() || "Your daily GBV awareness message preview will appear here..."}
-                  </div>
-                  <div className="flex items-center justify-between text-[10px] text-muted-foreground px-1">
-                    <span>{smsTargetRegion}</span>
-                    <span className="text-secondary font-semibold">Delivered</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                </CardContent>
+              </Card>
 
-          {/* Broadcast History */}
-          <Card className="shadow-sm">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Ethio Telecom Broadcast History</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2.5">
-              {smsLogs.map((log) => (
-                <div
-                  key={log.id}
-                  className="rounded-xl border border-border/80 bg-muted/20 p-3.5 text-xs space-y-1.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-foreground">
-                      {log.sentAt} • {log.mode}
-                    </span>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="outline">{log.carrier}</Badge>
-                      <Badge variant="secondary">{log.coverage}</Badge>
-                      <Badge variant="success">{log.status}</Badge>
-                    </div>
-                  </div>
-                  <p className="text-muted-foreground leading-relaxed">{log.message}</p>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* SECTION 3C: SUPER ADMIN — MANAGE ADMINS */}
-      {activeSection === "admins" && (
-        <div className="space-y-4">
-          <Card>
-            <CardHeader className="pb-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <ShieldCheck className="h-5 w-5 text-primary" />
-                    Admin Accounts Management
-                  </CardTitle>
-                  <CardDescription>
-                    Super Admin control: add new administrators, manage roles, or suspend access. Added admins can sign in at{" "}
-                    <code className="text-xs font-semibold">/admin/login</code>.
-                  </CardDescription>
-                </div>
-                <Button onClick={openCreateAdmin}>
-                  <UserPlus className="h-4 w-4" />
-                  Add Admin
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="relative max-w-sm">
-                <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-3" />
-                <Input
-                  value={adminSearch}
-                  onChange={(e) => setAdminSearch(e.target.value)}
-                  placeholder="Search admins by name, email, or role..."
-                  className="pl-9"
-                />
-              </div>
-
+              {/* Collaboration Finance & Platform Snapshot */}
               <div className="grid gap-4 md:grid-cols-2">
-                {filteredAdmins.map((acc) => (
-                  <Card
-                    key={acc.id}
-                    className="border-border/70 shadow-xs hover:shadow-md transition-all"
-                  >
-                    <CardContent className="p-4 space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary font-display text-xs font-bold">
-                            {acc.name.slice(0, 2).toUpperCase()}
-                          </div>
-                          <div className="min-w-0">
-                            <h3 className="font-display font-bold text-base truncate">
-                              {acc.name}
-                            </h3>
-                            <p className="text-xs text-muted-foreground truncate">
-                              {acc.email} • Added {acc.createdAt}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <Badge variant={acc.role === "Super Admin" ? "default" : "secondary"}>
-                            {acc.role}
-                          </Badge>
-                          <Badge variant={acc.status === "Active" ? "success" : "amber"}>
-                            {acc.status}
-                          </Badge>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-                        <div className="flex items-center gap-1.5">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openEditAdmin(acc)}
-                          >
-                            <Edit3 className="h-3.5 w-3.5" />
-                            Edit
-                          </Button>
-                          {!acc.isPrimary && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setDeletingAdmin(acc)}
-                            >
-                              <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                              Delete
-                            </Button>
-                          )}
-                        </div>
-                        {!acc.isPrimary && (
-                          <Button
-                            size="sm"
-                            variant={acc.status === "Active" ? "secondary" : "default"}
-                            onClick={() => toggleAdminStatus(acc)}
-                          >
-                            {acc.status === "Active" ? "Suspend" : "Activate"}
-                          </Button>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* DIALOG: Add / Edit Admin */}
-          <Dialog open={adminFormOpen} onOpenChange={setAdminFormOpen}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle>{editingAdminId ? "Edit Admin Account" : "Add New Admin"}</DialogTitle>
-                <DialogDescription>
-                  Create or update an administrator who can sign in to manage platform content and daily SMS.
-                </DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleSaveAdmin} className="space-y-3.5">
-                <div>
-                  <label className="text-xs font-semibold block mb-1">Full Name</label>
-                  <Input
-                    value={adminForm.name}
-                    onChange={(e) => setAdminForm((p) => ({ ...p, name: e.target.value }))}
-                    placeholder="e.g., Selamawit Tadesse"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold block mb-1">Email / Username</label>
-                  <Input
-                    value={adminForm.email}
-                    onChange={(e) => setAdminForm((p) => ({ ...p, email: e.target.value }))}
-                    placeholder="e.g., selam@esuas.org"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold block mb-1">Passcode</label>
-                  <Input
-                    type="password"
-                    value={adminForm.passcode}
-                    onChange={(e) => setAdminForm((p) => ({ ...p, passcode: e.target.value }))}
-                    placeholder="Enter login passcode"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-semibold block mb-1">Role</label>
-                    <select
-                      value={adminForm.role}
-                      onChange={(e) =>
-                        setAdminForm((p) => ({ ...p, role: e.target.value as AdminRole }))
-                      }
-                      className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <DollarSign className="h-4 w-4 text-primary" />
+                      Collaboration Finance Snapshot
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Total Committed</span>
+                      <span className="font-bold">{formatEtb(financeSummary.totalCommitted)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Received / Paid</span>
+                      <span className="font-bold text-secondary">
+                        {formatEtb(financeSummary.totalPaid)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Outstanding Balance</span>
+                      <span className="font-bold text-eswas-coral">
+                        {formatEtb(financeSummary.totalPending)}
+                      </span>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full mt-2"
+                      onClick={() => setActiveSection("finance")}
                     >
-                      <option value="Admin">Admin</option>
-                      <option value="Super Admin">Super Admin</option>
+                      Manage Collaboration Finance
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <LifeBuoy className="h-4 w-4 text-secondary" />
+                      Help &amp; Support Directory Status
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Built-in Ethiopian Helplines</span>
+                      <span className="font-bold">{ETHIOPIA_HELP_CENTERS.length}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Admin-Added (Published)</span>
+                      <span className="font-bold text-secondary">
+                        {adminSupportResources.filter((r) => r.status === "published").length}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Admin-Added (Draft)</span>
+                      <span className="font-bold">
+                        {adminSupportResources.filter((r) => r.status === "draft").length}
+                      </span>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full mt-2"
+                      onClick={() => setActiveSection("help-support")}
+                    >
+                      Manage Help &amp; Support
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+
+          {/* SECTION 1: LESSON MANAGEMENT */}
+          {activeSection === "lessons" && (
+            <div className="space-y-4">
+              <Card>
+                <CardHeader className="pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <CardTitle className="text-lg">Lesson Management</CardTitle>
+                      <CardDescription>
+                        Create, preview, edit, publish, or remove Video, Text, and Image Puzzle lessons.
+                      </CardDescription>
+                    </div>
+                    <Button onClick={openCreateLesson}>
+                      <Plus className="h-4 w-4" />
+                      Add Lesson
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Search & Filters */}
+                  <div className="grid gap-3 md:grid-cols-4">
+                    <div className="relative md:col-span-1">
+                      <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-3" />
+                      <Input
+                        value={lessonSearch}
+                        onChange={(e) => setLessonSearch(e.target.value)}
+                        placeholder="Search lessons..."
+                        aria-label="Search lessons"
+                        className="pl-9"
+                      />
+                    </div>
+                    <select
+                      aria-label="Filter by lesson type"
+                      value={lessonTypeFilter}
+                      onChange={(e) => setLessonTypeFilter(e.target.value as "All" | LessonType)}
+                      className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="All">All Types</option>
+                      {LESSON_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Filter by age group"
+                      value={lessonAgeFilter}
+                      onChange={(e) =>
+                        setLessonAgeFilter(e.target.value as "All" | LessonAgeGroup)
+                      }
+                      className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="All">All Age Groups</option>
+                      {LESSON_AGE_GROUPS.map((age) => (
+                        <option key={age} value={age}>
+                          {age}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Filter by publish status"
+                      value={lessonStatusFilter}
+                      onChange={(e) =>
+                        setLessonStatusFilter(e.target.value as "All" | PublishStatus)
+                      }
+                      className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="All">All Statuses</option>
+                      <option value="published">Published</option>
+                      <option value="draft">Draft</option>
                     </select>
                   </div>
-                  <div>
-                    <label className="text-xs font-semibold block mb-1">Status</label>
+
+                  {/* Lessons List */}
+                  {filteredLessons.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                      No lessons match your current search or filters.
+                    </div>
+                  ) : (
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {filteredLessons.map((lesson) => (
+                        <Card key={lesson.id} className="border-border/80 shadow-sm">
+                          <CardContent className="p-5 space-y-3">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                                  <LessonTypeIcon type={lesson.type} />
+                                </div>
+                                <div className="min-w-0">
+                                  <h3 className="font-display font-bold text-base truncate">
+                                    {lesson.title}
+                                  </h3>
+                                  <p className="text-xs text-muted-foreground truncate">
+                                    {lesson.category} • Updated {lesson.updatedAt}
+                                  </p>
+                                </div>
+                              </div>
+                              <Badge
+                                variant={lesson.status === "published" ? "success" : "amber"}
+                                className="shrink-0"
+                              >
+                                {lesson.status === "published" ? "Published" : "Draft"}
+                              </Badge>
+                            </div>
+
+                            <p className="text-xs text-foreground/85 leading-relaxed line-clamp-2">
+                              {lesson.description}
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <Badge variant="outline">
+                                <LessonTypeIcon type={lesson.type} />
+                                {lesson.type}
+                              </Badge>
+                              <Badge variant="default">{lesson.ageGroup}</Badge>
+                              {lesson.ageGroup === "Ages 5–10" && lesson.targetGender && (
+                                <Badge variant="secondary">
+                                  {lesson.targetGender === "All"
+                                    ? "Male & Female"
+                                    : lesson.targetGender}
+                                </Badge>
+                              )}
+                              <Badge variant="outline" className="max-w-[200px] truncate">
+                                <ImageIcon className="h-3 w-3" />
+                                {lesson.thumbnail}
+                              </Badge>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                              <div className="flex items-center gap-1.5">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setViewingLesson(lesson)}
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                  View
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openEditLesson(lesson)}
+                                >
+                                  <Edit3 className="h-3.5 w-3.5" />
+                                  Edit
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setDeletingLesson(lesson)}
+                                  className="text-destructive hover:text-destructive"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  Delete
+                                </Button>
+                              </div>
+
+                              <Button
+                                size="sm"
+                                variant={lesson.status === "published" ? "secondary" : "default"}
+                                onClick={() => toggleLessonPublish(lesson.id)}
+                              >
+                                {lesson.status === "published" ? "Unpublish" : "Publish"}
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* SECTION 2: PREMIUM / COLLABORATIONS */}
+          {activeSection === "collaborations" && (
+            <div className="space-y-4">
+              <Card>
+                <CardHeader className="pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <CardTitle className="text-lg">Premium / Collaborations</CardTitle>
+                        <Badge variant="secondary">Admin-Only Partner Hub</Badge>
+                      </div>
+                      <CardDescription>
+                        Manage promotional collaborations with companies, NGOs, and organizations
+                        supporting women.
+                      </CardDescription>
+                    </div>
+                    <Button onClick={openCreateCollab}>
+                      <Plus className="h-4 w-4" />
+                      Add Collaboration
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Search & Filters */}
+                  <div className="grid gap-3 md:grid-cols-3">
+                    <div className="relative">
+                      <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-3" />
+                      <Input
+                        value={collabSearch}
+                        onChange={(e) => setCollabSearch(e.target.value)}
+                        placeholder="Search organizations..."
+                        aria-label="Search collaborations"
+                        className="pl-9"
+                      />
+                    </div>
                     <select
-                      value={adminForm.status}
+                      aria-label="Filter by collaboration category"
+                      value={collabCategoryFilter}
                       onChange={(e) =>
-                        setAdminForm((p) => ({
+                        setCollabCategoryFilter(e.target.value as "All" | CollaborationCategory)
+                      }
+                      className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="All">All Categories</option>
+                      {COLLAB_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Filter by collaboration status"
+                      value={collabStatusFilter}
+                      onChange={(e) =>
+                        setCollabStatusFilter(e.target.value as "All" | PublishStatus)
+                      }
+                      className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="All">All Statuses</option>
+                      <option value="published">Published</option>
+                      <option value="draft">Draft</option>
+                    </select>
+                  </div>
+
+                  {/* Collaboration Cards */}
+                  {filteredCollaborations.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                      No collaboration posts match your current search or filters.
+                    </div>
+                  ) : (
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {filteredCollaborations.map((post) => (
+                        <Card key={post.id} className="border-border/80 shadow-sm">
+                          <CardContent className="p-5 space-y-3">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground font-display text-sm font-bold">
+                                  {post.logo.slice(0, 3)}
+                                </div>
+                                <div className="min-w-0">
+                                  <h3 className="font-display font-bold text-base truncate">
+                                    {post.organizationName}
+                                  </h3>
+                                  <p className="text-xs text-muted-foreground truncate">
+                                    {post.category} • Updated {post.updatedAt}
+                                  </p>
+                                </div>
+                              </div>
+                              <Badge
+                                variant={post.status === "published" ? "success" : "amber"}
+                                className="shrink-0"
+                              >
+                                {post.status === "published" ? "Published" : "Draft"}
+                              </Badge>
+                            </div>
+
+                            <p className="text-xs text-foreground/85 leading-relaxed line-clamp-2">
+                              {post.description}
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                              <Badge variant="outline" className="max-w-[260px] truncate">
+                                <Globe className="h-3 w-3" />
+                                {post.websiteOrContact}
+                              </Badge>
+                              <Badge variant="outline" className="max-w-[200px] truncate">
+                                <ImageIcon className="h-3 w-3" />
+                                {post.promotionalImage}
+                              </Badge>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                              <div className="flex items-center gap-1.5">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setViewingCollab(post)}
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                  View
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openEditCollab(post)}
+                                >
+                                  <Edit3 className="h-3.5 w-3.5" />
+                                  Edit
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setDeletingCollab(post)}
+                                  className="text-destructive hover:text-destructive"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  Delete
+                                </Button>
+                              </div>
+
+                              <Button
+                                size="sm"
+                                variant={post.status === "published" ? "secondary" : "default"}
+                                onClick={() => toggleCollabPublish(post.id)}
+                              >
+                                {post.status === "published" ? "Unpublish" : "Publish"}
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* SECTION 2B: COLLABORATION FINANCE */}
+          {activeSection === "finance" && (
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Card>
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Total Committed</p>
+                      <p className="font-display text-xl font-bold mt-1">
+                        {formatEtb(financeSummary.totalCommitted)}
+                      </p>
+                    </div>
+                    <Wallet className="h-5 w-5 text-primary" />
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Total Received</p>
+                      <p className="font-display text-xl font-bold mt-1 text-secondary">
+                        {formatEtb(financeSummary.totalPaid)}
+                      </p>
+                    </div>
+                    <CheckCircle2 className="h-5 w-5 text-secondary" />
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Outstanding Balance</p>
+                      <p className="font-display text-xl font-bold mt-1 text-eswas-coral">
+                        {formatEtb(financeSummary.totalPending)}
+                      </p>
+                    </div>
+                    <DollarSign className="h-5 w-5 text-eswas-coral" />
+                  </CardContent>
+                </Card>
+              </div>
+
+              <Card>
+                <CardHeader className="pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <CardTitle className="text-lg">Collaboration Finance Management</CardTitle>
+                      <CardDescription>
+                        Track partner sponsorships, grants, disbursements, invoices, and outstanding balances.
+                      </CardDescription>
+                    </div>
+                    <Button onClick={openCreateFinance}>
+                      <Plus className="h-4 w-4" />
+                      Add Finance Record
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid gap-3 md:grid-cols-3">
+                    <div className="relative">
+                      <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-3" />
+                      <Input
+                        value={financeSearch}
+                        onChange={(e) => setFinanceSearch(e.target.value)}
+                        placeholder="Search partner, invoice, or notes..."
+                        aria-label="Search collaboration finance"
+                        className="pl-9"
+                      />
+                    </div>
+                    <select
+                      aria-label="Filter by funding type"
+                      value={financeTypeFilter}
+                      onChange={(e) =>
+                        setFinanceTypeFilter(e.target.value as "All" | FinanceFundingType)
+                      }
+                      className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="All">All Funding Types</option>
+                      {FINANCE_FUNDING_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Filter by payment status"
+                      value={financeStatusFilter}
+                      onChange={(e) =>
+                        setFinanceStatusFilter(e.target.value as "All" | FinancePaymentStatus)
+                      }
+                      className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="All">All Payment Statuses</option>
+                      {FINANCE_STATUSES.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {filteredFinanceRecords.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                      No collaboration finance records match your filters.
+                    </div>
+                  ) : (
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {filteredFinanceRecords.map((rec) => {
+                        const remaining = Math.max(0, rec.committedAmount - rec.paidAmount);
+                        const pct =
+                          rec.committedAmount > 0
+                            ? Math.min(100, Math.round((rec.paidAmount / rec.committedAmount) * 100))
+                            : 0;
+                        const badgeVariant =
+                          rec.status === "Paid"
+                            ? "success"
+                            : rec.status === "Overdue"
+                              ? "destructive"
+                              : "amber";
+
+                        return (
+                          <Card key={rec.id} className="overflow-hidden border-border/80">
+                            <CardContent className="p-4 space-y-3">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <h3 className="font-display font-bold text-base truncate">
+                                    {rec.partnerName}
+                                  </h3>
+                                  <p className="text-xs text-muted-foreground">
+                                    {rec.fundingType} • {rec.invoiceRef} • Due {rec.dueDate}
+                                  </p>
+                                </div>
+                                <Badge variant={badgeVariant} className="shrink-0">
+                                  {rec.status}
+                                </Badge>
+                              </div>
+
+                              <div className="grid grid-cols-3 gap-2 rounded-xl bg-muted/40 p-3 text-xs">
+                                <div>
+                                  <p className="text-muted-foreground">Committed</p>
+                                  <p className="font-bold mt-0.5">{formatEtb(rec.committedAmount)}</p>
+                                </div>
+                                <div>
+                                  <p className="text-muted-foreground">Paid</p>
+                                  <p className="font-bold text-secondary mt-0.5">
+                                    {formatEtb(rec.paidAmount)}
+                                  </p>
+                                </div>
+                                <div>
+                                  <p className="text-muted-foreground">Remaining</p>
+                                  <p className="font-bold mt-0.5">{formatEtb(remaining)}</p>
+                                </div>
+                              </div>
+
+                              <div className="space-y-1">
+                                <div className="flex justify-between text-[11px] text-muted-foreground">
+                                  <span>Disbursement Progress</span>
+                                  <span>{pct}%</span>
+                                </div>
+                                <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                                  <div
+                                    className="h-full rounded-full bg-secondary transition-all"
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
+                              </div>
+
+                              {rec.notes && (
+                                <p className="text-xs text-foreground/80 line-clamp-2">{rec.notes}</p>
+                              )}
+
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                                <div className="flex items-center gap-1.5">
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => openEditFinance(rec)}
+                                  >
+                                    <Edit3 className="h-3.5 w-3.5" />
+                                    Edit
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => setDeletingFinance(rec)}
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                                    Delete
+                                  </Button>
+                                </div>
+
+                                {rec.status !== "Paid" && (
+                                  <Button
+                                    size="sm"
+                                    variant="secondary"
+                                    onClick={() => markFinanceFullyPaid(rec)}
+                                  >
+                                    <CheckCircle2 className="h-3.5 w-3.5" />
+                                    Mark Paid
+                                  </Button>
+                                )}
+                              </div>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* DIALOG: Add / Edit Collaboration Finance */}
+          <Dialog open={financeFormOpen} onOpenChange={setFinanceFormOpen}>
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>
+                  {editingFinanceId ? "Edit Collaboration Finance" : "Add Collaboration Finance"}
+                </DialogTitle>
+                <DialogDescription>
+                  Record partner sponsorship, grant funding, or payment progress.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleSaveFinance} className="space-y-3.5">
+                <div>
+                  <label className="text-xs font-semibold block mb-1">Partner Organization</label>
+                  <Input
+                    value={financeForm.partnerName}
+                    onChange={(e) =>
+                      setFinanceForm((p) => ({ ...p, partnerName: e.target.value }))
+                    }
+                    placeholder="e.g., Zema Dignity Pads"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Funding Type</label>
+                    <select
+                      value={financeForm.fundingType}
+                      onChange={(e) =>
+                        setFinanceForm((p) => ({
                           ...p,
-                          status: e.target.value as AdminAccountStatus,
+                          fundingType: e.target.value as FinanceFundingType,
                         }))
                       }
                       className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
                     >
-                      <option value="Active">Active</option>
-                      <option value="Suspended">Suspended</option>
+                      {FINANCE_FUNDING_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Payment Status</label>
+                    <select
+                      value={financeForm.status}
+                      onChange={(e) =>
+                        setFinanceForm((p) => ({
+                          ...p,
+                          status: e.target.value as FinancePaymentStatus,
+                        }))
+                      }
+                      className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      {FINANCE_STATUSES.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
-                {adminFormError && <p className="text-xs text-destructive">{adminFormError}</p>}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Committed Amount (ETB)</label>
+                    <Input
+                      type="number"
+                      min={1}
+                      value={financeForm.committedAmount}
+                      onChange={(e) =>
+                        setFinanceForm((p) => ({ ...p, committedAmount: e.target.value }))
+                      }
+                      placeholder="e.g., 150000"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Paid Amount (ETB)</label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={financeForm.paidAmount}
+                      onChange={(e) =>
+                        setFinanceForm((p) => ({ ...p, paidAmount: e.target.value }))
+                      }
+                      placeholder="e.g., 75000"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Invoice Reference</label>
+                    <Input
+                      value={financeForm.invoiceRef}
+                      onChange={(e) =>
+                        setFinanceForm((p) => ({ ...p, invoiceRef: e.target.value }))
+                      }
+                      placeholder="INV-2026-025"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Due Date</label>
+                    <Input
+                      type="date"
+                      value={financeForm.dueDate}
+                      onChange={(e) =>
+                        setFinanceForm((p) => ({ ...p, dueDate: e.target.value }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold block mb-1">Notes</label>
+                  <textarea
+                    rows={2}
+                    value={financeForm.notes}
+                    onChange={(e) => setFinanceForm((p) => ({ ...p, notes: e.target.value }))}
+                    placeholder="Payment milestones or contract notes..."
+                    className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                  />
+                </div>
+
+                {financeFormError && <p className="text-xs text-destructive">{financeFormError}</p>}
+
                 <div className="flex justify-end gap-2 pt-2">
-                  <Button type="button" variant="outline" onClick={() => setAdminFormOpen(false)}>
+                  <Button type="button" variant="outline" onClick={() => setFinanceFormOpen(false)}>
                     Cancel
                   </Button>
                   <Button type="submit">
-                    {editingAdminId ? "Save Changes" : "Create Admin"}
+                    {editingFinanceId ? "Save Changes" : "Add Finance Record"}
                   </Button>
                 </div>
               </form>
             </DialogContent>
           </Dialog>
 
-          {/* DIALOG: Confirm Delete Admin */}
-          <Dialog open={Boolean(deletingAdmin)} onOpenChange={() => setDeletingAdmin(null)}>
+          {/* DIALOG: Confirm Delete Finance Record */}
+          <Dialog open={Boolean(deletingFinance)} onOpenChange={() => setDeletingFinance(null)}>
             <DialogContent className="max-w-sm">
               <DialogHeader>
-                <DialogTitle>Remove Admin Account?</DialogTitle>
+                <DialogTitle>Delete Finance Record?</DialogTitle>
                 <DialogDescription>
-                  Are you sure you want to remove &ldquo;{deletingAdmin?.name}&rdquo; ({deletingAdmin?.email})?
+                  Are you sure you want to remove the finance record for &ldquo;
+                  {deletingFinance?.partnerName}&rdquo; ({deletingFinance?.invoiceRef})?
                 </DialogDescription>
               </DialogHeader>
               <div className="flex justify-end gap-2 pt-2">
-                <Button variant="outline" onClick={() => setDeletingAdmin(null)}>
+                <Button variant="outline" onClick={() => setDeletingFinance(null)}>
                   Cancel
                 </Button>
-                <Button variant="destructive" onClick={confirmDeleteAdmin}>
-                  Remove Admin
+                <Button variant="destructive" onClick={confirmDeleteFinance}>
+                  Delete Record
                 </Button>
               </div>
             </DialogContent>
           </Dialog>
-        </div>
-      )}
 
-      {/* SECTION 4: ADMIN SETTINGS */}
-      {activeSection === "settings" && (
-        <div className="space-y-4 max-w-3xl">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Language</CardTitle>
-              <CardDescription>
-                Choose the display language for the interface.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <LanguageSelector variant="cards" />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Appearance &amp; Connectivity</CardTitle>
-              <CardDescription>
-                Configure theme and offline simulation preferences on this device.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="divide-y divide-border/70 p-0">
-              <div className="flex items-center justify-between p-4">
-                <div className="flex items-center gap-3">
-                  {isDark ? (
-                    <Moon className="h-4 w-4 text-primary" />
-                  ) : (
-                    <Sun className="h-4 w-4 text-eswas-coral" />
-                  )}
-                  <div>
-                    <p className="text-sm font-semibold">Dark Mode</p>
-                    <p className="text-xs text-muted-foreground">Deep plum evening theme</p>
-                  </div>
-                </div>
-                <Switch checked={isDark} onCheckedChange={toggleTheme} />
-              </div>
-
-              <div className="flex items-center justify-between p-4">
-                <div className="flex items-center gap-3">
-                  {isOnline ? (
-                    <Wifi className="h-4 w-4 text-secondary" />
-                  ) : (
-                    <WifiOff className="h-4 w-4 text-eswas-coral" />
-                  )}
-                  <div>
-                    <p className="text-sm font-semibold">Offline-First Simulation</p>
-                    <p className="text-xs text-muted-foreground">
-                      Preview cached lessons &amp; local RAG knowledge
-                    </p>
-                  </div>
-                </div>
-                <Switch checked={!isOnline} onCheckedChange={toggleOnlineMode} />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Local Demo Data</CardTitle>
-              <CardDescription>
-                Reset demo lists or clear locally stored device data.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setLessons(INITIAL_LESSONS);
-                  setCollaborations(INITIAL_COLLABORATIONS);
-                  setSettingsSavedMsg("Admin demo lessons and collaborations restored to defaults.");
-                }}
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Reset Admin Demo Content
-              </Button>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={() => {
-                  clearAllDeviceData();
-                  setLessons(INITIAL_LESSONS);
-                  setCollaborations(INITIAL_COLLABORATIONS);
-                  setSettingsSavedMsg("All local device data cleared.");
-                }}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                Clear All Device Data
-              </Button>
-              {settingsSavedMsg && (
-                <p className="w-full text-xs text-secondary font-medium pt-1">
-                  {settingsSavedMsg}
-                </p>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* DIALOG: Add / Edit Help & Support */}
-      <Dialog open={supportFormOpen} onOpenChange={setSupportFormOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              {editingSupportId ? "Edit Help & Support Service" : "Add Help & Support Service"}
-            </DialogTitle>
-            <DialogDescription>
-              Published services are displayed immediately on the user Help &amp; Support page.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSaveSupport} className="space-y-3.5">
-            <div>
-              <label className="text-xs font-semibold block mb-1">Service / Organization Name</label>
-              <Input
-                value={supportForm.name}
-                onChange={(e) => setSupportForm((p) => ({ ...p, name: e.target.value }))}
-                placeholder="e.g., Hawassa Safe Women's Desk"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-semibold block mb-1">Role / Service Type</label>
-                <Input
-                  value={supportForm.role}
-                  onChange={(e) => setSupportForm((p) => ({ ...p, role: e.target.value }))}
-                  placeholder="e.g., Counseling & Legal Aid"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold block mb-1">Category</label>
-                <select
-                  value={supportForm.category}
-                  onChange={(e) => setSupportForm((p) => ({ ...p, category: e.target.value }))}
-                  className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  {SUPPORT_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-semibold block mb-1">Location</label>
-                <Input
-                  value={supportForm.location}
-                  onChange={(e) => setSupportForm((p) => ({ ...p, location: e.target.value }))}
-                  placeholder="e.g., Addis Ababa / Nationwide"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold block mb-1">Availability</label>
-                <Input
-                  value={supportForm.availability}
-                  onChange={(e) =>
-                    setSupportForm((p) => ({ ...p, availability: e.target.value }))
-                  }
-                  placeholder="e.g., 24/7 or Mon–Fri"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold block mb-1">Description</label>
-              <textarea
-                rows={3}
-                value={supportForm.description}
-                onChange={(e) => setSupportForm((p) => ({ ...p, description: e.target.value }))}
-                placeholder="Describe what support this service provides..."
-                className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold block mb-1">Contact Details / Label</label>
-              <Input
-                value={supportForm.contactLabel}
-                onChange={(e) => setSupportForm((p) => ({ ...p, contactLabel: e.target.value }))}
-                placeholder="e.g., 7711 (Toll-Free) • Walk-in Mon–Fri"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-semibold block mb-1">
-                  Phone Numbers (comma-separated, optional)
-                </label>
-                <Input
-                  value={supportForm.phoneNumbersText}
-                  onChange={(e) =>
-                    setSupportForm((p) => ({ ...p, phoneNumbersText: e.target.value }))
-                  }
-                  placeholder="e.g., 7711, +251115508783"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold block mb-1">Status</label>
-                <select
-                  value={supportForm.status}
-                  onChange={(e) =>
-                    setSupportForm((p) => ({ ...p, status: e.target.value as PublishStatus }))
-                  }
-                  className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="published">Published (Visible to users)</option>
-                  <option value="draft">Draft (Admin only)</option>
-                </select>
-              </div>
-            </div>
-
-            {supportFormError && <p className="text-xs text-destructive">{supportFormError}</p>}
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => setSupportFormOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit">
-                {editingSupportId ? "Save Changes" : "Add Support Service"}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* DIALOG: View Help & Support */}
-      <Dialog open={Boolean(viewingSupport)} onOpenChange={() => setViewingSupport(null)}>
-        <DialogContent className="max-w-lg">
-          {viewingSupport && (
-            <>
-              <DialogHeader>
-                <DialogTitle>{viewingSupport.name}</DialogTitle>
-                <DialogDescription>
-                  {viewingSupport.role} • {viewingSupport.category ?? "General"} •{" "}
-                  {viewingSupport.availability}
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-3 text-sm">
-                <div className="flex items-center gap-2">
-                  <Badge variant={viewingSupport.status === "published" ? "success" : "amber"}>
-                    {viewingSupport.status === "published" ? "Published" : "Draft"}
-                  </Badge>
-                  {viewingSupport.location && (
-                    <Badge variant="outline">{viewingSupport.location}</Badge>
-                  )}
-                </div>
-                <p className="text-foreground/90 leading-relaxed">{viewingSupport.description}</p>
-                <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs space-y-1.5">
-                  <p>
-                    <strong className="text-foreground">Contact:</strong>{" "}
-                    <span className="text-muted-foreground">{viewingSupport.contactLabel}</span>
-                  </p>
-                  {viewingSupport.phoneNumbers && viewingSupport.phoneNumbers.length > 0 && (
-                    <p>
-                      <strong className="text-foreground">Phone Numbers:</strong>{" "}
-                      <span className="text-muted-foreground">
-                        {viewingSupport.phoneNumbers.join(", ")}
-                      </span>
-                    </p>
-                  )}
-                </div>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* DIALOG: Confirm Delete Help & Support */}
-      <Dialog open={Boolean(deletingSupport)} onOpenChange={() => setDeletingSupport(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Delete Help &amp; Support Service?</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to remove &ldquo;{deletingSupport?.name}&rdquo;? It will also be
-              removed from the user Help &amp; Support directory.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setDeletingSupport(null)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={confirmDeleteSupport}>
-              Delete Service
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* DIALOG: Add / Edit Lesson */}
-      <Dialog open={lessonFormOpen} onOpenChange={setLessonFormOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
-              <div>
-                <DialogTitle>{editingLessonId ? "Edit Lesson" : "Add New Lesson"}</DialogTitle>
-                <DialogDescription>
-                  Add a video link or upload a video/file, and preview how it looks.
-                </DialogDescription>
-              </div>
-              <div className="inline-flex rounded-xl border border-border bg-muted/40 p-1 gap-1">
-                <button
-                  type="button"
-                  onClick={() => setLessonPreviewMode(false)}
-                  className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
-                    !lessonPreviewMode
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLessonPreviewMode(true)}
-                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
-                    lessonPreviewMode
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Eye className="h-3.5 w-3.5" />
-                  Preview
-                </button>
-              </div>
-            </div>
-          </DialogHeader>
-
-          {lessonPreviewMode ? (
+          {/* SECTION 3: HELP & SUPPORT MANAGEMENT */}
+          {activeSection === "help-support" && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="outline">
-                  <LessonTypeIcon type={lessonForm.type} />
-                  {lessonForm.type}
-                </Badge>
-                <Badge variant="default">{lessonForm.ageGroup}</Badge>
-                {lessonForm.ageGroup === "Ages 5–10" && (
-                  <Badge variant="secondary">
-                    {lessonForm.targetGender === "All"
-                      ? "Male & Female"
-                      : lessonForm.targetGender}
-                  </Badge>
-                )}
-                <Badge variant={lessonForm.status === "published" ? "success" : "amber"}>
-                  {lessonForm.status === "published" ? "Published" : "Draft"}
-                </Badge>
-                {lessonForm.category && <Badge variant="secondary">{lessonForm.category}</Badge>}
-              </div>
-
-              <div>
-                <h3 className="font-display text-lg font-bold">
-                  {lessonForm.title.trim() || "Untitled Lesson"}
-                </h3>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {lessonForm.description.trim() || "No description provided yet."}
-                </p>
-              </div>
-
-              {isPreviewableImageUrl(lessonForm.thumbnail) && (
-                <div className="overflow-hidden rounded-xl border border-border bg-muted/20">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={lessonForm.thumbnail}
-                    alt={lessonForm.title || "Lesson thumbnail"}
-                    className="max-h-52 w-full object-cover"
-                  />
-                </div>
-              )}
-
-              {lessonForm.videoUrl.trim() && (
-                <div className="space-y-1.5">
-                  <p className="text-xs font-semibold flex items-center gap-1.5">
-                    <PlayCircle className="h-4 w-4 text-primary" />
-                    Video Preview
-                    {lessonForm.videoFileName && (
-                      <span className="text-muted-foreground font-normal">
-                        ({lessonForm.videoFileName})
-                      </span>
-                    )}
-                  </p>
-                  {getYouTubeEmbedUrl(lessonForm.videoUrl) ? (
-                    <iframe
-                      src={getYouTubeEmbedUrl(lessonForm.videoUrl) ?? ""}
-                      title="Lesson video preview"
-                      className="w-full aspect-video rounded-xl border border-border"
-                      allowFullScreen
-                    />
-                  ) : (
-                    <video
-                      src={lessonForm.videoUrl}
-                      controls
-                      className="w-full max-h-64 rounded-xl border border-border bg-black"
-                    />
-                  )}
-                </div>
-              )}
-
-              {lessonForm.attachmentUrl && (
-                <div className="rounded-xl border border-border bg-muted/30 p-3 space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold flex items-center gap-1.5 truncate">
-                      <Paperclip className="h-3.5 w-3.5 text-secondary shrink-0" />
-                      {lessonForm.attachmentName || "Attached File"}
-                    </span>
-                    <a
-                      href={lessonForm.attachmentUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      download={lessonForm.attachmentName || undefined}
-                      className="font-semibold text-primary underline shrink-0"
-                    >
-                      Open / Download
-                    </a>
+              <Card>
+                <CardHeader className="pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <CardTitle className="text-lg">Help &amp; Support Directory</CardTitle>
+                      <CardDescription>
+                        Add, edit, or publish support services. Published entries appear on the user{" "}
+                        <span className="font-medium text-foreground">Help &amp; Support</span> page alongside{" "}
+                        {ETHIOPIA_HELP_CENTERS.length} built-in Ethiopian helplines.
+                      </CardDescription>
+                    </div>
+                    <Button onClick={openCreateSupport}>
+                      <Plus className="h-4 w-4" />
+                      Add Help &amp; Support
+                    </Button>
                   </div>
-                  {lessonForm.attachmentType.startsWith("image/") && (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={lessonForm.attachmentUrl}
-                      alt={lessonForm.attachmentName || "Attached image"}
-                      className="max-h-48 rounded-lg border border-border object-contain"
-                    />
-                  )}
-                </div>
-              )}
-
-              <div className="rounded-xl border border-border bg-card p-3.5 text-xs leading-relaxed">
-                <p className="font-semibold text-foreground mb-1">Lesson Content</p>
-                <p className="text-muted-foreground whitespace-pre-line">
-                  {lessonForm.content.trim() || "No lesson content added yet."}
-                </p>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setLessonPreviewMode(false)}
-                >
-                  Back to Edit
-                </Button>
-                <Button type="button" onClick={() => setLessonFormOpen(false)}>
-                  Close
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={handleSaveLesson} className="space-y-3.5">
-              <div>
-                <label className="text-xs font-semibold block mb-1">Lesson Title</label>
-                <Input
-                  value={lessonForm.title}
-                  onChange={(e) => setLessonForm((p) => ({ ...p, title: e.target.value }))}
-                  placeholder="e.g., Safe Secrets & Trusted Adults"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-semibold block mb-1">Age Group</label>
-                  <select
-                    value={lessonForm.ageGroup}
-                    onChange={(e) => {
-                      const nextAge = e.target.value as LessonAgeGroup;
-                      setLessonForm((p) => ({
-                        ...p,
-                        ageGroup: nextAge,
-                        type:
-                          nextAge !== "Ages 5–10" && p.type === "Video"
-                            ? "Text"
-                            : p.type,
-                        videoUrl: nextAge !== "Ages 5–10" ? "" : p.videoUrl,
-                        videoFileName: nextAge !== "Ages 5–10" ? "" : p.videoFileName,
-                      }));
-                    }}
-                    className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                  >
-                    {LESSON_AGE_GROUPS.map((age) => (
-                      <option key={age} value={age}>
-                        {age}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="text-xs font-semibold block mb-1">Lesson Type</label>
-                  <select
-                    value={
-                      lessonForm.ageGroup !== "Ages 5–10" && lessonForm.type === "Video"
-                        ? "Text"
-                        : lessonForm.type
-                    }
-                    onChange={(e) =>
-                      setLessonForm((p) => ({ ...p, type: e.target.value as LessonType }))
-                    }
-                    className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                  >
-                    {(lessonForm.ageGroup === "Ages 5–10"
-                      ? LESSON_TYPES
-                      : LESSON_TYPES.filter((t) => t !== "Video")
-                    ).map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {lessonForm.ageGroup === "Ages 5–10" && (
-                <div>
-                  <label className="text-xs font-semibold block mb-1">
-                    Ages 5–10 Target Option (Male / Female)
-                  </label>
-                  <select
-                    value={lessonForm.targetGender}
-                    onChange={(e) =>
-                      setLessonForm((p) => ({
-                        ...p,
-                        targetGender: e.target.value as LessonTargetGender,
-                      }))
-                    }
-                    className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                  >
-                    <option value="All">All (Male &amp; Female)</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                  </select>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-semibold block mb-1">Category</label>
-                  <Input
-                    value={lessonForm.category}
-                    onChange={(e) => setLessonForm((p) => ({ ...p, category: e.target.value }))}
-                    placeholder="e.g., Body Autonomy"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold block mb-1">Status</label>
-                  <select
-                    value={lessonForm.status}
-                    onChange={(e) =>
-                      setLessonForm((p) => ({ ...p, status: e.target.value as PublishStatus }))
-                    }
-                    className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                  >
-                    <option value="draft">Draft</option>
-                    <option value="published">Published</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Thumbnail URL or Upload */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold block">Thumbnail URL or Image Upload</label>
-                <div className="flex flex-wrap gap-2">
-                  <Input
-                    value={lessonForm.thumbnail}
-                    onChange={(e) => setLessonForm((p) => ({ ...p, thumbnail: e.target.value }))}
-                    placeholder="https://images.eswas.demo/thumbnails/lesson.webp"
-                    className="flex-1 min-w-[180px]"
-                  />
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-muted">
-                    <Upload className="h-3.5 w-3.5 text-primary" />
-                    Upload Image
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleLessonThumbnailUpload}
-                      className="sr-only"
-                    />
-                  </label>
-                </div>
-              </div>
-
-              {/* Video Link or Video File Upload (Ages 5–10 only) */}
-              {lessonForm.ageGroup === "Ages 5–10" && (
-                <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
-                  <label className="text-xs font-semibold flex items-center gap-1.5">
-                    <Video className="h-3.5 w-3.5 text-primary" />
-                    Video Link or Video Upload (Ages 5–10)
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    <Input
-                      value={lessonForm.videoUrl}
-                      onChange={(e) =>
-                        setLessonForm((p) => ({
-                          ...p,
-                          videoUrl: e.target.value,
-                          videoFileName: "",
-                        }))
-                      }
-                      placeholder="Paste YouTube or MP4 video URL..."
-                      className="flex-1 min-w-[180px]"
-                    />
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-muted">
-                      <Upload className="h-3.5 w-3.5 text-primary" />
-                      Upload Video
-                      <input
-                        type="file"
-                        accept="video/*"
-                        onChange={handleLessonVideoUpload}
-                        className="sr-only"
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Search & Filters */}
+                  <div className="grid gap-3 md:grid-cols-3">
+                    <div className="relative">
+                      <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-3" />
+                      <Input
+                        value={supportSearch}
+                        onChange={(e) => setSupportSearch(e.target.value)}
+                        placeholder="Search support services..."
+                        aria-label="Search support services"
+                        className="pl-9"
                       />
-                    </label>
+                    </div>
+                    <select
+                      aria-label="Filter support by category"
+                      value={supportCategoryFilter}
+                      onChange={(e) => setSupportCategoryFilter(e.target.value)}
+                      className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="All">All Categories</option>
+                      {SUPPORT_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Filter support by status"
+                      value={supportStatusFilter}
+                      onChange={(e) =>
+                        setSupportStatusFilter(e.target.value as "All" | PublishStatus)
+                      }
+                      className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="All">All Statuses</option>
+                      <option value="published">Published</option>
+                      <option value="draft">Draft</option>
+                    </select>
                   </div>
-                  {lessonForm.videoFileName && (
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span className="truncate">Uploaded video: {lessonForm.videoFileName}</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setLessonForm((p) => ({ ...p, videoUrl: "", videoFileName: "" }))
-                        }
-                        className="inline-flex items-center gap-1 text-destructive hover:underline shrink-0"
-                      >
-                        <X className="h-3 w-3" /> Remove
-                      </button>
+
+                  {filteredSupportResources.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-border p-8 text-center space-y-2">
+                      <LifeBuoy className="h-8 w-8 mx-auto text-muted-foreground" />
+                      <p className="font-semibold text-sm">
+                        {adminSupportResources.length === 0
+                          ? "No custom Help & Support services added yet."
+                          : "No support services match your current filters."}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Click &ldquo;Add Help &amp; Support&rdquo; to publish a new helpline, clinic, or community desk to the user directory.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {filteredSupportResources.map((item) => (
+                        <Card key={item.id} className="overflow-hidden border-border/80">
+                          <CardContent className="p-4 space-y-3">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <h3 className="font-display font-bold text-base truncate">
+                                  {item.name}
+                                </h3>
+                                <p className="text-xs text-muted-foreground truncate">
+                                  {item.role} • {item.category ?? "General"} • Updated {item.updatedAt}
+                                </p>
+                              </div>
+                              <Badge
+                                variant={item.status === "published" ? "success" : "amber"}
+                                className="shrink-0"
+                              >
+                                {item.status === "published" ? "Published" : "Draft"}
+                              </Badge>
+                            </div>
+
+                            {item.location && (
+                              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
+                                <span className="truncate">{item.location}</span>
+                              </div>
+                            )}
+
+                            <p className="text-xs text-foreground/85 leading-relaxed line-clamp-2">
+                              {item.description}
+                            </p>
+
+                            <div className="rounded-xl bg-muted/40 px-3 py-2 text-xs font-medium flex items-center gap-2">
+                              <Phone className="h-3.5 w-3.5 text-secondary shrink-0" />
+                              <span className="truncate">{item.contactLabel}</span>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                              <div className="flex items-center gap-1.5">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setViewingSupport(item)}
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                  View
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openEditSupport(item)}
+                                >
+                                  <Edit3 className="h-3.5 w-3.5" />
+                                  Edit
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setDeletingSupport(item)}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                                  Delete
+                                </Button>
+                              </div>
+
+                              <Button
+                                size="sm"
+                                variant={item.status === "published" ? "secondary" : "default"}
+                                onClick={() => toggleSupportPublish(item)}
+                              >
+                                {item.status === "published" ? "Unpublish" : "Publish"}
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
                     </div>
                   )}
-                </div>
-              )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
 
-              {/* Lesson File Upload */}
-              <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-semibold flex items-center gap-1.5">
-                    <Paperclip className="h-3.5 w-3.5 text-secondary" />
-                    File Upload (PDF, Document, Worksheet, or Image)
-                  </label>
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-input bg-background px-3 py-1.5 text-xs font-medium hover:bg-muted">
-                    <Upload className="h-3.5 w-3.5 text-secondary" />
-                    Choose File
-                    <input
-                      type="file"
-                      accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.webp"
-                      onChange={handleLessonAttachmentUpload}
-                      className="sr-only"
-                    />
-                  </label>
-                </div>
-                {lessonForm.attachmentName ? (
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span className="truncate">Attached: {lessonForm.attachmentName}</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLessonForm((p) => ({
-                          ...p,
-                          attachmentUrl: "",
-                          attachmentName: "",
-                          attachmentType: "",
-                        }))
-                      }
-                      className="inline-flex items-center gap-1 text-destructive hover:underline shrink-0"
-                    >
-                      <X className="h-3 w-3" /> Remove
-                    </button>
+          {/* SECTION 3B: DAILY GBV SMS BROADCAST (ETHIO TELECOM PARTNERSHIP) */}
+          {activeSection === "daily-sms" && (
+            <div className="space-y-6">
+              {/* Ethio Telecom Collaboration Banner */}
+              <Card className="overflow-hidden border-primary/25 bg-gradient-to-r from-primary/[0.08] via-card to-secondary/[0.08] shadow-sm">
+                <CardContent className="p-5 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md shadow-primary/20">
+                      <Globe className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-display text-base font-bold">
+                          Ethio Telecom Nationwide SMS Collaboration
+                        </h3>
+                        <Badge variant="success">Partner Active</Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Daily GBV awareness, consent education, and 24/7 helpline alerts are delivered to all mobile subscribers in partnership with Ethio Telecom.
+                      </p>
+                    </div>
                   </div>
-                ) : (
-                  <p className="text-[11px] text-muted-foreground">
-                    Optional: attach a PDF guide, worksheet, slides, or image for this lesson.
-                  </p>
-                )}
+                  <div className="flex items-center gap-4 text-xs">
+                    <div className="rounded-xl border border-border/70 bg-background/80 px-3 py-2">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                        Sender ID
+                      </p>
+                      <p className="font-bold text-foreground mt-0.5">እሷስ / Esuas</p>
+                    </div>
+                    <div className="rounded-xl border border-border/70 bg-background/80 px-3 py-2">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                        Coverage
+                      </p>
+                      <p className="font-bold text-secondary mt-0.5">All Ethiopia</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Summary Cards */}
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Card className="transition-shadow hover:shadow-md">
+                  <CardContent className="p-5 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground">Broadcast Reach</p>
+                      <p className="font-display text-xl font-bold mt-1">
+                        All Ethio Telecom Phones
+                      </p>
+                      <p className="text-[11px] text-secondary mt-0.5">Nationwide mobile network</p>
+                    </div>
+                    <div className="rounded-2xl bg-primary/10 p-3 text-primary shrink-0">
+                      <Phone className="h-5 w-5" />
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="transition-shadow hover:shadow-md">
+                  <CardContent className="p-5 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground">Daily Auto-Send</p>
+                      <p className="font-display text-xl font-bold mt-1 text-secondary">
+                        {dailyAutoEnabled ? `Active · ${dailySendTime}` : "Paused"}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">{smsTargetRegion}</p>
+                    </div>
+                    <div className="rounded-2xl bg-secondary/10 p-3 text-secondary shrink-0">
+                      <Clock className="h-5 w-5" />
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="transition-shadow hover:shadow-md">
+                  <CardContent className="p-5 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground">Total Broadcasts</p>
+                      <p className="font-display text-xl font-bold mt-1">{smsLogs.length}</p>
+                      <p className="text-[11px] text-muted-foreground mt-0.5">Delivered via Ethio Telecom</p>
+                    </div>
+                    <div className="rounded-2xl bg-primary/10 p-3 text-primary shrink-0">
+                      <MessageSquare className="h-5 w-5" />
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
 
-              <div>
-                <label className="text-xs font-semibold block mb-1">Description</label>
-                <textarea
-                  rows={2}
-                  value={lessonForm.description}
-                  onChange={(e) => setLessonForm((p) => ({ ...p, description: e.target.value }))}
-                  placeholder="Short overview of what learners practice in this lesson..."
-                  className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
+              {/* Composer + Live Mobile Preview */}
+              <div className="grid gap-6 lg:grid-cols-3">
+                <Card className="lg:col-span-2 shadow-sm">
+                  <CardHeader className="pb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <CardTitle className="text-lg">Compose Daily GBV Awareness SMS</CardTitle>
+                        <CardDescription>
+                          Broadcast daily GBV prevention tips and emergency helplines across the Ethio Telecom network.
+                        </CardDescription>
+                      </div>
+                      <div className="flex items-center gap-2 rounded-xl border border-border bg-muted/30 px-3 py-1.5">
+                        <span className="text-xs font-medium">Daily Auto-Send</span>
+                        <Switch
+                          checked={dailyAutoEnabled}
+                          onCheckedChange={(checked) => {
+                            setDailyAutoEnabled(checked);
+                            persistSmsState({ dailyAutoEnabled: checked });
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-semibold text-muted-foreground">
+                        Quick GBV Awareness Templates
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {DAILY_GBV_SMS_TEMPLATES.map((tpl) => {
+                          const isSelected = smsDraft.trim() === tpl.text.trim();
+                          return (
+                            <button
+                              key={tpl.title}
+                              type="button"
+                              onClick={() => setSmsDraft(tpl.text)}
+                              className={`rounded-full border px-3 py-1 text-xs font-medium transition-all ${isSelected
+                                ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                                : "border-border bg-background hover:border-primary hover:bg-primary/5 hover:text-primary"
+                                }`}
+                            >
+                              {tpl.title}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleSendDailySms} className="space-y-4">
+                      <div>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="text-xs font-semibold">SMS Message</label>
+                          <span className="text-[11px] text-muted-foreground">
+                            {smsDraft.length} chars · {Math.max(1, Math.ceil(smsDraft.length / 160))} SMS segment
+                          </span>
+                        </div>
+                        <textarea
+                          rows={4}
+                          value={smsDraft}
+                          onChange={(e) => setSmsDraft(e.target.value)}
+                          placeholder="Write daily GBV awareness SMS message..."
+                          className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                      </div>
+
+                      <div className="grid gap-3 sm:grid-cols-3 items-end">
+                        <div>
+                          <label className="text-xs font-semibold block mb-1">
+                            Ethio Telecom Coverage
+                          </label>
+                          <select
+                            value={smsTargetRegion}
+                            onChange={(e) => {
+                              setSmsTargetRegion(e.target.value);
+                              persistSmsState({ smsTargetRegion: e.target.value });
+                            }}
+                            className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                          >
+                            {ETHIO_TELECOM_REGIONS.map((region) => (
+                              <option key={region} value={region}>
+                                {region}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="text-xs font-semibold block mb-1">Daily Send Time</label>
+                          <Input
+                            type="time"
+                            value={dailySendTime}
+                            onChange={(e) => {
+                              setDailySendTime(e.target.value);
+                              persistSmsState({ dailySendTime: e.target.value });
+                            }}
+                          />
+                        </div>
+                        <Button type="submit" className="w-full shadow-sm">
+                          <Send className="h-4 w-4" />
+                          Send via Ethio Telecom
+                        </Button>
+                      </div>
+
+                      {smsFeedback && (
+                        <div className="rounded-xl border border-secondary/30 bg-secondary/10 px-3 py-2 text-xs font-medium text-secondary">
+                          {smsFeedback}
+                        </div>
+                      )}
+                    </form>
+                  </CardContent>
+                </Card>
+
+                {/* Live Mobile SMS Preview */}
+                <Card className="shadow-sm flex flex-col justify-between bg-gradient-to-b from-muted/30 to-card">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-semibold">Live Phone Preview</CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex-1 flex items-center justify-center pt-1 pb-5">
+                    <div className="w-full max-w-[270px] rounded-[34px] border-[5px] border-[#2b1a2e]/20 bg-card p-3.5 shadow-xl space-y-3">
+                      <div className="mx-auto h-1.5 w-14 rounded-full bg-foreground/15" />
+                      <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground px-1">
+                        <span>Ethio Telecom</span>
+                        <span>{dailySendTime}</span>
+                      </div>
+                      <div className="flex items-center gap-2 border-b border-border/60 pb-2.5">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[11px] font-bold">
+                          እ
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-foreground leading-tight">
+                            እሷስ / Esuas
+                          </p>
+                          <p className="text-[10px] text-muted-foreground">Public Safety SMS</p>
+                        </div>
+                      </div>
+                      <div className="rounded-2xl rounded-tl-sm bg-primary/10 border border-primary/15 p-3 text-xs leading-relaxed text-foreground">
+                        {smsDraft.trim() || "Your daily GBV awareness message preview will appear here..."}
+                      </div>
+                      <div className="flex items-center justify-between text-[10px] text-muted-foreground px-1">
+                        <span>{smsTargetRegion}</span>
+                        <span className="text-secondary font-semibold">Delivered</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
 
-              <div>
-                <label className="text-xs font-semibold block mb-1">
-                  {lessonForm.type === "Video"
-                    ? "Video Narration & Key Takeaways"
-                    : lessonForm.type === "Image Puzzle"
-                    ? "Puzzle Pairs & Clues"
-                    : "Lesson Text Content"}
-                </label>
-                <textarea
-                  rows={3}
-                  value={lessonForm.content}
-                  onChange={(e) => setLessonForm((p) => ({ ...p, content: e.target.value }))}
-                  placeholder="Enter the lesson content, video notes, or puzzle items..."
-                  className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-              </div>
+              {/* Broadcast History */}
+              <Card className="shadow-sm">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Ethio Telecom Broadcast History</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2.5">
+                  {smsLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="rounded-xl border border-border/80 bg-muted/20 p-3.5 text-xs space-y-1.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-foreground">
+                          {log.sentAt} • {log.mode}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge variant="outline">{log.carrier}</Badge>
+                          <Badge variant="secondary">{log.coverage}</Badge>
+                          <Badge variant="success">{log.status}</Badge>
+                        </div>
+                      </div>
+                      <p className="text-muted-foreground leading-relaxed">{log.message}</p>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            </div>
+          )}
 
-              {lessonFormError && (
-                <p className="text-xs font-medium text-destructive">{lessonFormError}</p>
-              )}
+          {/* SECTION 3C: SUPER ADMIN — MANAGE ADMINS */}
+          {activeSection === "admins" && (
+            <div className="space-y-4">
+              <Card>
+                <CardHeader className="pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <ShieldCheck className="h-5 w-5 text-primary" />
+                        Admin Accounts Management
+                      </CardTitle>
+                      <CardDescription>
+                        Super Admin control: add new administrators, manage roles, or suspend access. Added admins can sign in at{" "}
+                        <code className="text-xs font-semibold">/admin/login</code>.
+                      </CardDescription>
+                    </div>
+                    <Button onClick={openCreateAdmin}>
+                      <UserPlus className="h-4 w-4" />
+                      Add Admin
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="relative max-w-sm">
+                    <Search className="h-4 w-4 text-muted-foreground absolute left-3 top-3" />
+                    <Input
+                      value={adminSearch}
+                      onChange={(e) => setAdminSearch(e.target.value)}
+                      placeholder="Search admins by name, email, or role..."
+                      className="pl-9"
+                    />
+                  </div>
 
-              <div className="flex flex-wrap justify-between gap-2 pt-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => setLessonPreviewMode(true)}
-                >
-                  <Eye className="h-4 w-4" />
-                  Preview Lesson
-                </Button>
-                <div className="flex gap-2">
-                  <Button type="button" variant="outline" onClick={() => setLessonFormOpen(false)}>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {filteredAdmins.map((acc) => (
+                      <Card
+                        key={acc.id}
+                        className="border-border/70 shadow-xs hover:shadow-md transition-all"
+                      >
+                        <CardContent className="p-4 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary font-display text-xs font-bold">
+                                {acc.name.slice(0, 2).toUpperCase()}
+                              </div>
+                              <div className="min-w-0">
+                                <h3 className="font-display font-bold text-base truncate">
+                                  {acc.name}
+                                </h3>
+                                <p className="text-xs text-muted-foreground truncate">
+                                  {acc.email} • Added {acc.createdAt}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <Badge variant={acc.role === "Super Admin" ? "default" : "secondary"}>
+                                {acc.role}
+                              </Badge>
+                              <Badge variant={acc.status === "Active" ? "success" : "amber"}>
+                                {acc.status}
+                              </Badge>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+                            <div className="flex items-center gap-1.5">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => openEditAdmin(acc)}
+                              >
+                                <Edit3 className="h-3.5 w-3.5" />
+                                Edit
+                              </Button>
+                              {!acc.isPrimary && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setDeletingAdmin(acc)}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                                  Delete
+                                </Button>
+                              )}
+                            </div>
+                            {!acc.isPrimary && (
+                              <Button
+                                size="sm"
+                                variant={acc.status === "Active" ? "secondary" : "default"}
+                                onClick={() => toggleAdminStatus(acc)}
+                              >
+                                {acc.status === "Active" ? "Suspend" : "Activate"}
+                              </Button>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* DIALOG: Add / Edit Admin */}
+              <Dialog open={adminFormOpen} onOpenChange={setAdminFormOpen}>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>{editingAdminId ? "Edit Admin Account" : "Add New Admin"}</DialogTitle>
+                    <DialogDescription>
+                      Create or update an administrator who can sign in to manage platform content and daily SMS.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleSaveAdmin} className="space-y-3.5">
+                    <div>
+                      <label className="text-xs font-semibold block mb-1">Full Name</label>
+                      <Input
+                        value={adminForm.name}
+                        onChange={(e) => setAdminForm((p) => ({ ...p, name: e.target.value }))}
+                        placeholder="e.g., Selamawit Tadesse"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold block mb-1">Email / Username</label>
+                      <Input
+                        value={adminForm.email}
+                        onChange={(e) => setAdminForm((p) => ({ ...p, email: e.target.value }))}
+                        placeholder="e.g., selam@esuas.org"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold block mb-1">Passcode</label>
+                      <Input
+                        type="password"
+                        value={adminForm.passcode}
+                        onChange={(e) => setAdminForm((p) => ({ ...p, passcode: e.target.value }))}
+                        placeholder="Enter login passcode"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-xs font-semibold block mb-1">Role</label>
+                        <select
+                          value={adminForm.role}
+                          onChange={(e) =>
+                            setAdminForm((p) => ({ ...p, role: e.target.value as AdminRole }))
+                          }
+                          className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                        >
+                          <option value="Admin">Admin</option>
+                          <option value="Super Admin">Super Admin</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-xs font-semibold block mb-1">Status</label>
+                        <select
+                          value={adminForm.status}
+                          onChange={(e) =>
+                            setAdminForm((p) => ({
+                              ...p,
+                              status: e.target.value as AdminAccountStatus,
+                            }))
+                          }
+                          className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                        >
+                          <option value="Active">Active</option>
+                          <option value="Suspended">Suspended</option>
+                        </select>
+                      </div>
+                    </div>
+                    {adminFormError && <p className="text-xs text-destructive">{adminFormError}</p>}
+                    <div className="flex justify-end gap-2 pt-2">
+                      <Button type="button" variant="outline" onClick={() => setAdminFormOpen(false)}>
+                        Cancel
+                      </Button>
+                      <Button type="submit">
+                        {editingAdminId ? "Save Changes" : "Create Admin"}
+                      </Button>
+                    </div>
+                  </form>
+                </DialogContent>
+              </Dialog>
+
+              {/* DIALOG: Confirm Delete Admin */}
+              <Dialog open={Boolean(deletingAdmin)} onOpenChange={() => setDeletingAdmin(null)}>
+                <DialogContent className="max-w-sm">
+                  <DialogHeader>
+                    <DialogTitle>Remove Admin Account?</DialogTitle>
+                    <DialogDescription>
+                      Are you sure you want to remove &ldquo;{deletingAdmin?.name}&rdquo; ({deletingAdmin?.email})?
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <Button variant="outline" onClick={() => setDeletingAdmin(null)}>
+                      Cancel
+                    </Button>
+                    <Button variant="destructive" onClick={confirmDeleteAdmin}>
+                      Remove Admin
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          )}
+
+          {/* SECTION 4: ADMIN SETTINGS */}
+          {activeSection === "settings" && (
+            <div className="space-y-4 max-w-3xl">
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg">Language</CardTitle>
+                  <CardDescription>
+                    Choose the display language for the interface.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <LanguageSelector variant="cards" />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg">Appearance &amp; Connectivity</CardTitle>
+                  <CardDescription>
+                    Configure theme and offline simulation preferences on this device.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="divide-y divide-border/70 p-0">
+                  <div className="flex items-center justify-between p-4">
+                    <div className="flex items-center gap-3">
+                      {isDark ? (
+                        <Moon className="h-4 w-4 text-primary" />
+                      ) : (
+                        <Sun className="h-4 w-4 text-eswas-coral" />
+                      )}
+                      <div>
+                        <p className="text-sm font-semibold">Dark Mode</p>
+                        <p className="text-xs text-muted-foreground">Deep plum evening theme</p>
+                      </div>
+                    </div>
+                    <Switch checked={isDark} onCheckedChange={toggleTheme} />
+                  </div>
+
+                  <div className="flex items-center justify-between p-4">
+                    <div className="flex items-center gap-3">
+                      {isOnline ? (
+                        <Wifi className="h-4 w-4 text-secondary" />
+                      ) : (
+                        <WifiOff className="h-4 w-4 text-eswas-coral" />
+                      )}
+                      <div>
+                        <p className="text-sm font-semibold">Offline-First Simulation</p>
+                        <p className="text-xs text-muted-foreground">
+                          Preview cached lessons &amp; local RAG knowledge
+                        </p>
+                      </div>
+                    </div>
+                    <Switch checked={!isOnline} onCheckedChange={toggleOnlineMode} />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg">Local Demo Data</CardTitle>
+                  <CardDescription>
+                    Reset demo lists or clear locally stored device data.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setLessons(INITIAL_LESSONS);
+                      setCollaborations(INITIAL_COLLABORATIONS);
+                      setSettingsSavedMsg("Admin demo lessons and collaborations restored to defaults.");
+                    }}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Reset Admin Demo Content
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={async () => {
+                      const result = await clearAllDeviceData();
+                      if (result.ok) {
+                        setLessons(INITIAL_LESSONS);
+                        setCollaborations(INITIAL_COLLABORATIONS);
+                        setSettingsSavedMsg("All local device data cleared.");
+                      } else {
+                        setSettingsSavedMsg(
+                          result.error ?? "Failed to clear all locally stored device data."
+                        );
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Clear All Device Data
+                  </Button>
+                  {settingsSavedMsg && (
+                    <p className="w-full text-xs text-secondary font-medium pt-1">
+                      {settingsSavedMsg}
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* DIALOG: Add / Edit Help & Support */}
+          <Dialog open={supportFormOpen} onOpenChange={setSupportFormOpen}>
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>
+                  {editingSupportId ? "Edit Help & Support Service" : "Add Help & Support Service"}
+                </DialogTitle>
+                <DialogDescription>
+                  Published services are displayed immediately on the user Help &amp; Support page.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleSaveSupport} className="space-y-3.5">
+                <div>
+                  <label className="text-xs font-semibold block mb-1">Service / Organization Name</label>
+                  <Input
+                    value={supportForm.name}
+                    onChange={(e) => setSupportForm((p) => ({ ...p, name: e.target.value }))}
+                    placeholder="e.g., Hawassa Safe Women's Desk"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Role / Service Type</label>
+                    <Input
+                      value={supportForm.role}
+                      onChange={(e) => setSupportForm((p) => ({ ...p, role: e.target.value }))}
+                      placeholder="e.g., Counseling & Legal Aid"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Category</label>
+                    <select
+                      value={supportForm.category}
+                      onChange={(e) => setSupportForm((p) => ({ ...p, category: e.target.value }))}
+                      className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      {SUPPORT_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Location</label>
+                    <Input
+                      value={supportForm.location}
+                      onChange={(e) => setSupportForm((p) => ({ ...p, location: e.target.value }))}
+                      placeholder="e.g., Addis Ababa / Nationwide"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Availability</label>
+                    <Input
+                      value={supportForm.availability}
+                      onChange={(e) =>
+                        setSupportForm((p) => ({ ...p, availability: e.target.value }))
+                      }
+                      placeholder="e.g., 24/7 or Mon–Fri"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold block mb-1">Description</label>
+                  <textarea
+                    rows={3}
+                    value={supportForm.description}
+                    onChange={(e) => setSupportForm((p) => ({ ...p, description: e.target.value }))}
+                    placeholder="Describe what support this service provides..."
+                    className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold block mb-1">Contact Details / Label</label>
+                  <Input
+                    value={supportForm.contactLabel}
+                    onChange={(e) => setSupportForm((p) => ({ ...p, contactLabel: e.target.value }))}
+                    placeholder="e.g., 7711 (Toll-Free) • Walk-in Mon–Fri"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">
+                      Phone Numbers (comma-separated, optional)
+                    </label>
+                    <Input
+                      value={supportForm.phoneNumbersText}
+                      onChange={(e) =>
+                        setSupportForm((p) => ({ ...p, phoneNumbersText: e.target.value }))
+                      }
+                      placeholder="e.g., 7711, +251115508783"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Status</label>
+                    <select
+                      value={supportForm.status}
+                      onChange={(e) =>
+                        setSupportForm((p) => ({ ...p, status: e.target.value as PublishStatus }))
+                      }
+                      className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="published">Published (Visible to users)</option>
+                      <option value="draft">Draft (Admin only)</option>
+                    </select>
+                  </div>
+                </div>
+
+                {supportFormError && <p className="text-xs text-destructive">{supportFormError}</p>}
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button type="button" variant="outline" onClick={() => setSupportFormOpen(false)}>
                     Cancel
                   </Button>
-                  <Button type="submit">{editingLessonId ? "Save Changes" : "Create Lesson"}</Button>
+                  <Button type="submit">
+                    {editingSupportId ? "Save Changes" : "Add Support Service"}
+                  </Button>
                 </div>
-              </div>
-            </form>
-          )}
-        </DialogContent>
-      </Dialog>
+              </form>
+            </DialogContent>
+          </Dialog>
 
-      {/* DIALOG: View / Preview Lesson */}
-      <Dialog open={Boolean(viewingLesson)} onOpenChange={() => setViewingLesson(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          {viewingLesson && (
-            <>
+          {/* DIALOG: View Help & Support */}
+          <Dialog open={Boolean(viewingSupport)} onOpenChange={() => setViewingSupport(null)}>
+            <DialogContent className="max-w-lg">
+              {viewingSupport && (
+                <>
+                  <DialogHeader>
+                    <DialogTitle>{viewingSupport.name}</DialogTitle>
+                    <DialogDescription>
+                      {viewingSupport.role} • {viewingSupport.category ?? "General"} •{" "}
+                      {viewingSupport.availability}
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex items-center gap-2">
+                      <Badge variant={viewingSupport.status === "published" ? "success" : "amber"}>
+                        {viewingSupport.status === "published" ? "Published" : "Draft"}
+                      </Badge>
+                      {viewingSupport.location && (
+                        <Badge variant="outline">{viewingSupport.location}</Badge>
+                      )}
+                    </div>
+                    <p className="text-foreground/90 leading-relaxed">{viewingSupport.description}</p>
+                    <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs space-y-1.5">
+                      <p>
+                        <strong className="text-foreground">Contact:</strong>{" "}
+                        <span className="text-muted-foreground">{viewingSupport.contactLabel}</span>
+                      </p>
+                      {viewingSupport.phoneNumbers && viewingSupport.phoneNumbers.length > 0 && (
+                        <p>
+                          <strong className="text-foreground">Phone Numbers:</strong>{" "}
+                          <span className="text-muted-foreground">
+                            {viewingSupport.phoneNumbers.join(", ")}
+                          </span>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </DialogContent>
+          </Dialog>
+
+          {/* DIALOG: Confirm Delete Help & Support */}
+          <Dialog open={Boolean(deletingSupport)} onOpenChange={() => setDeletingSupport(null)}>
+            <DialogContent className="max-w-sm">
               <DialogHeader>
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <Badge variant="outline">
-                    <LessonTypeIcon type={viewingLesson.type} />
-                    {viewingLesson.type}
-                  </Badge>
-                  <Badge variant="default">{viewingLesson.ageGroup}</Badge>
-                  {viewingLesson.ageGroup === "Ages 5–10" && viewingLesson.targetGender && (
-                    <Badge variant="secondary">
-                      {viewingLesson.targetGender === "All"
-                        ? "Male & Female"
-                        : viewingLesson.targetGender}
-                    </Badge>
-                  )}
-                  <Badge variant={viewingLesson.status === "published" ? "success" : "amber"}>
-                    {viewingLesson.status === "published" ? "Published" : "Draft"}
-                  </Badge>
-                </div>
-                <DialogTitle>{viewingLesson.title}</DialogTitle>
+                <DialogTitle>Delete Help &amp; Support Service?</DialogTitle>
                 <DialogDescription>
-                  {viewingLesson.category} • Updated {viewingLesson.updatedAt}
+                  Are you sure you want to remove &ldquo;{deletingSupport?.name}&rdquo;? It will also be
+                  removed from the user Help &amp; Support directory.
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-3 text-sm">
-                {isPreviewableImageUrl(viewingLesson.thumbnail) ? (
-                  <div className="overflow-hidden rounded-xl border border-border bg-muted/20">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={viewingLesson.thumbnail}
-                      alt={viewingLesson.title}
-                      className="max-h-52 w-full object-cover"
-                    />
-                  </div>
-                ) : (
-                  <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-                    <strong className="text-foreground">Thumbnail:</strong> {viewingLesson.thumbnail}
-                  </div>
-                )}
-
-                <p className="text-foreground/90 leading-relaxed">{viewingLesson.description}</p>
-
-                {viewingLesson.videoUrl && (
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-semibold flex items-center gap-1.5">
-                      <PlayCircle className="h-4 w-4 text-primary" />
-                      Lesson Video
-                      {viewingLesson.videoFileName && (
-                        <span className="text-muted-foreground font-normal">
-                          ({viewingLesson.videoFileName})
-                        </span>
-                      )}
-                    </p>
-                    {getYouTubeEmbedUrl(viewingLesson.videoUrl) ? (
-                      <iframe
-                        src={getYouTubeEmbedUrl(viewingLesson.videoUrl) ?? ""}
-                        title={viewingLesson.title}
-                        className="w-full aspect-video rounded-xl border border-border"
-                        allowFullScreen
-                      />
-                    ) : (
-                      <video
-                        src={viewingLesson.videoUrl}
-                        controls
-                        className="w-full max-h-64 rounded-xl border border-border bg-black"
-                      />
-                    )}
-                  </div>
-                )}
-
-                {viewingLesson.attachmentUrl && (
-                  <div className="rounded-xl border border-border bg-muted/30 p-3 space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold flex items-center gap-1.5 truncate">
-                        <Paperclip className="h-3.5 w-3.5 text-secondary shrink-0" />
-                        {viewingLesson.attachmentName || "Attached File"}
-                      </span>
-                      <a
-                        href={viewingLesson.attachmentUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        download={viewingLesson.attachmentName || undefined}
-                        className="font-semibold text-primary underline shrink-0"
-                      >
-                        Open / Download
-                      </a>
-                    </div>
-                    {viewingLesson.attachmentType?.startsWith("image/") && (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={viewingLesson.attachmentUrl}
-                        alt={viewingLesson.attachmentName || "Attached file"}
-                        className="max-h-48 rounded-lg border border-border object-contain"
-                      />
-                    )}
-                  </div>
-                )}
-
-                <div className="rounded-xl border border-border bg-card p-3.5 text-xs leading-relaxed">
-                  <p className="font-semibold text-foreground mb-1">Lesson Content</p>
-                  <p className="text-muted-foreground whitespace-pre-line">{viewingLesson.content}</p>
-                </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <Button variant="outline" onClick={() => setDeletingSupport(null)}>
+                  Cancel
+                </Button>
+                <Button variant="destructive" onClick={confirmDeleteSupport}>
+                  Delete Service
+                </Button>
               </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+            </DialogContent>
+          </Dialog>
 
-      {/* DIALOG: Confirm Delete Lesson */}
-      <Dialog open={Boolean(deletingLesson)} onOpenChange={() => setDeletingLesson(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Delete Lesson?</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to remove &ldquo;{deletingLesson?.title}&rdquo; from the demo
-              catalog? This only affects local state.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setDeletingLesson(null)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={confirmDeleteLesson}>
-              Delete Lesson
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* DIALOG: Add / Edit Collaboration */}
-      <Dialog open={collabFormOpen} onOpenChange={setCollabFormOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              {editingCollabId ? "Edit Collaboration Post" : "Add Collaboration Post"}
-            </DialogTitle>
-            <DialogDescription>
-              Feature a verified partner organization, NGO, or women-focused service.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSaveCollab} className="space-y-3.5">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="sm:col-span-2">
-                <label className="text-xs font-semibold block mb-1">Organization Name</label>
-                <Input
-                  value={collabForm.organizationName}
-                  onChange={(e) =>
-                    setCollabForm((p) => ({ ...p, organizationName: e.target.value }))
-                  }
-                  placeholder="e.g., Zema Dignity Pads"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold block mb-1">Logo / Initials</label>
-                <Input
-                  value={collabForm.logo}
-                  onChange={(e) => setCollabForm((p) => ({ ...p, logo: e.target.value }))}
-                  placeholder="ZD"
-                  maxLength={6}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-semibold block mb-1">Category</label>
-                <select
-                  value={collabForm.category}
-                  onChange={(e) =>
-                    setCollabForm((p) => ({
-                      ...p,
-                      category: e.target.value as CollaborationCategory,
-                    }))
-                  }
-                  className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  {COLLAB_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold block mb-1">Status</label>
-                <select
-                  value={collabForm.status}
-                  onChange={(e) =>
-                    setCollabForm((p) => ({ ...p, status: e.target.value as PublishStatus }))
-                  }
-                  className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
-                >
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold block mb-1">
-                Product / Service Description
-              </label>
-              <textarea
-                rows={3}
-                value={collabForm.description}
-                onChange={(e) => setCollabForm((p) => ({ ...p, description: e.target.value }))}
-                placeholder="Describe how this partner supports women and families..."
-                className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold block mb-1">
-                Promotional Image URL / Reference
-              </label>
-              <Input
-                value={collabForm.promotionalImage}
-                onChange={(e) =>
-                  setCollabForm((p) => ({ ...p, promotionalImage: e.target.value }))
-                }
-                placeholder="https://images.eswas.demo/partners/promo.webp"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold block mb-1">
-                Website / Contact Information
-              </label>
-              <Input
-                value={collabForm.websiteOrContact}
-                onChange={(e) =>
-                  setCollabForm((p) => ({ ...p, websiteOrContact: e.target.value }))
-                }
-                placeholder="https://partner.example.org • contact@partner.example.org"
-              />
-            </div>
-
-            {collabFormError && (
-              <p className="text-xs font-medium text-destructive">{collabFormError}</p>
-            )}
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" onClick={() => setCollabFormOpen(false)}>
-                Cancel
-              </Button>
-              <Button type="submit">
-                {editingCollabId ? "Save Changes" : "Create Collaboration"}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* DIALOG: View Collaboration */}
-      <Dialog open={Boolean(viewingCollab)} onOpenChange={() => setViewingCollab(null)}>
-        <DialogContent className="max-w-lg">
-          {viewingCollab && (
-            <>
+          {/* DIALOG: Add / Edit Lesson */}
+          <Dialog open={lessonFormOpen} onOpenChange={setLessonFormOpen}>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-secondary-foreground font-display text-sm font-bold">
-                    {viewingCollab.logo.slice(0, 3)}
-                  </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
                   <div>
-                    <DialogTitle>{viewingCollab.organizationName}</DialogTitle>
+                    <DialogTitle>{editingLessonId ? "Edit Lesson" : "Add New Lesson"}</DialogTitle>
                     <DialogDescription>
-                      {viewingCollab.category} • Updated {viewingCollab.updatedAt}
+                      Add a video link or upload a video/file, and preview how it looks.
                     </DialogDescription>
+                  </div>
+                  <div className="inline-flex rounded-xl border border-border bg-muted/40 p-1 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setLessonPreviewMode(false)}
+                      className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${!lessonPreviewMode
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                        }`}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLessonPreviewMode(true)}
+                      className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${lessonPreviewMode
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                        }`}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      Preview
+                    </button>
                   </div>
                 </div>
               </DialogHeader>
-              <div className="space-y-3 text-sm">
-                <div className="flex items-center gap-2">
-                  <Badge variant={viewingCollab.status === "published" ? "success" : "amber"}>
-                    {viewingCollab.status === "published" ? "Published" : "Draft"}
-                  </Badge>
-                </div>
-                <p className="text-foreground/90 leading-relaxed">{viewingCollab.description}</p>
-                <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs space-y-1.5">
-                  <p>
-                    <strong className="text-foreground">Promotional Image:</strong>{" "}
-                    <span className="text-muted-foreground">{viewingCollab.promotionalImage}</span>
-                  </p>
-                  <p>
-                    <strong className="text-foreground">Website / Contact:</strong>{" "}
-                    <span className="text-muted-foreground">{viewingCollab.websiteOrContact}</span>
-                  </p>
-                </div>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
 
-      {/* DIALOG: Confirm Delete Collaboration */}
-      <Dialog open={Boolean(deletingCollab)} onOpenChange={() => setDeletingCollab(null)}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Delete Collaboration Post?</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to remove &ldquo;{deletingCollab?.organizationName}&rdquo;? This
-              only affects local demo state.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => setDeletingCollab(null)}>
-              Cancel
-            </Button>
-            <Button variant="destructive" onClick={confirmDeleteCollab}>
-              Delete Post
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+              {lessonPreviewMode ? (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline">
+                      <LessonTypeIcon type={lessonForm.type} />
+                      {lessonForm.type}
+                    </Badge>
+                    <Badge variant="default">{lessonForm.ageGroup}</Badge>
+                    {lessonForm.ageGroup === "Ages 5–10" && (
+                      <Badge variant="secondary">
+                        {lessonForm.targetGender === "All"
+                          ? "Male & Female"
+                          : lessonForm.targetGender}
+                      </Badge>
+                    )}
+                    <Badge variant={lessonForm.status === "published" ? "success" : "amber"}>
+                      {lessonForm.status === "published" ? "Published" : "Draft"}
+                    </Badge>
+                    {lessonForm.category && <Badge variant="secondary">{lessonForm.category}</Badge>}
+                  </div>
+
+                  <div>
+                    <h3 className="font-display text-lg font-bold">
+                      {lessonForm.title.trim() || "Untitled Lesson"}
+                    </h3>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {lessonForm.description.trim() || "No description provided yet."}
+                    </p>
+                  </div>
+
+                  {isPreviewableImageUrl(lessonForm.thumbnail) && (
+                    <div className="overflow-hidden rounded-xl border border-border bg-muted/20">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={lessonForm.thumbnail}
+                        alt={lessonForm.title || "Lesson thumbnail"}
+                        className="max-h-52 w-full object-cover"
+                      />
+                    </div>
+                  )}
+
+                  {lessonForm.videoUrl.trim() && (
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-semibold flex items-center gap-1.5">
+                        <PlayCircle className="h-4 w-4 text-primary" />
+                        Video Preview
+                        {lessonForm.videoFileName && (
+                          <span className="text-muted-foreground font-normal">
+                            ({lessonForm.videoFileName})
+                          </span>
+                        )}
+                      </p>
+                      {getYouTubeEmbedUrl(lessonForm.videoUrl) ? (
+                        <iframe
+                          src={getYouTubeEmbedUrl(lessonForm.videoUrl) ?? ""}
+                          title="Lesson video preview"
+                          className="w-full aspect-video rounded-xl border border-border"
+                          allowFullScreen
+                        />
+                      ) : (
+                        <video
+                          src={lessonForm.videoUrl}
+                          controls
+                          className="w-full max-h-64 rounded-xl border border-border bg-black"
+                        />
+                      )}
+                    </div>
+                  )}
+
+                  {lessonForm.attachmentUrl && (
+                    <div className="rounded-xl border border-border bg-muted/30 p-3 space-y-2">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold flex items-center gap-1.5 truncate">
+                          <Paperclip className="h-3.5 w-3.5 text-secondary shrink-0" />
+                          {lessonForm.attachmentName || "Attached File"}
+                        </span>
+                        <a
+                          href={lessonForm.attachmentUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          download={lessonForm.attachmentName || undefined}
+                          className="font-semibold text-primary underline shrink-0"
+                        >
+                          Open / Download
+                        </a>
+                      </div>
+                      {lessonForm.attachmentType.startsWith("image/") && (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={lessonForm.attachmentUrl}
+                          alt={lessonForm.attachmentName || "Attached image"}
+                          className="max-h-48 rounded-lg border border-border object-contain"
+                        />
+                      )}
+                    </div>
+                  )}
+
+                  <div className="rounded-xl border border-border bg-card p-3.5 text-xs leading-relaxed">
+                    <p className="font-semibold text-foreground mb-1">Lesson Content</p>
+                    <p className="text-muted-foreground whitespace-pre-line">
+                      {lessonForm.content.trim() || "No lesson content added yet."}
+                    </p>
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setLessonPreviewMode(false)}
+                    >
+                      Back to Edit
+                    </Button>
+                    <Button type="button" onClick={() => setLessonFormOpen(false)}>
+                      Close
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleSaveLesson} className="space-y-3.5">
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Lesson Title</label>
+                    <Input
+                      value={lessonForm.title}
+                      onChange={(e) => setLessonForm((p) => ({ ...p, title: e.target.value }))}
+                      placeholder="e.g., Safe Secrets & Trusted Adults"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-semibold block mb-1">Age Group</label>
+                      <select
+                        value={lessonForm.ageGroup}
+                        onChange={(e) => {
+                          const nextAge = e.target.value as LessonAgeGroup;
+                          setLessonForm((p) => ({
+                            ...p,
+                            ageGroup: nextAge,
+                            type:
+                              nextAge !== "Ages 5–10" && p.type === "Video"
+                                ? "Text"
+                                : p.type,
+                            videoUrl: nextAge !== "Ages 5–10" ? "" : p.videoUrl,
+                            videoFileName: nextAge !== "Ages 5–10" ? "" : p.videoFileName,
+                          }));
+                        }}
+                        className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                      >
+                        {LESSON_AGE_GROUPS.map((age) => (
+                          <option key={age} value={age}>
+                            {age}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold block mb-1">Lesson Type</label>
+                      <select
+                        value={
+                          lessonForm.ageGroup !== "Ages 5–10" && lessonForm.type === "Video"
+                            ? "Text"
+                            : lessonForm.type
+                        }
+                        onChange={(e) =>
+                          setLessonForm((p) => ({ ...p, type: e.target.value as LessonType }))
+                        }
+                        className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                      >
+                        {(lessonForm.ageGroup === "Ages 5–10"
+                          ? LESSON_TYPES
+                          : LESSON_TYPES.filter((t) => t !== "Video")
+                        ).map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {lessonForm.ageGroup === "Ages 5–10" && (
+                    <div>
+                      <label className="text-xs font-semibold block mb-1">
+                        Ages 5–10 Target Option (Male / Female)
+                      </label>
+                      <select
+                        value={lessonForm.targetGender}
+                        onChange={(e) =>
+                          setLessonForm((p) => ({
+                            ...p,
+                            targetGender: e.target.value as LessonTargetGender,
+                          }))
+                        }
+                        className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                      >
+                        <option value="All">All (Male &amp; Female)</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                      </select>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-semibold block mb-1">Category</label>
+                      <Input
+                        value={lessonForm.category}
+                        onChange={(e) => setLessonForm((p) => ({ ...p, category: e.target.value }))}
+                        placeholder="e.g., Body Autonomy"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-semibold block mb-1">Status</label>
+                      <select
+                        value={lessonForm.status}
+                        onChange={(e) =>
+                          setLessonForm((p) => ({ ...p, status: e.target.value as PublishStatus }))
+                        }
+                        className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                      >
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Thumbnail URL or Upload */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold block">Thumbnail URL or Image Upload</label>
+                    <div className="flex flex-wrap gap-2">
+                      <Input
+                        value={lessonForm.thumbnail}
+                        onChange={(e) => setLessonForm((p) => ({ ...p, thumbnail: e.target.value }))}
+                        placeholder="https://images.eswas.demo/thumbnails/lesson.webp"
+                        className="flex-1 min-w-[180px]"
+                      />
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-muted">
+                        <Upload className="h-3.5 w-3.5 text-primary" />
+                        Upload Image
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleLessonThumbnailUpload}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Video Link or Video File Upload (Ages 5–10 only) */}
+                  {lessonForm.ageGroup === "Ages 5–10" && (
+                    <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
+                      <label className="text-xs font-semibold flex items-center gap-1.5">
+                        <Video className="h-3.5 w-3.5 text-primary" />
+                        Video Link or Video Upload (Ages 5–10)
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        <Input
+                          value={lessonForm.videoUrl}
+                          onChange={(e) =>
+                            setLessonForm((p) => ({
+                              ...p,
+                              videoUrl: e.target.value,
+                              videoFileName: "",
+                            }))
+                          }
+                          placeholder="Paste YouTube or MP4 video URL..."
+                          className="flex-1 min-w-[180px]"
+                        />
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-muted">
+                          <Upload className="h-3.5 w-3.5 text-primary" />
+                          Upload Video
+                          <input
+                            type="file"
+                            accept="video/*"
+                            onChange={handleLessonVideoUpload}
+                            className="sr-only"
+                          />
+                        </label>
+                      </div>
+                      {lessonForm.videoFileName && (
+                        <div className="flex items-center justify-between text-xs text-muted-foreground">
+                          <span className="truncate">Uploaded video: {lessonForm.videoFileName}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setLessonForm((p) => ({ ...p, videoUrl: "", videoFileName: "" }))
+                            }
+                            className="inline-flex items-center gap-1 text-destructive hover:underline shrink-0"
+                          >
+                            <X className="h-3 w-3" /> Remove
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Lesson File Upload */}
+                  <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="text-xs font-semibold flex items-center gap-1.5">
+                        <Paperclip className="h-3.5 w-3.5 text-secondary" />
+                        File Upload (PDF, Document, Worksheet, or Image)
+                      </label>
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-input bg-background px-3 py-1.5 text-xs font-medium hover:bg-muted">
+                        <Upload className="h-3.5 w-3.5 text-secondary" />
+                        Choose File
+                        <input
+                          type="file"
+                          accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.webp"
+                          onChange={handleLessonAttachmentUpload}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+                    {lessonForm.attachmentName ? (
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span className="truncate">Attached: {lessonForm.attachmentName}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setLessonForm((p) => ({
+                              ...p,
+                              attachmentUrl: "",
+                              attachmentName: "",
+                              attachmentType: "",
+                            }))
+                          }
+                          className="inline-flex items-center gap-1 text-destructive hover:underline shrink-0"
+                        >
+                          <X className="h-3 w-3" /> Remove
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-muted-foreground">
+                        Optional: attach a PDF guide, worksheet, slides, or image for this lesson.
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Description</label>
+                    <textarea
+                      rows={2}
+                      value={lessonForm.description}
+                      onChange={(e) => setLessonForm((p) => ({ ...p, description: e.target.value }))}
+                      placeholder="Short overview of what learners practice in this lesson..."
+                      className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">
+                      {lessonForm.type === "Video"
+                        ? "Video Narration & Key Takeaways"
+                        : lessonForm.type === "Image Puzzle"
+                          ? "Puzzle Pairs & Clues"
+                          : "Lesson Text Content"}
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={lessonForm.content}
+                      onChange={(e) => setLessonForm((p) => ({ ...p, content: e.target.value }))}
+                      placeholder="Enter the lesson content, video notes, or puzzle items..."
+                      className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                  </div>
+
+                  {lessonFormError && (
+                    <p className="text-xs font-medium text-destructive">{lessonFormError}</p>
+                  )}
+
+                  <div className="flex flex-wrap justify-between gap-2 pt-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => setLessonPreviewMode(true)}
+                    >
+                      <Eye className="h-4 w-4" />
+                      Preview Lesson
+                    </Button>
+                    <div className="flex gap-2">
+                      <Button type="button" variant="outline" onClick={() => setLessonFormOpen(false)}>
+                        Cancel
+                      </Button>
+                      <Button type="submit">{editingLessonId ? "Save Changes" : "Create Lesson"}</Button>
+                    </div>
+                  </div>
+                </form>
+              )}
+            </DialogContent>
+          </Dialog>
+
+          {/* DIALOG: View / Preview Lesson */}
+          <Dialog open={Boolean(viewingLesson)} onOpenChange={() => setViewingLesson(null)}>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+              {viewingLesson && (
+                <>
+                  <DialogHeader>
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <Badge variant="outline">
+                        <LessonTypeIcon type={viewingLesson.type} />
+                        {viewingLesson.type}
+                      </Badge>
+                      <Badge variant="default">{viewingLesson.ageGroup}</Badge>
+                      {viewingLesson.ageGroup === "Ages 5–10" && viewingLesson.targetGender && (
+                        <Badge variant="secondary">
+                          {viewingLesson.targetGender === "All"
+                            ? "Male & Female"
+                            : viewingLesson.targetGender}
+                        </Badge>
+                      )}
+                      <Badge variant={viewingLesson.status === "published" ? "success" : "amber"}>
+                        {viewingLesson.status === "published" ? "Published" : "Draft"}
+                      </Badge>
+                    </div>
+                    <DialogTitle>{viewingLesson.title}</DialogTitle>
+                    <DialogDescription>
+                      {viewingLesson.category} • Updated {viewingLesson.updatedAt}
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-3 text-sm">
+                    {isPreviewableImageUrl(viewingLesson.thumbnail) ? (
+                      <div className="overflow-hidden rounded-xl border border-border bg-muted/20">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={viewingLesson.thumbnail}
+                          alt={viewingLesson.title}
+                          className="max-h-52 w-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+                        <strong className="text-foreground">Thumbnail:</strong> {viewingLesson.thumbnail}
+                      </div>
+                    )}
+
+                    <p className="text-foreground/90 leading-relaxed">{viewingLesson.description}</p>
+
+                    {viewingLesson.videoUrl && (
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-semibold flex items-center gap-1.5">
+                          <PlayCircle className="h-4 w-4 text-primary" />
+                          Lesson Video
+                          {viewingLesson.videoFileName && (
+                            <span className="text-muted-foreground font-normal">
+                              ({viewingLesson.videoFileName})
+                            </span>
+                          )}
+                        </p>
+                        {getYouTubeEmbedUrl(viewingLesson.videoUrl) ? (
+                          <iframe
+                            src={getYouTubeEmbedUrl(viewingLesson.videoUrl) ?? ""}
+                            title={viewingLesson.title}
+                            className="w-full aspect-video rounded-xl border border-border"
+                            allowFullScreen
+                          />
+                        ) : (
+                          <video
+                            src={viewingLesson.videoUrl}
+                            controls
+                            className="w-full max-h-64 rounded-xl border border-border bg-black"
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    {viewingLesson.attachmentUrl && (
+                      <div className="rounded-xl border border-border bg-muted/30 p-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold flex items-center gap-1.5 truncate">
+                            <Paperclip className="h-3.5 w-3.5 text-secondary shrink-0" />
+                            {viewingLesson.attachmentName || "Attached File"}
+                          </span>
+                          <a
+                            href={viewingLesson.attachmentUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            download={viewingLesson.attachmentName || undefined}
+                            className="font-semibold text-primary underline shrink-0"
+                          >
+                            Open / Download
+                          </a>
+                        </div>
+                        {viewingLesson.attachmentType?.startsWith("image/") && (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={viewingLesson.attachmentUrl}
+                            alt={viewingLesson.attachmentName || "Attached file"}
+                            className="max-h-48 rounded-lg border border-border object-contain"
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    <div className="rounded-xl border border-border bg-card p-3.5 text-xs leading-relaxed">
+                      <p className="font-semibold text-foreground mb-1">Lesson Content</p>
+                      <p className="text-muted-foreground whitespace-pre-line">{viewingLesson.content}</p>
+                    </div>
+                  </div>
+                </>
+              )}
+            </DialogContent>
+          </Dialog>
+
+          {/* DIALOG: Confirm Delete Lesson */}
+          <Dialog open={Boolean(deletingLesson)} onOpenChange={() => setDeletingLesson(null)}>
+            <DialogContent className="max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Delete Lesson?</DialogTitle>
+                <DialogDescription>
+                  Are you sure you want to remove &ldquo;{deletingLesson?.title}&rdquo; from the demo
+                  catalog? This only affects local state.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="flex justify-end gap-2 pt-2">
+                <Button variant="outline" onClick={() => setDeletingLesson(null)}>
+                  Cancel
+                </Button>
+                <Button variant="destructive" onClick={confirmDeleteLesson}>
+                  Delete Lesson
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          {/* DIALOG: Add / Edit Collaboration */}
+          <Dialog open={collabFormOpen} onOpenChange={setCollabFormOpen}>
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>
+                  {editingCollabId ? "Edit Collaboration Post" : "Add Collaboration Post"}
+                </DialogTitle>
+                <DialogDescription>
+                  Feature a verified partner organization, NGO, or women-focused service.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleSaveCollab} className="space-y-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-semibold block mb-1">Organization Name</label>
+                    <Input
+                      value={collabForm.organizationName}
+                      onChange={(e) =>
+                        setCollabForm((p) => ({ ...p, organizationName: e.target.value }))
+                      }
+                      placeholder="e.g., Zema Dignity Pads"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Logo / Initials</label>
+                    <Input
+                      value={collabForm.logo}
+                      onChange={(e) => setCollabForm((p) => ({ ...p, logo: e.target.value }))}
+                      placeholder="ZD"
+                      maxLength={6}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Category</label>
+                    <select
+                      value={collabForm.category}
+                      onChange={(e) =>
+                        setCollabForm((p) => ({
+                          ...p,
+                          category: e.target.value as CollaborationCategory,
+                        }))
+                      }
+                      className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      {COLLAB_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold block mb-1">Status</label>
+                    <select
+                      value={collabForm.status}
+                      onChange={(e) =>
+                        setCollabForm((p) => ({ ...p, status: e.target.value as PublishStatus }))
+                      }
+                      className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                    >
+                      <option value="draft">Draft</option>
+                      <option value="published">Published</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold block mb-1">
+                    Product / Service Description
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={collabForm.description}
+                    onChange={(e) => setCollabForm((p) => ({ ...p, description: e.target.value }))}
+                    placeholder="Describe how this partner supports women and families..."
+                    className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold block mb-1">
+                    Promotional Image URL / Reference
+                  </label>
+                  <Input
+                    value={collabForm.promotionalImage}
+                    onChange={(e) =>
+                      setCollabForm((p) => ({ ...p, promotionalImage: e.target.value }))
+                    }
+                    placeholder="https://images.eswas.demo/partners/promo.webp"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold block mb-1">
+                    Website / Contact Information
+                  </label>
+                  <Input
+                    value={collabForm.websiteOrContact}
+                    onChange={(e) =>
+                      setCollabForm((p) => ({ ...p, websiteOrContact: e.target.value }))
+                    }
+                    placeholder="https://partner.example.org • contact@partner.example.org"
+                  />
+                </div>
+
+                {collabFormError && (
+                  <p className="text-xs font-medium text-destructive">{collabFormError}</p>
+                )}
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button type="button" variant="outline" onClick={() => setCollabFormOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">
+                    {editingCollabId ? "Save Changes" : "Create Collaboration"}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+
+          {/* DIALOG: View Collaboration */}
+          <Dialog open={Boolean(viewingCollab)} onOpenChange={() => setViewingCollab(null)}>
+            <DialogContent className="max-w-lg">
+              {viewingCollab && (
+                <>
+                  <DialogHeader>
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-secondary-foreground font-display text-sm font-bold">
+                        {viewingCollab.logo.slice(0, 3)}
+                      </div>
+                      <div>
+                        <DialogTitle>{viewingCollab.organizationName}</DialogTitle>
+                        <DialogDescription>
+                          {viewingCollab.category} • Updated {viewingCollab.updatedAt}
+                        </DialogDescription>
+                      </div>
+                    </div>
+                  </DialogHeader>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex items-center gap-2">
+                      <Badge variant={viewingCollab.status === "published" ? "success" : "amber"}>
+                        {viewingCollab.status === "published" ? "Published" : "Draft"}
+                      </Badge>
+                    </div>
+                    <p className="text-foreground/90 leading-relaxed">{viewingCollab.description}</p>
+                    <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs space-y-1.5">
+                      <p>
+                        <strong className="text-foreground">Promotional Image:</strong>{" "}
+                        <span className="text-muted-foreground">{viewingCollab.promotionalImage}</span>
+                      </p>
+                      <p>
+                        <strong className="text-foreground">Website / Contact:</strong>{" "}
+                        <span className="text-muted-foreground">{viewingCollab.websiteOrContact}</span>
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+            </DialogContent>
+          </Dialog>
+
+          {/* DIALOG: Confirm Delete Collaboration */}
+          <Dialog open={Boolean(deletingCollab)} onOpenChange={() => setDeletingCollab(null)}>
+            <DialogContent className="max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Delete Collaboration Post?</DialogTitle>
+                <DialogDescription>
+                  Are you sure you want to remove &ldquo;{deletingCollab?.organizationName}&rdquo;? This
+                  only affects local demo state.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="flex justify-end gap-2 pt-2">
+                <Button variant="outline" onClick={() => setDeletingCollab(null)}>
+                  Cancel
+                </Button>
+                <Button variant="destructive" onClick={confirmDeleteCollab}>
+                  Delete Post
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </main>
       </div>
     </div>

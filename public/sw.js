@@ -1,6 +1,7 @@
-const CACHE_NAME = "eswas-pwa-v5";
+const CACHE_NAME = "eswas-pwa-v6";
 const PRECACHE_URLS = [
   "/",
+  "/recipes",
   "/login",
   "/register",
   "/dashboard",

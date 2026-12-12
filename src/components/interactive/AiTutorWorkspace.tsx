@@ -11,16 +11,20 @@ import {
   AlertTriangle,
   Loader2,
   Sparkles,
+  ShieldCheck,
+  Lock,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { AGE_CONFIGS } from "@/lib/age-config";
+import { sanitizeExternalAiError } from "@/lib/ai-tutor-privacy";
 import { startWavRecording, WavRecorderSession } from "@/lib/audio-recorder";
 import { TUTOR_SAMPLE_PROMPTS } from "@/lib/rag/multilingual-kb";
 import { ragEngine } from "@/lib/rag/retriever";
 import { speakTutorText, stopSpeaking } from "@/lib/speech";
 import { SupportedLanguage } from "@/types/dashboard";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
+import { AiTutorConsentDialog } from "@/components/interactive/AiTutorConsentDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,6 +49,12 @@ export function AiTutorWorkspace({
     tutorMessages,
     isTutorResponding,
     sendTutorMessage,
+    tutorConsent,
+    grantTutorTextConsent,
+    declineTutorTextConsent,
+    grantTutorVoiceConsent,
+    declineTutorVoiceConsent,
+    resetTutorConsent,
   } = useSafeSteps();
 
   const cfg = AGE_CONFIGS[ageGroup];
@@ -62,6 +72,7 @@ export function AiTutorWorkspace({
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+  const [consentDialogKind, setConsentDialogKind] = useState<"text" | "voice" | null>(null);
 
   const basePrompts =
     TUTOR_SAMPLE_PROMPTS[locale]?.[ageGroup] ?? profile.tutorSamplePrompts;
@@ -72,6 +83,7 @@ export function AiTutorWorkspace({
 
   const chatEndRef = useRef<HTMLDivElement>(null);
   const recorderSessionRef = useRef<WavRecorderSession | null>(null);
+  const sttAbortRef = useRef<AbortController | null>(null);
 
   // Check whether server-side HASAB_API_KEY is configured
   useEffect(() => {
@@ -95,11 +107,16 @@ export function AiTutorWorkspace({
     tutorMessages[0]?.id.startsWith("tutor-welcome-") ? tutorMessages[0].id : null;
   const firstWelcomeText = firstWelcomeId ? tutorMessages[0].text : null;
 
-  // Translate welcome greeting + quick sample prompts when a non-English language is selected
+  // Translate welcome greeting + quick sample prompts ONLY when external text AI is explicitly consented
   useEffect(() => {
     setLocalizedPrompts(basePrompts);
     setLocalizedWelcomeText(null);
-    if (!isOnline || !hasabConfigured || accessibility.language === "English") {
+    if (
+      !isOnline ||
+      !hasabConfigured ||
+      accessibility.language === "English" ||
+      tutorConsent.textConsent !== "granted"
+    ) {
       return;
     }
 
@@ -114,14 +131,17 @@ export function AiTutorWorkspace({
 
     if (textsToTranslate.length === 0) return;
 
+    const controller = new AbortController();
     let cancelled = false;
     fetch("/api/hasab/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
       body: JSON.stringify({
         texts: textsToTranslate,
         sourceLanguage: "English",
         targetLanguage: accessibility.language,
+        cacheStatic: true,
       }),
     })
       .then((res) => (res.ok ? res.json() : null))
@@ -147,6 +167,7 @@ export function AiTutorWorkspace({
 
     return () => {
       cancelled = true;
+      controller.abort("cleanup");
     };
   }, [
     accessibility.language,
@@ -157,6 +178,7 @@ export function AiTutorWorkspace({
     hasabConfigured,
     isOnline,
     locale,
+    tutorConsent.textConsent,
   ]);
 
   // Keep chat scrolled to latest message
@@ -164,10 +186,12 @@ export function AiTutorWorkspace({
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [tutorMessages.length, isTutorResponding]);
 
-  // Stop active recording & playback on unmount
+  // Stop active recording, STT upload, & playback on unmount
   useEffect(() => {
     return () => {
       stopSpeaking();
+      sttAbortRef.current?.abort("unmount");
+      sttAbortRef.current = null;
       recorderSessionRef.current?.cancel();
       recorderSessionRef.current = null;
     };
@@ -187,6 +211,7 @@ export function AiTutorWorkspace({
     await speakTutorText(text, {
       language: language ?? accessibility.language,
       isOnline,
+      allowExternalTts: tutorConsent.textConsent === "granted",
       speakerName,
       onEnd: () => {
         setSpeakingMsgId((current) => (current === msgId ? null : current));
@@ -216,23 +241,49 @@ export function AiTutorWorkspace({
   };
 
   const handleCancelRecording = () => {
+    sttAbortRef.current?.abort("cancelled");
+    sttAbortRef.current = null;
     recorderSessionRef.current?.cancel();
     recorderSessionRef.current = null;
     setIsRecording(false);
     setVoiceNotice(null);
   };
 
+  const startVoiceRecordingNow = async () => {
+    try {
+      stopSpeaking();
+      setSpeakingMsgId(null);
+      recorderSessionRef.current = await startWavRecording();
+      setIsRecording(true);
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : "Microphone permission was denied. Please allow mic access or type below.";
+      setVoiceNotice(msg);
+    }
+  };
+
   const handleMicToggle = async () => {
     setVoiceNotice(null);
 
     if (isRecording && recorderSessionRef.current) {
+      if (tutorConsent.voiceConsent !== "granted") {
+        handleCancelRecording();
+        setConsentDialogKind("voice");
+        return;
+      }
+
       const session = recorderSessionRef.current;
       recorderSessionRef.current = null;
       setIsRecording(false);
 
       setIsTranscribing(true);
+      const sttController = new AbortController();
+      sttAbortRef.current = sttController;
       try {
         const { blob, durationMs, peakLevel } = await session.stop();
+        if (sttController.signal.aborted) return;
 
         if (durationMs < 350) {
           setVoiceNotice(
@@ -250,11 +301,14 @@ export function AiTutorWorkspace({
         const formData = new FormData();
         formData.append("audio", blob, "voice-query.wav");
         formData.append("language", accessibility.language);
+        formData.append("explicitConsent", "true");
 
         const res = await fetch("/api/hasab/stt", {
           method: "POST",
           body: formData,
+          signal: sttController.signal,
         });
+        if (sttController.signal.aborted) return;
         const data = (await res.json()) as { text?: string; error?: string };
 
         if (!res.ok || !data.text) {
@@ -266,12 +320,12 @@ export function AiTutorWorkspace({
 
         await dispatchMessage(data.text, autoSpeakReplies);
       } catch (err) {
-        setVoiceNotice(
-          err instanceof Error
-            ? err.message
-            : "Could not reach speech recognition. Please try again."
-        );
+        if (sttController.signal.aborted) return;
+        setVoiceNotice(sanitizeExternalAiError(err));
       } finally {
+        if (sttAbortRef.current === sttController) {
+          sttAbortRef.current = null;
+        }
         setIsTranscribing(false);
       }
       return;
@@ -280,28 +334,91 @@ export function AiTutorWorkspace({
     if (!isOnline || !hasabConfigured) {
       setVoiceNotice(
         !isOnline
-          ? "Voice input requires online mode. Switch online or type your question below."
-          : "Hasab AI API key is not configured on the server yet—type your question below to use local demo mode."
+          ? "Voice input requires online mode. You can stay in local text mode below."
+          : "External speech service is not configured—type your question below to use local knowledge mode."
       );
       return;
     }
 
-    try {
-      stopSpeaking();
-      setSpeakingMsgId(null);
-      recorderSessionRef.current = await startWavRecording();
-      setIsRecording(true);
-    } catch (err) {
-      const msg =
-        err instanceof Error && err.message
-          ? err.message
-          : "Microphone permission was denied. Please allow mic access or type below.";
-      setVoiceNotice(msg);
+    if (tutorConsent.voiceConsent !== "granted") {
+      setConsentDialogKind("voice");
+      return;
     }
+
+    await startVoiceRecordingNow();
   };
+
+  const latestMessage = tutorMessages[tutorMessages.length - 1];
+  const showExternalOffer =
+    Boolean(latestMessage?.unavailableNotice) &&
+    tutorConsent.textConsent === "undecided" &&
+    isOnline &&
+    hasabConfigured &&
+    accessibility.language !== "English";
 
   return (
     <div className="space-y-3">
+      {/* Privacy Mode & Consent Controls Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/35 px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+            {tutorConsent.textConsent === "granted" ? (
+              <Sparkles className="h-3.5 w-3.5 text-secondary" />
+            ) : (
+              <Lock className="h-3.5 w-3.5 text-primary" />
+            )}
+            {tutorConsent.textConsent === "granted"
+              ? "External Text AI: Enabled (Hasab AI)"
+              : "Local Mode (On-device retrieval)"}
+          </span>
+          <span className="text-muted-foreground">
+            • Voice upload:{" "}
+            <strong>
+              {tutorConsent.voiceConsent === "granted"
+                ? "Allowed"
+                : tutorConsent.voiceConsent === "declined"
+                  ? "Declined"
+                  : "Requires separate consent"}
+            </strong>
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {tutorConsent.textConsent === "granted" ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={declineTutorTextConsent}
+              className="h-7 px-2.5 text-[11px]"
+            >
+              Switch Back to Local
+            </Button>
+          ) : isOnline && hasabConfigured && accessibility.language !== "English" ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setConsentDialogKind("text")}
+              className="h-7 px-2.5 text-[11px]"
+            >
+              <ShieldCheck className="h-3 w-3" />
+              External Language Assist
+            </Button>
+          ) : null}
+          {(tutorConsent.textConsent !== "undecided" ||
+            tutorConsent.voiceConsent !== "undecided") && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={resetTutorConsent}
+              className="h-7 px-2 text-[11px] text-muted-foreground"
+            >
+              Reset Permissions
+            </Button>
+          )}
+        </div>
+      </div>
       {/* Slim Controls Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <select
@@ -482,6 +599,33 @@ export function AiTutorWorkspace({
         </div>
       )}
 
+      {showExternalOffer && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2.5 text-xs">
+          <span className="text-foreground">
+            No matching local card was found. You can optionally allow Hasab AI language assist or stay in local mode.
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={declineTutorTextConsent}
+              className="h-7 px-2.5 text-[11px]"
+            >
+              Stay Local
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setConsentDialogKind("text")}
+              className="h-7 px-2.5 text-[11px]"
+            >
+              Review External AI
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Quick Prompts */}
       <div className="flex flex-wrap gap-1.5">
         {localizedPrompts.map((prompt) => (
@@ -542,14 +686,40 @@ export function AiTutorWorkspace({
       </form>
 
       <p className="text-[11px] text-muted-foreground">
-        {hasabConfigured && isOnline
-          ? `Hasab AI multilingual translation & voice active (${accessibility.language}) • Grounded in verified እሷስ curriculum • Not a therapist or emergency service.`
+        Avoid entering real names, phone numbers, addresses, or sensitive personal disclosures. Conversations stay temporarily in memory for this session only.{" "}
+        {hasabConfigured && isOnline && tutorConsent.textConsent === "granted"
+          ? `Hasab AI translation enabled (${accessibility.language}).`
           : ragEngine.isLocalOfflineModelIntegrated
           ? "Local offline RAG active."
           : isOnline
           ? t("prototypeNotice")
-          : "Simulated offline knowledge preview • Private to your profile."}
+          : "Local verified knowledge preview."}
       </p>
+
+      <AiTutorConsentDialog
+        open={consentDialogKind !== null}
+        kind={consentDialogKind ?? "text"}
+        onCancel={() => setConsentDialogKind(null)}
+        onDecline={() => {
+          const kind = consentDialogKind;
+          setConsentDialogKind(null);
+          if (kind === "voice") {
+            declineTutorVoiceConsent();
+          } else {
+            declineTutorTextConsent();
+          }
+        }}
+        onAllow={() => {
+          const kind = consentDialogKind;
+          setConsentDialogKind(null);
+          if (kind === "voice") {
+            grantTutorVoiceConsent();
+            void startVoiceRecordingNow();
+          } else {
+            grantTutorTextConsent();
+          }
+        }}
+      />
     </div>
   );
 }

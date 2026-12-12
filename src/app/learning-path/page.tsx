@@ -9,6 +9,8 @@ import { ChildLearningPath } from "@/types/dashboard";
 import { ChildPathIcon } from "@/components/dashboard/Illustrations";
 import { LearningPathPreview } from "@/components/dashboard/LearningPathPreview";
 import { ChildStorybooksLibrary } from "@/components/dashboard/child/ChildStorybooksLibrary";
+import { LearningSpacesControl } from "@/components/spaces/LearningSpacesDialog";
+import { AdultVaultControl } from "@/components/vault/AdultVaultDialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,27 +19,22 @@ export default function LearningPathPage() {
   const {
     profile,
     ageGroup,
-    activeChild,
-    managedChildren,
-    selectActiveChild,
-    setChildLearningPath,
-    chooseLegacyChildPath,
+    activeSpace,
+    childPath,
+    selectChildPath,
     parentEducator,
     familyMissions,
   } = useSafeSteps();
   const completed = profile.lessons.filter((l) => l.status === "completed").length;
   const unlockedMissions = familyMissions.filter((m) => m.unlocked).length;
+  const resolvedChildPath = childPath;
   const activePathMeta =
-    ageGroup === "child" && activeChild?.learningPath
-      ? CHILD_PATH_META[activeChild.learningPath]
+    ageGroup === "child" && resolvedChildPath
+      ? CHILD_PATH_META[resolvedChildPath]
       : null;
 
   const handleChoosePath = (path: ChildLearningPath) => {
-    if (activeChild) {
-      setChildLearningPath(activeChild.id, path);
-    } else {
-      chooseLegacyChildPath(path);
-    }
+    selectChildPath(path);
   };
 
   return (
@@ -46,8 +43,8 @@ export default function LearningPathPage() {
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight">
             {ageGroup === "child"
-              ? activeChild
-                ? `${activeChild.nickname}'s Story Path`
+              ? activeSpace?.label
+                ? `${activeSpace.label}'s Story Path`
                 : "Story Path"
               : "Learning Path"}
           </h2>
@@ -60,7 +57,7 @@ export default function LearningPathPage() {
         <div className="flex flex-wrap items-center gap-2">
           {ageGroup === "child" && (
             <Badge variant="outline" className="bg-white gap-1.5">
-              <ChildPathIcon path={activeChild?.learningPath} className="h-3.5 w-3.5" />
+              <ChildPathIcon path={resolvedChildPath} className="h-3.5 w-3.5" />
               <span>{activePathMeta ? activePathMeta.title : "Shared Foundation"}</span>
             </Badge>
           )}
@@ -73,39 +70,13 @@ export default function LearningPathPage() {
         </div>
       </div>
 
-      {ageGroup === "child" && managedChildren.length > 1 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-white/90 px-4 py-2.5">
-          <span className="text-xs font-semibold text-muted-foreground mr-1">
-            Switch Child:
-          </span>
-          {managedChildren.map((child) => {
-            const selected = activeChild?.id === child.id;
-            return (
-              <button
-                key={child.id}
-                type="button"
-                onClick={() => selectActiveChild(child.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold transition ${
-                  selected
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-background text-foreground hover:border-primary/40"
-                }`}
-              >
-                <ChildPathIcon path={child.learningPath} className="h-3.5 w-3.5" />
-                <span>{child.nickname}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {ageGroup === "child" && !activeChild?.learningPath && (
+      {ageGroup === "child" && !resolvedChildPath && (
         <Card className="border-primary/25 bg-[#f6e9f4]/50">
           <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="text-xs sm:text-sm">
               <p className="font-bold text-foreground">
                 Add Girls&apos; or Boys&apos; Learning Path modules for{" "}
-                {activeChild?.nickname ?? profile.learnerFirstName}
+                {activeSpace?.label ?? profile.learnerFirstName}
               </p>
               <p className="text-muted-foreground">
                 Shared safety lessons and saved stars stay safe either way.
@@ -134,6 +105,11 @@ export default function LearningPathPage() {
           </CardContent>
         </Card>
       )}
+
+      {(ageGroup === "child" || ageGroup === "teen") && (
+        <LearningSpacesControl scopedChildPath={resolvedChildPath} />
+      )}
+      {ageGroup === "adult" && <AdultVaultControl />}
 
       {ageGroup === "child" ? (
         <ChildStorybooksLibrary />

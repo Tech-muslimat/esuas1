@@ -4,9 +4,9 @@ import { ETHIOPIA_HELP_CENTERS } from "./help-centers";
 export const childProfileData: AgeGroupProfile = {
   ageGroup: "child",
   ageRangeLabel: "Ages 5–10",
-  displayName: "Maya",
-  learnerFirstName: "Maya",
-  avatarInitials: "MY",
+  displayName: "Little Learner",
+  learnerFirstName: "Explorer",
+  avatarInitials: "LL",
   level: 2,
   levelTitle: "Brave Star",
   xpTotal: 290,
@@ -15,7 +15,7 @@ export const childProfileData: AgeGroupProfile = {
   dailyGoalMinutes: 10,
   dailyCompletedMinutes: 7,
   mascotName: "Lumi",
-  mascotGreeting: "Hi Maya! Let's read a fun safety story with Lumi today!",
+  mascotGreeting: "Hi Explorer! Let's read a fun safety story with Lumi today!",
   tutorRoleDescription:
     "Speaks in gentle, simple words with friendly story examples for ages 5–10. Always encourages talking to safe grown-ups.",
   tutorSamplePrompts: [

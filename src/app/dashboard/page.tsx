@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Sparkles, Zap, Briefcase, GraduationCap, HeartHandshake, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -14,6 +15,7 @@ import {
   ChildOverview,
   TeenOverview,
 } from "@/components/dashboard/AgeExperiences";
+import { ExperienceSwitchDialog } from "@/components/interactive/ExperienceSwitchDialog";
 import { Button } from "@/components/ui/button";
 
 const AGE_META: Record<AgeGroup, { icon: React.ComponentType<{ className?: string }> }> = {
@@ -23,8 +25,10 @@ const AGE_META: Record<AgeGroup, { icon: React.ComponentType<{ className?: strin
 };
 
 export default function DashboardOverviewPage() {
-  const { ageGroup, adultTrack, setAgeGroup } = useSafeSteps();
+  const router = useRouter();
+  const { ageGroup, adultTrack, endSession } = useSafeSteps();
   const tDash = useTranslations("dashboard");
+  const [switchTargetLabel, setSwitchTargetLabel] = useState<string | null>(null);
 
   return (
     <div className="space-y-5 pb-8">
@@ -51,7 +55,11 @@ export default function DashboardOverviewPage() {
                 <button
                   key={group}
                   type="button"
-                  onClick={() => setAgeGroup(group)}
+                  onClick={() => {
+                    if (group !== ageGroup) {
+                      setSwitchTargetLabel(`${cfg.label} (${cfg.ageRange})`);
+                    }
+                  }}
                   className={cn(
                     "inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold transition-all",
                     active
@@ -129,6 +137,18 @@ export default function DashboardOverviewPage() {
           {ageGroup === "adult" && <AdultOverview />}
         </motion.div>
       </AnimatePresence>
+
+      <ExperienceSwitchDialog
+        open={switchTargetLabel !== null}
+        kind="confirm-switch"
+        targetLabel={switchTargetLabel ?? "another experience"}
+        onCancel={() => setSwitchTargetLabel(null)}
+        onConfirm={() => {
+          setSwitchTargetLabel(null);
+          endSession("switched");
+          router.push("/#paths");
+        }}
+      />
     </div>
   );
 }

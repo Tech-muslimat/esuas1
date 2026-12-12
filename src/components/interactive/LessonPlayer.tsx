@@ -24,6 +24,7 @@ import { speakText, stopSpeaking } from "@/lib/speech";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { LessonIllustration } from "@/components/dashboard/Illustrations";
+import { SaveProgressInvite } from "@/components/spaces/SaveProgressInvite";
 import { PictureOptionIcon } from "./PictureOptionIcon";
 
 interface LessonPlayerProps {
@@ -598,6 +599,9 @@ export function LessonPlayer({
                 {ui.familyMissionUnlocked}
               </p>
             )}
+
+            <SaveProgressInvite />
+
             <div className="flex flex-wrap justify-center gap-2 pt-2">
               {nextPlayableLesson &&
                 (onSelectNextLesson ? (

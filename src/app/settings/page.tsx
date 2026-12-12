@@ -11,6 +11,7 @@ import { AgeGroup } from "@/types/dashboard";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { usePwaInstall } from "@/components/layout/PwaInstallBanner";
 import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
+import { ExperienceSwitchDialog } from "@/components/interactive/ExperienceSwitchDialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,7 @@ export default function SettingsPage() {
   const tCommon = useTranslations("common");
   const {
     ageGroup,
-    setAgeGroup,
+    endSession,
     profile,
     isDark,
     toggleTheme,
@@ -34,6 +35,24 @@ export default function SettingsPage() {
   } = useSafeSteps();
   const { canInstall, isInstalled, isIosSafari, triggerInstall } = usePwaInstall();
   const [grownUpCheckOpen, setGrownUpCheckOpen] = useState(false);
+  const [switchTargetLabel, setSwitchTargetLabel] = useState<string | null>(null);
+  const [clearingData, setClearingData] = useState(false);
+  const [clearDataError, setClearDataError] = useState<string | null>(null);
+
+  const runClearAllDeviceData = async () => {
+    if (clearingData) return;
+    setClearingData(true);
+    setClearDataError(null);
+    const result = await clearAllDeviceData();
+    setClearingData(false);
+    if (result.ok) {
+      router.push("/#paths");
+    } else {
+      setClearDataError(
+        result.error ?? "Unable to clear all locally stored device data. Please try again."
+      );
+    }
+  };
 
   return (
     <div className="max-w-3xl space-y-6 pb-8">
@@ -70,7 +89,11 @@ export default function SettingsPage() {
                   <button
                     key={group}
                     type="button"
-                    onClick={() => setAgeGroup(group)}
+                    onClick={() => {
+                      if (group !== ageGroup) {
+                        setSwitchTargetLabel(`${cfg.label} (${cfg.ageRange})`);
+                      }
+                    }}
                     className={`rounded-xl border p-3.5 text-left transition-all ${
                       active
                         ? "border-primary bg-primary/10 ring-2 ring-primary/20"
@@ -180,6 +203,15 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
+      {clearDataError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-xs text-destructive"
+        >
+          {clearDataError}
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button variant="outline" size="sm" onClick={resetCurrentAgeDemoData}>
           <RotateCcw className="h-3.5 w-3.5" />
@@ -188,17 +220,17 @@ export default function SettingsPage() {
         <Button
           variant="destructive"
           size="sm"
+          disabled={clearingData}
           onClick={() => {
             if (ageGroup === "child" && childSessionLocked) {
               setGrownUpCheckOpen(true);
               return;
             }
-            clearAllDeviceData();
-            router.push("/login");
+            void runClearAllDeviceData();
           }}
         >
           <Trash2 className="h-3.5 w-3.5" />
-          Clear All Device Data
+          {clearingData ? "Clearing Device Data..." : "Clear All Device Data"}
         </Button>
       </div>
 
@@ -209,8 +241,19 @@ export default function SettingsPage() {
         onVerified={() => {
           setGrownUpCheckOpen(false);
           unlockChildSession();
-          clearAllDeviceData();
-          router.push("/login");
+          void runClearAllDeviceData();
+        }}
+      />
+
+      <ExperienceSwitchDialog
+        open={switchTargetLabel !== null}
+        kind="confirm-switch"
+        targetLabel={switchTargetLabel ?? "another experience"}
+        onCancel={() => setSwitchTargetLabel(null)}
+        onConfirm={() => {
+          setSwitchTargetLabel(null);
+          endSession("switched");
+          router.push("/#paths");
         }}
       />
     </div>

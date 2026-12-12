@@ -30,7 +30,7 @@ export function GrownUpCheckModal({
   onCancel,
   onVerified,
 }: GrownUpCheckModalProps) {
-  const { childSessionLocked, teenSessionLocked } = useSafeSteps();
+  const { ageGroup, childSessionLocked, teenSessionLocked } = useSafeSteps();
   const [confirmed, setConfirmed] = useState(false);
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export function GrownUpCheckModal({
     }
   }, [open]);
 
-  const isTeenOnly = !childSessionLocked && teenSessionLocked;
+  const isTeenOnly = !childSessionLocked && (teenSessionLocked || ageGroup === "teen");
 
   const title = isTeenOnly
     ? "18+ Adult Space Confirmation"

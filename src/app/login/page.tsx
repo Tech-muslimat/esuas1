@@ -21,10 +21,15 @@ import campusWorkImg from "@assets/image copy 3.png";
 import homeFamilyImg from "@assets/image copy 4.png";
 import { useTranslations } from "next-intl";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
-import { AdultTrack, AgeGroup } from "@/types/dashboard";
+import { AdultTrack, AgeGroup, ChildLearningPath } from "@/types/dashboard";
+import { getUiDictionary } from "@/data/translations/ui";
+import {
+  evaluateExperienceSwitch,
+  SwitchConfirmationKind,
+} from "@/lib/age-access";
 import { LanguageSelector } from "@/components/layout/LanguageSelector";
 import { QuickExitButton } from "@/components/landing/QuickExitCover";
-import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
+import { ExperienceSwitchDialog } from "@/components/interactive/ExperienceSwitchDialog";
 import { AGE_CONFIGS } from "@/lib/age-config";
 import {
   Dialog,
@@ -39,22 +44,34 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const tAuth = useTranslations("auth");
   const tCommon = useTranslations("common");
-  const tLanding = useTranslations("landing");
   const {
+    locale,
+    sessionActive,
+    ageGroup,
+    childPath,
+    adultTrack,
     enterLearningPath,
+    endSession,
     childSessionLocked,
-    unlockChildSession,
     teenSessionLocked,
-    unlockTeenSession,
   } = useSafeSteps();
+  const ui = getUiDictionary(locale).dashboards;
 
   const pathParam = searchParams.get("path");
-  const isLockedFromAdult = childSessionLocked || teenSessionLocked;
+  const isLockedFromAdult =
+    sessionActive && (childSessionLocked || teenSessionLocked || ageGroup === "teen");
   const [adultsExpanded, setAdultsExpanded] = useState(
     !isLockedFromAdult && (pathParam === "adult-campus" || pathParam === "adult-family")
   );
   const [pendingPath, setPendingPath] = useState<
-    { group: AgeGroup; track: AdultTrack | null } | "expand-adults" | null
+    | {
+        group: AgeGroup;
+        track: AdultTrack | null;
+        childPath: ChildLearningPath | null;
+        kind: Exclude<SwitchConfirmationKind, "none">;
+      }
+    | { group: "expand-adults"; kind: Exclude<SwitchConfirmationKind, "none"> }
+    | null
   >(null);
 
   useEffect(() => {
@@ -65,12 +82,27 @@ function LoginContent() {
     }
   }, [isLockedFromAdult, pathParam]);
 
-  const handleSelectPath = (group: AgeGroup, track: AdultTrack | null = null) => {
-    if ((childSessionLocked && group !== "child") || (teenSessionLocked && group === "adult")) {
-      setPendingPath({ group, track });
+  const handleSelectPath = (
+    group: AgeGroup,
+    track: AdultTrack | null = null,
+    nextChildPath: ChildLearningPath | null = null
+  ) => {
+    const kind = evaluateExperienceSwitch({
+      sessionActive,
+      currentAgeGroup: ageGroup,
+      currentChildPath: childPath,
+      currentAdultTrack: adultTrack,
+      childSessionLocked,
+      teenSessionLocked,
+      targetAgeGroup: group,
+      targetChildPath: nextChildPath,
+      targetAdultTrack: track,
+    });
+    if (kind !== "none") {
+      setPendingPath({ group, track, childPath: nextChildPath, kind });
       return;
     }
-    enterLearningPath(group, track);
+    enterLearningPath(group, track, nextChildPath);
     router.push("/dashboard");
   };
 
@@ -113,12 +145,6 @@ function LoginContent() {
             >
               Help &amp; Support
             </Link>
-            <Link
-              href="/register"
-              className="inline-block rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white no-underline transition-opacity hover:opacity-95"
-            >
-              {tLanding("nav.register")}
-            </Link>
             <QuickExitButton />
           </div>
         </div>
@@ -139,11 +165,9 @@ function LoginContent() {
 
         {/* Step 1: Three Initial Choices */}
         <div className="mt-9 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {/* 1. Little Learners */}
-          <button
-            type="button"
-            onClick={() => handleSelectPath("child")}
-            className={`group flex flex-col justify-between rounded-[22px] border bg-white p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#7a2e7e] hover:shadow-[0_10px_24px_rgba(122,46,126,0.12)] ${pathParam === "child" ? "border-[#7a2e7e] ring-2 ring-[#7a2e7e]/20" : "border-[#ead8e8]"
+          {/* 1. Little Learners (Girls' & Boys' Learning Paths) */}
+          <div
+            className={`flex flex-col justify-between rounded-[22px] border bg-white p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:border-[#7a2e7e] hover:shadow-[0_10px_24px_rgba(122,46,126,0.12)] ${pathParam === "child" ? "border-[#7a2e7e] ring-2 ring-[#7a2e7e]/20" : "border-[#ead8e8]"
               }`}
           >
             <div>
@@ -162,20 +186,34 @@ function LoginContent() {
                   Ages 5–10
                 </span>
               </div>
-              <h2 className="text-xl font-bold text-[#2b1a2e] group-hover:text-[#7a2e7e]">
+              <h2 className="text-xl font-bold text-[#2b1a2e]">
                 Little Learners
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-[#6a566d]">
-                Enters the Family Club storybook experience: Level 1–3 safety stories, picture
-                quizzes, Safe Helpers, and read-aloud narration.
+                Enters the Family Club storybook experience directly: Level 1–3 safety stories,
+                picture quizzes, Safe Helpers, and read-aloud narration.
               </p>
             </div>
 
-            <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#7a2e7e]">
-              <span>Enter Little Learners</span>
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => handleSelectPath("child", null, "girls")}
+                className="inline-flex w-full items-center justify-between rounded-xl border border-[#7a2e7e]/35 bg-[#f6e9f4] px-3.5 py-2 text-xs sm:text-sm font-bold text-[#7a2e7e] transition-colors hover:bg-[#7a2e7e] hover:text-white"
+              >
+                <span>{ui.girlsPathTitle}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectPath("child", null, "boys")}
+                className="inline-flex w-full items-center justify-between rounded-xl border border-[#0e7c86]/35 bg-[#e0f3f4] px-3.5 py-2 text-xs sm:text-sm font-bold text-[#0e7c86] transition-colors hover:bg-[#0e7c86] hover:text-white"
+              >
+                <span>{ui.boysPathTitle}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" />
+              </button>
             </div>
-          </button>
+          </div>
 
           {/* 2. Know Your Rights */}
           <button
@@ -210,7 +248,7 @@ function LoginContent() {
             </div>
 
             <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#7a2e7e]">
-              <span>Enter Know Your Rights</span>
+              <span>Enter Teen Learning Space</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </div>
           </button>
@@ -220,8 +258,17 @@ function LoginContent() {
             type="button"
             aria-expanded={adultsExpanded}
             onClick={() => {
-              if (childSessionLocked || teenSessionLocked) {
-                setPendingPath("expand-adults");
+              const kind = evaluateExperienceSwitch({
+                sessionActive,
+                currentAgeGroup: ageGroup,
+                currentChildPath: childPath,
+                currentAdultTrack: adultTrack,
+                childSessionLocked,
+                teenSessionLocked,
+                targetAgeGroup: "adult",
+              });
+              if (kind !== "none") {
+                setPendingPath({ group: "expand-adults", kind });
                 return;
               }
               setAdultsExpanded(true);
@@ -373,27 +420,27 @@ function LoginContent() {
         </div>
       </main>
 
-      <GrownUpCheckModal
+      <ExperienceSwitchDialog
         open={pendingPath !== null}
+        kind={pendingPath?.kind ?? "confirm-switch"}
         targetLabel={
-          pendingPath === "expand-adults"
+          pendingPath?.group === "expand-adults"
             ? `${AGE_CONFIGS.adult.label} (${AGE_CONFIGS.adult.ageRange})`
             : pendingPath
             ? `${AGE_CONFIGS[pendingPath.group].label} (${AGE_CONFIGS[pendingPath.group].ageRange})`
             : ""
         }
         onCancel={() => setPendingPath(null)}
-        onVerified={() => {
+        onConfirm={() => {
           if (!pendingPath) return;
           const next = pendingPath;
           setPendingPath(null);
-          unlockChildSession();
-          unlockTeenSession();
-          if (next === "expand-adults") {
+          endSession("switched");
+          if (next.group === "expand-adults") {
             setAdultsExpanded(true);
             return;
           }
-          enterLearningPath(next.group, next.track);
+          enterLearningPath(next.group, next.track, next.childPath);
           router.push("/dashboard");
         }}
       />
@@ -406,7 +453,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#fdf8fc] text-sm text-[#6a566d]">
-          Loading እሷስ login...
+          Loading እሷስ experience selection...
         </div>
       }
     >

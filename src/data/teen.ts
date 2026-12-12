@@ -61,9 +61,9 @@ function organizeTeenLessons(lessons: LessonItem[]): LessonItem[] {
 export const teenProfileData: AgeGroupProfile = {
   ageGroup: "teen",
   ageRangeLabel: "Ages 11–17",
-  displayName: "Alex T.",
-  learnerFirstName: "Alex",
-  avatarInitials: "AT",
+  displayName: "Youth Learner",
+  learnerFirstName: "Learner",
+  avatarInitials: "YL",
   level: 4,
   levelTitle: "Boundary Builder",
   xpTotal: 640,

@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
   Lock,
@@ -28,12 +29,21 @@ import safetySunriseImg from "@assets/image copy 5.png";
 import { useTranslations } from "next-intl";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { LOCALE_OPTIONS } from "@/lib/i18n";
+import { getUiDictionary } from "@/data/translations/ui";
+import {
+  AnonymousExperienceChoice,
+  evaluateExperienceSwitch,
+  getExperienceTarget,
+  SwitchConfirmationKind,
+} from "@/lib/age-access";
+import { AGE_CONFIGS } from "@/lib/age-config";
 import { LocaleCode } from "@/types/dashboard";
 import { QuickExitButton } from "@/components/landing/QuickExitCover";
+import { ExperienceSwitchDialog } from "@/components/interactive/ExperienceSwitchDialog";
 import { ETHIOPIA_HELP_CENTERS } from "@/data/help-centers";
 
 const LANDING_EMERGENCY_IDS = [
-  "hc-police-911",
+  "hc-police-991",
   "hc-red-cross-907",
   "hc-hiwot-936",
   "hc-ewla-7711",
@@ -46,63 +56,18 @@ interface LearningPathCardData {
   title: string;
   description: string;
   ctaLabel: string;
-  href: string;
   icon: React.ComponentType<{ className?: string }>;
   iconTone: "amber" | "plum" | "teal";
   image: StaticImageData;
   imageAlt: string;
 }
 
-const LEARNING_PATHS: LearningPathCardData[] = [
-  {
-    age: "Ages 5–10",
-    title: "Little Learners",
-    description:
-      "An animated guide, stories, songs and games teach body safety, feelings and who to tell, covering every kind of abuse, for girls and boys.",
-    ctaLabel: "20 lessons",
-    href: "/login?path=child",
-    icon: Heart,
-    iconTone: "amber",
-    image: littleLearnersImg,
-    imageAlt: "Teacher reading a storybook to four young children sitting together",
-  },
-  {
-    age: "Ages 11–18",
-    title: "Know Your Rights",
-    description:
-      "Real stories and choose-your-path scenarios on consent, school life, online safety and Ethiopian law.",
-    ctaLabel: "20 lessons + media safety",
-    href: "/login?path=teen",
-    icon: Scale,
-    iconTone: "plum",
-    image: knowYourRightsImg,
-    imageAlt: "Youth seated around a table with open books and the scales of justice",
-  },
-  {
-    age: "Adults 18+ · unmarried",
-    title: "Campus and Work",
-    description:
-      "Consent, harassment, workplace rights, digital safety and how to report and support others.",
-    ctaLabel: "20 lessons",
-    href: "/login?path=adult-campus",
-    icon: BookOpen,
-    iconTone: "teal",
-    image: campusWorkImg,
-    imageAlt: "Two young adults with a book and a laptop under a graduation cap icon",
-  },
-  {
-    age: "Adults 18+ · married",
-    title: "Home and Family",
-    description:
-      "Healthy marriage, recognising abuse, family rights, parenting and a private safety plan.",
-    ctaLabel: "20 lessons",
-    href: "/login?path=adult-family",
-    icon: Users,
-    iconTone: "plum",
-    image: homeFamilyImg,
-    imageAlt: "Smiling Ethiopian family portrait with parents and children",
-  },
-];
+const PATH_IMAGE_ALTS = [
+  "Teacher reading a storybook to four young children sitting together",
+  "Youth seated around a table with open books and the scales of justice",
+  "Two young adults with a book and a laptop under a graduation cap icon",
+  "Smiling Ethiopian family portrait with parents and children",
+] as const;
 
 function IconBox({
   icon: Icon,
@@ -140,9 +105,66 @@ function TickItem({ children }: { children: React.ReactNode }) {
 }
 
 export default function LandingPage() {
-  const { locale, setLocale } = useSafeSteps();
+  const router = useRouter();
+  const {
+    locale,
+    setLocale,
+    sessionActive,
+    sessionNotice,
+    dismissSessionNotice,
+    ageGroup,
+    childPath,
+    adultTrack,
+    childSessionLocked,
+    teenSessionLocked,
+    enterLearningPath,
+    endSession,
+  } = useSafeSteps();
   const t = useTranslations("landing");
   const tCommon = useTranslations("common");
+  const ui = getUiDictionary(locale).dashboards;
+  const [pendingSwitch, setPendingSwitch] = useState<{
+    choice: AnonymousExperienceChoice;
+    kind: Exclude<SwitchConfirmationKind, "none">;
+  } | null>(null);
+
+  const enterChoiceNow = (choice: AnonymousExperienceChoice) => {
+    const target = getExperienceTarget(choice);
+    enterLearningPath(target.ageGroup, target.adultTrack, target.childPath);
+    router.push("/dashboard");
+  };
+
+  const handleSelectChoice = (choice: AnonymousExperienceChoice) => {
+    const target = getExperienceTarget(choice);
+    const kind = evaluateExperienceSwitch({
+      sessionActive,
+      currentAgeGroup: ageGroup,
+      currentChildPath: childPath,
+      currentAdultTrack: adultTrack,
+      childSessionLocked,
+      teenSessionLocked,
+      targetAgeGroup: target.ageGroup,
+      targetChildPath: target.childPath,
+      targetAdultTrack: target.adultTrack,
+    });
+    if (kind !== "none") {
+      setPendingSwitch({ choice, kind });
+      return;
+    }
+    enterChoiceNow(choice);
+  };
+
+  const pendingChoice = pendingSwitch?.choice ?? null;
+
+  const pendingTarget = pendingChoice ? getExperienceTarget(pendingChoice) : null;
+  const pendingLabel =
+    pendingChoice === "adult-campus"
+      ? `${t("paths.unTitle")} (18+)`
+      : pendingChoice === "adult-family"
+        ? `${t("paths.marTitle")} (18+)`
+        : pendingTarget
+          ? `${AGE_CONFIGS[pendingTarget.ageGroup].label} (${AGE_CONFIGS[pendingTarget.ageGroup].ageRange})`
+          : "";
 
   const emergencyCenters = LANDING_EMERGENCY_IDS.map((id) =>
     ETHIOPIA_HELP_CENTERS.find((center) => center.id === id)
@@ -154,44 +176,40 @@ export default function LandingPage() {
       title: t("paths.kidTitle"),
       description: t("paths.kidDesc"),
       ctaLabel: t("paths.kidCta"),
-      href: "/login?path=child",
       icon: Heart,
       iconTone: "amber",
       image: littleLearnersImg,
-      imageAlt: LEARNING_PATHS[0].imageAlt,
+      imageAlt: PATH_IMAGE_ALTS[0],
     },
     {
       age: t("paths.teenAge"),
       title: t("paths.teenTitle"),
       description: t("paths.teenDesc"),
       ctaLabel: t("paths.teenCta"),
-      href: "/login?path=teen",
       icon: Scale,
       iconTone: "plum",
       image: knowYourRightsImg,
-      imageAlt: LEARNING_PATHS[1].imageAlt,
+      imageAlt: PATH_IMAGE_ALTS[1],
     },
     {
       age: t("paths.unAge"),
       title: t("paths.unTitle"),
       description: t("paths.unDesc"),
       ctaLabel: t("paths.unCta"),
-      href: "/login?path=adult-campus",
       icon: BookOpen,
       iconTone: "teal",
       image: campusWorkImg,
-      imageAlt: LEARNING_PATHS[2].imageAlt,
+      imageAlt: PATH_IMAGE_ALTS[2],
     },
     {
       age: t("paths.marAge"),
       title: t("paths.marTitle"),
       description: t("paths.marDesc"),
       ctaLabel: t("paths.marCta"),
-      href: "/login?path=adult-family",
       icon: Users,
       iconTone: "plum",
       image: homeFamilyImg,
-      imageAlt: LEARNING_PATHS[3].imageAlt,
+      imageAlt: PATH_IMAGE_ALTS[3],
     },
   ];
 
@@ -276,18 +294,12 @@ export default function LandingPage() {
                 ))}
               </select>
 
-              <Link
-                href="/register"
-                className="inline-flex items-center rounded-xl border border-[#ead8e8] bg-white px-3.5 py-2 text-sm font-semibold text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
-              >
-                {t("nav.register")}
-              </Link>
-              <Link
-                href="/login"
+              <a
+                href="#paths"
                 className="inline-flex items-center rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-4 py-2 text-[0.95rem] font-semibold text-white no-underline transition-opacity hover:opacity-95 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300]"
               >
                 {tCommon("quickStart")}
-              </Link>
+              </a>
               <QuickExitButton />
             </div>
           </div>
@@ -315,12 +327,12 @@ export default function LandingPage() {
               </p>
 
               <div className="mb-2.5 mt-6 flex flex-wrap gap-3">
-                <Link
-                  href="/login"
+                <a
+                  href="#paths"
                   className="inline-block rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-6 py-3.5 text-[1.05rem] font-semibold text-white no-underline transition-opacity hover:opacity-95"
                 >
                   {t("hero.ctaPrimary")}
-                </Link>
+                </a>
                 <a
                   href="#safety"
                   className="inline-block rounded-xl border border-[#ead8e8] bg-white px-6 py-3.5 text-[1.05rem] font-medium text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
@@ -380,6 +392,29 @@ export default function LandingPage() {
         {/* Four Learning Paths */}
         <section id="paths" className="scroll-mt-20 py-16">
           <div className="mx-auto max-w-[1120px] px-5 text-center">
+            {sessionNotice === "expired" && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mx-auto mb-6 flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d6b9d5] bg-[#f6e9f4] px-4 py-3 text-left text-sm text-[#2b1a2e]"
+              >
+                <div className="space-y-0.5">
+                  <p className="font-semibold text-[#7a2e7e]">
+                    Your previous learning session ended due to inactivity
+                  </p>
+                  <p className="text-xs leading-relaxed text-[#6a566d]">
+                    Any saved learning space or Private Vault on this device stays stored until you choose to open it again. Select an experience below when you are ready.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={dismissSessionNotice}
+                  className="shrink-0 rounded-lg border border-[#d6b9d5] bg-white px-3 py-1.5 text-xs font-semibold text-[#7a2e7e] hover:bg-[#f1dff0]"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
             <span className="inline-block rounded-full bg-[#f1dff0] px-3.5 py-1 text-[0.85rem] font-semibold text-[#7a2e7e]">
               {t("paths.pill")}
             </span>
@@ -391,36 +426,77 @@ export default function LandingPage() {
             </p>
 
             <div className="mt-8 grid grid-cols-1 gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
-              {translatedPaths.map((path) => (
-                <div
-                  key={path.title}
-                  className="flex flex-col justify-between rounded-[20px] border border-[#ead8e8] bg-white p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(122,46,126,0.12)]"
-                >
-                  <div>
-                    <div className="mb-4 overflow-hidden rounded-2xl border border-[#ead8e8] bg-[#fdf8fc]">
-                      <Image
-                        src={path.image}
-                        alt={path.imageAlt}
-                        className="aspect-[4/3] w-full object-cover"
-                      />
-                    </div>
-                    <IconBox icon={path.icon} tone={path.iconTone} />
-                    <div className="text-[0.8rem] font-bold uppercase tracking-[0.06em] text-[#0e7c86]">
-                      {path.age}
-                    </div>
-                    <h3 className="mt-1 text-[1.2rem] font-bold text-[#2b1a2e]">{path.title}</h3>
-                    <p className="mb-4 mt-1.5 text-[0.96rem] leading-relaxed text-[#6a566d]">
-                      {path.description}
-                    </p>
-                  </div>
-                  <Link
-                    href={path.href}
-                    className="inline-block w-fit rounded-xl border border-[#ead8e8] bg-white px-4 py-2 text-[0.92rem] font-semibold text-[#2b1a2e] no-underline transition-colors hover:border-[#7a2e7e] hover:bg-[#f1dff0]/60"
+              {translatedPaths.map((path, idx) => {
+                const isChildCard = idx === 0;
+                const choiceForCard: AnonymousExperienceChoice =
+                  idx === 1
+                    ? "teen"
+                    : idx === 2
+                      ? "adult-campus"
+                      : "adult-family";
+                const directActionLabel =
+                  idx === 1
+                    ? "Teen Learning Space"
+                    : idx === 2
+                      ? t("paths.unTitle")
+                      : t("paths.marTitle");
+
+                return (
+                  <div
+                    key={path.title}
+                    className="flex flex-col justify-between rounded-[20px] border border-[#ead8e8] bg-white p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(122,46,126,0.12)]"
                   >
-                    {path.ctaLabel}
-                  </Link>
-                </div>
-              ))}
+                    <div>
+                      <div className="mb-4 overflow-hidden rounded-2xl border border-[#ead8e8] bg-[#fdf8fc]">
+                        <Image
+                          src={path.image}
+                          alt={path.imageAlt}
+                          className="aspect-[4/3] w-full object-cover"
+                        />
+                      </div>
+                      <IconBox icon={path.icon} tone={path.iconTone} />
+                      <div className="text-[0.8rem] font-bold uppercase tracking-[0.06em] text-[#0e7c86]">
+                        {path.age}
+                      </div>
+                      <h3 className="mt-1 text-[1.2rem] font-bold text-[#2b1a2e]">{path.title}</h3>
+                      <p className="mb-3 mt-1.5 text-[0.96rem] leading-relaxed text-[#6a566d]">
+                        {path.description}
+                      </p>
+                      <p className="mb-4 text-xs font-semibold text-[#6a566d]">{path.ctaLabel}</p>
+                    </div>
+
+                    {isChildCard ? (
+                      <div className="flex flex-col gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectChoice("child-girls")}
+                          className="inline-flex w-full items-center justify-between rounded-xl border border-[#7a2e7e]/35 bg-[#f6e9f4] px-3.5 py-2 text-[0.9rem] font-semibold text-[#7a2e7e] transition-colors hover:bg-[#7a2e7e] hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300]"
+                        >
+                          <span>{ui.girlsPathTitle}</span>
+                          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectChoice("child-boys")}
+                          className="inline-flex w-full items-center justify-between rounded-xl border border-[#0e7c86]/35 bg-[#e0f3f4] px-3.5 py-2 text-[0.9rem] font-semibold text-[#0e7c86] transition-colors hover:bg-[#0e7c86] hover:text-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300]"
+                        >
+                          <span>{ui.boysPathTitle}</span>
+                          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectChoice(choiceForCard)}
+                        className="inline-flex w-full items-center justify-between rounded-xl border border-[#ead8e8] bg-white px-4 py-2.5 text-[0.92rem] font-semibold text-[#2b1a2e] transition-colors hover:border-[#7a2e7e] hover:bg-[#f1dff0]/60 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300]"
+                      >
+                        <span>{directActionLabel}</span>
+                        <ArrowRight className="h-4 w-4 shrink-0 text-[#7a2e7e]" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -553,11 +629,10 @@ export default function LandingPage() {
                   key={opt.code}
                   type="button"
                   onClick={() => setLocale(opt.code)}
-                  className={`rounded-full border px-5 py-2 text-[0.95rem] font-semibold transition-colors ${
-                    locale === opt.code
+                  className={`rounded-full border px-5 py-2 text-[0.95rem] font-semibold transition-colors ${locale === opt.code
                       ? "border-[#7a2e7e] bg-[#7a2e7e] text-white"
                       : "border-[#ead8e8] bg-white text-[#2b1a2e] hover:border-[#7a2e7e]"
-                  }`}
+                    }`}
                 >
                   {opt.nativeName}
                 </button>
@@ -650,12 +725,12 @@ export default function LandingPage() {
             <p className="mx-auto mb-5 mt-2 max-w-[34em] text-[1.05rem] opacity-95">
               {t("finalCta.subtitle")}
             </p>
-            <Link
-              href="/login"
+            <a
+              href="#paths"
               className="inline-block rounded-xl bg-white px-7 py-3.5 text-[1.05rem] font-bold text-[#7a2e7e] no-underline transition-opacity hover:opacity-95"
             >
               {t("finalCta.button")}
-            </Link>
+            </a>
           </div>
         </section>
       </main>
@@ -708,6 +783,20 @@ export default function LandingPage() {
           </p>
         </div>
       </footer>
+
+      <ExperienceSwitchDialog
+        open={pendingSwitch !== null}
+        kind={pendingSwitch?.kind ?? "confirm-switch"}
+        targetLabel={pendingLabel}
+        onCancel={() => setPendingSwitch(null)}
+        onConfirm={() => {
+          if (!pendingSwitch) return;
+          const next = pendingSwitch.choice;
+          setPendingSwitch(null);
+          endSession("switched");
+          enterChoiceNow(next);
+        }}
+      />
     </div>
   );
 }

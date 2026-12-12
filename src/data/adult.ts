@@ -92,9 +92,9 @@ export function organizeAdultLessonsForTrack(
 export const adultProfileData: AgeGroupProfile = {
   ageGroup: "adult",
   ageRangeLabel: "Ages 18+",
-  displayName: "Samira H.",
-  learnerFirstName: "Samira",
-  avatarInitials: "SH",
+  displayName: "Adult Learner",
+  learnerFirstName: "Learner",
+  avatarInitials: "AL",
   level: 6,
   levelTitle: "Community Advocate",
   xpTotal: 1120,

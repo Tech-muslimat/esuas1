@@ -441,17 +441,7 @@ export const CHILD_STORYBOOKS: ChildStorybook[] = [
         keyLesson: "Tell a safe adult immediately even if you escaped—your report protects other kids too.",
         illustrationType: "support",
       },
-      {
-        pageNumber: 5,
-        chapterTitle: "Chapter 5: Remembering Helpline 936",
-        paragraphs: [
-          "That evening, Mother checked that both twins knew how to reach help even if she and Father were away at work. Together they repeated the toll-free numbers written inside the kitchen cupboard: 936 for Hiwot Ethiopia Child Helpline, and 911 for Police Emergency & Child Protection Units.",
-          "'You do not need airtime or money to dial 936 or 911,' Mother reminded them. 'Trained helpers answer in your language and connect children to safe adults.'",
-          "On Sunday afternoon, Grandmother finally opened her woven scarf, and everyone cheered—happy that safe surprises bring joy, while unsafe secrets never stay hidden.",
-        ],
-        keyLesson: "Remember Ethiopia's toll-free numbers: 936 (Child Helpline) and 911 (Emergency).",
-        illustrationType: "rights",
-      },
+
     ],
   },
   {

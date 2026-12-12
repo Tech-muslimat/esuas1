@@ -60,14 +60,14 @@
     "parentEducator": "ወላጅ እና አስተማሪ",
     "moderator": "አወያይ",
     "admin": "አስተዳዳሪ",
-    "logout": "ውጣ"
+    "logout": "ልምድ ቀይር"
   },
   "topnav": {
     "greetingPrefix": "እንደምን አደሩ",
     "accessibilityCenter": "የተደራሽነት ማዕከል",
     "openMenu": "የአሰሳ ምናሌን ክፈት",
     "openProfile": "የመገለጫ ምናሌን ክፈት",
-    "switchProfile": "መገለጫ ቀይር / ውጣ",
+    "switchProfile": "ልምድ ቀይር",
     "statusOnline": "መስመር ላይ ቅድመ እይታ",
     "statusOffline": "ከመስመር ውጭ ዝግጁ"
   },
@@ -203,7 +203,7 @@
     }
   },
   "auth": {
-    "demoBadge": "የግል ሙከራ መግቢያ · የይለፍ ቃል አያስፈልግም",
+    "demoBadge": "ስም-አልባ መግቢያ · መለያ አያስፈልግም",
     "loginTitle": "የትምህርት መንገድዎን ይምረጡ",
     "loginSubtitle": "ወደ SafeSteps ለመግባት የእድሜ ቡድን ይምረጡ። እድገትዎ እና የቋንቋ ምርጫዎ በዚህ መሳሪያ ላይ ይቀመጣሉ።",
     "enterPath": "ወደ መንገዱ ግባ",

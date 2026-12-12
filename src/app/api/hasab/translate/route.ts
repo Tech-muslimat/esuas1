@@ -7,11 +7,16 @@ interface TranslateRequestBody {
   texts?: string[];
   sourceLanguage?: SupportedLanguage;
   targetLanguage?: SupportedLanguage;
+  cacheStatic?: boolean;
 }
 
 function isValidLanguage(lang: unknown): lang is SupportedLanguage {
   return typeof lang === "string" && SUPPORTED_LANGUAGES.includes(lang as SupportedLanguage);
 }
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store",
+};
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,23 +30,32 @@ export async function POST(req: NextRequest) {
       : "English";
 
     if (texts.length === 0) {
-      return NextResponse.json({ translations: [], translatedByHasab: false });
+      return NextResponse.json(
+        { translations: [], translatedByHasab: false },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     const { configured } = getHasabConfig();
     if (!configured || sourceLanguage === targetLanguage) {
-      return NextResponse.json({
-        translations: texts,
-        translatedByHasab: false,
-      });
+      return NextResponse.json(
+        {
+          translations: texts,
+          translatedByHasab: false,
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     const capped = texts.slice(0, 10);
+    const allowCache = body.cacheStatic === true;
     const translations = await Promise.all(
       capped.map(async (item) => {
         if (!item?.trim()) return item ?? "";
         try {
-          const res = await translateWithHasab(item, sourceLanguage, targetLanguage);
+          const res = await translateWithHasab(item, sourceLanguage, targetLanguage, {
+            cacheResult: allowCache,
+          });
           return res.translatedText;
         } catch {
           return item;
@@ -49,14 +63,17 @@ export async function POST(req: NextRequest) {
       })
     );
 
-    return NextResponse.json({
-      translations,
-      translatedByHasab: true,
-    });
-  } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Translation failed." },
-      { status: 500 }
+      {
+        translations,
+        translatedByHasab: true,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Translation service unavailable." },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

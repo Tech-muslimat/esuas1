@@ -111,7 +111,8 @@ function extractTranscriptionText(payload: unknown): string | null {
 export async function translateWithHasab(
   text: string,
   sourceLanguage: SupportedLanguage,
-  targetLanguage: SupportedLanguage
+  targetLanguage: SupportedLanguage,
+  options?: { cacheResult?: boolean }
 ): Promise<{ translatedText: string; cached: boolean }> {
   const trimmed = text.trim();
   if (!trimmed || sourceLanguage === targetLanguage) {
@@ -123,12 +124,15 @@ export async function translateWithHasab(
     throw new Error("HASAB_API_KEY is not configured.");
   }
 
+  const allowCache = options?.cacheResult === true;
   const sourceIso3 = HASAB_LANGUAGE_MAP[sourceLanguage].iso3;
   const targetIso3 = HASAB_LANGUAGE_MAP[targetLanguage].iso3;
   const cacheKey = getCacheKey(trimmed, sourceIso3, targetIso3);
-  const cached = translationCache.get(cacheKey);
-  if (cached) {
-    return { translatedText: cached, cached: true };
+  if (allowCache) {
+    const cached = translationCache.get(cacheKey);
+    if (cached) {
+      return { translatedText: cached, cached: true };
+    }
   }
 
   const response = await fetch(`${baseUrl}/translate`, {
@@ -147,19 +151,16 @@ export async function translateWithHasab(
   });
 
   if (!response.ok) {
-    const errText = await response.text().catch(() => "");
     if (response.status === 401) {
       throw new Error("Hasab API key is invalid or unauthorized (401).");
     }
     if (response.status === 402) {
-      throw new Error(
-        "Hasab AI token balance is empty (402). Top up tokens in your Hasab dashboard."
-      );
+      throw new Error("Hasab AI token balance is empty (402).");
     }
     if (response.status === 429) {
-      throw new Error("Hasab AI rate limit reached (429). Please try again shortly.");
+      throw new Error("Hasab AI rate limit reached (429).");
     }
-    throw new Error(`Hasab translate failed (${response.status}): ${errText.slice(0, 200)}`);
+    throw new Error(`Hasab translate failed (HTTP ${response.status}).`);
   }
 
   const json = await response.json();
@@ -168,7 +169,9 @@ export async function translateWithHasab(
     throw new Error("Hasab translate returned an unexpected payload shape.");
   }
 
-  setBoundedCache(cacheKey, translatedText);
+  if (allowCache) {
+    setBoundedCache(cacheKey, translatedText);
+  }
   return { translatedText, cached: false };
 }
 
@@ -204,11 +207,10 @@ export async function synthesizeWithHasab(
   });
 
   if (!response.ok) {
-    const errText = await response.text().catch(() => "");
     if (response.status === 402) {
       throw new Error("Hasab AI token balance is empty (402).");
     }
-    throw new Error(`Hasab TTS failed (${response.status}): ${errText.slice(0, 200)}`);
+    throw new Error(`Hasab TTS failed (HTTP ${response.status}).`);
   }
 
   const contentType = response.headers.get("content-type") || "audio/wav";
@@ -252,7 +254,6 @@ export async function transcribeWithHasab(
   });
 
   if (!response.ok) {
-    const errText = await response.text().catch(() => "");
     if (response.status === 401) {
       throw new Error("Hasab API key is invalid or unauthorized (401).");
     }
@@ -264,7 +265,7 @@ export async function transcribeWithHasab(
         "Hasab could not process the recorded audio (422). Please speak clearly for at least 1 second and try again."
       );
     }
-    throw new Error(`Hasab STT failed (${response.status}): ${errText.slice(0, 200)}`);
+    throw new Error(`Hasab STT failed (HTTP ${response.status}).`);
   }
 
   const json = await response.json();

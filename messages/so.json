@@ -60,14 +60,14 @@
     "parentEducator": "Waalidka iyo Baraha",
     "moderator": "Kormeeraha",
     "admin": "Maamulka",
-    "logout": "Ka bax"
+    "logout": "Beddel Khibradda"
   },
   "topnav": {
     "greetingPrefix": "Subax wanaagsan",
     "accessibilityCenter": "Xarunta Helitaanka",
     "openMenu": "Fur liiska hagidda",
     "openProfile": "Fur liiska astaanta",
-    "switchProfile": "Beddel / Ka bax",
+    "switchProfile": "Beddel khibradda",
     "statusOnline": "Horudhac Khadka",
     "statusOffline": "Diyaar u ah Khad La'aan"
   },
@@ -203,7 +203,7 @@
     }
   },
   "auth": {
-    "demoBadge": "Galitaanka Tijaabada · Eray-sir Looma Baahna",
+    "demoBadge": "Galitaan Qarsoodi ah · Akoon Looma Baahna",
     "loginTitle": "Dooro jidkaaga waxbarasho",
     "loginSubtitle": "Dooro kooxda da'da si aad u gasho SafeSteps. Horumarkaaga iyo luuqaddaadu waxay ku kaydsanaanayaan aaladdan.",
     "enterPath": "Gal jidka",

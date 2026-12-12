@@ -2,7 +2,7 @@ import { SupportResource } from "@/types/dashboard";
 
 export const ETHIOPIA_HELP_CENTERS: SupportResource[] = [
   {
-    id: "hc-police-911",
+    id: "hc-police-991",
     name: "Police Emergency & Women/Child Protection Units",
     role: "Emergency / Law Enforcement",
     category: "Emergency",
@@ -10,8 +10,8 @@ export const ETHIOPIA_HELP_CENTERS: SupportResource[] = [
     description:
       "Immediate emergency response, private reporting desks, and case investigation.",
     contactLabel:
-      "911 (Toll-Free) • Addis Ababa: +251 11 155 9122 • Federal: +251 11 551 2744",
-    phoneNumbers: ["911", "+251111559122", "+251115512744"],
+      "991 (Toll-Free)  • Federal: +251 11 551 2744",
+    phoneNumbers: ["991", "+251115512744"],
     availability: "24/7 Emergency",
   },
   {
@@ -26,18 +26,7 @@ export const ETHIOPIA_HELP_CENTERS: SupportResource[] = [
     phoneNumbers: ["907"],
     availability: "24/7",
   },
-  {
-    id: "hc-hiwot-936",
-    name: "Hiwot Ethiopia Child Helpline",
-    role: "Child & Youth Protection",
-    category: "Child & Youth",
-    location: "Nationwide",
-    description:
-      "Free protection helpline and referrals for children and youth facing abuse or exploitation.",
-    contactLabel: "936 (Toll-Free)",
-    phoneNumbers: ["936"],
-    availability: "Toll-Free Helpline",
-  },
+
   {
     id: "hc-ecfa-child",
     name: "ECFA Child Helpline",
@@ -97,30 +86,8 @@ export const ETHIOPIA_HELP_CENTERS: SupportResource[] = [
     phoneNumbers: ["7711", "+251115508783"],
     availability: "Hotline & Regional Branches",
   },
-  {
-    id: "hc-gandhi-onestop",
-    name: "Gandhi Memorial Hospital One-Stop Center",
-    role: "Hospital One-Stop Center",
-    category: "Hospital One-Stop",
-    location: "Addis Ababa (Kirkos Sub-City)",
-    description:
-      "Integrated emergency medical care (PEP/EC), forensic medical certificates, counseling, and police coordination.",
-    contactLabel: "+251 91 072 1145 • +251 91 972 1145",
-    phoneNumbers: ["+251910721145", "+251919721145"],
-    availability: "Emergency & Integrated Care",
-  },
-  {
-    id: "hc-menelik-tirunesh",
-    name: "Menelik II & Tirunesh Beijing One-Stop Centers",
-    role: "Hospital One-Stop Centers",
-    category: "Hospital One-Stop",
-    location: "Addis Ababa (Yeka & Akaki Kaliti)",
-    description:
-      "Integrated medical exam, forensic documentation, psychological first aid, and legal/police linkage.",
-    contactLabel: "Tirunesh Beijing: +251 11 434 4217 (General line)",
-    phoneNumbers: ["+251114344217"],
-    availability: "Hospital Intake",
-  },
+
+
   {
     id: "hc-regional-onestop",
     name: "Regional Hospital One-Stop Centers",
@@ -133,19 +100,7 @@ export const ETHIOPIA_HELP_CENTERS: SupportResource[] = [
     contactLabel: "Via regional referral hospital emergency intake",
     availability: "Regional Referral Hospitals",
   },
-  {
-    id: "hc-awsad",
-    name: "AWSAD (Association for Women's Sanctuary and Development)",
-    role: "Safe Shelter & Rehabilitation",
-    category: "Safe Shelter",
-    location:
-      "Addis Ababa, Adama, Hawassa, Dessie, Debre Birhan, Woldia, Semera",
-    description:
-      "Confidential safe houses, trauma counseling, childcare, legal referrals, and vocational/skills training.",
-    contactLabel: "+251 11 667 2290 • +251 91 199 8619",
-    phoneNumbers: ["+251116672290", "+251911998619"],
-    availability: "Confidential Safe Houses",
-  },
+
   {
     id: "hc-enws",
     name: "Ethiopian Network of Women Shelters (ENWS)",
@@ -200,30 +155,8 @@ export const ETHIOPIA_HELP_CENTERS: SupportResource[] = [
     contactLabel: "Via sebez.org / partner referrals",
     availability: "Free Therapy & Referrals",
   },
-  {
-    id: "hc-gambella-7999",
-    name: "Gambella GBV Hotline",
-    role: "Regional GBV Helpline",
-    category: "Regional & Refugee",
-    location: "Gambella Region",
-    description:
-      "Confidential GBV counseling linked directly to the Gambella One-Stop Center.",
-    contactLabel: "7999 (Toll-Free, 24/7)",
-    phoneNumbers: ["7999"],
-    availability: "24/7",
-  },
-  {
-    id: "hc-unhcr",
-    name: "UNHCR Ethiopia Call Center",
-    role: "Refugee & Asylum Protection",
-    category: "Regional & Refugee",
-    location: "Addis Ababa & Refugee Camps",
-    description:
-      "Free legal counseling, petition drafting, and GBV protection referrals for refugees and asylum seekers.",
-    contactLabel: "+251 90 501 2823 (Mon–Fri)",
-    phoneNumbers: ["+251905012823"],
-    availability: "Mon–Fri",
-  },
+
+
   {
     id: "hc-mowsa",
     name: "Ministry of Women & Social Affairs (MoWSA) / Regional Bureaus",

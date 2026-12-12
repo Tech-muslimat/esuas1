@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
@@ -10,6 +11,7 @@ import {
   Clock,
   Headphones,
   Loader2,
+  ShieldCheck,
   Sparkles,
   Square,
   Type,
@@ -22,72 +24,62 @@ import {
 } from "@/data/child-storybooks";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { speakTutorText, stopSpeaking } from "@/lib/speech";
+import {
+  buildStorybookNarrationText,
+  canUseBrowserFallbackForLanguage,
+  getHasabTtsUnavailableMessage,
+  resolveStorybookPlaybackPlan,
+  STORYBOOK_TTS_CONSENT_DISCLOSURE,
+  StorybookConsentChoice,
+} from "@/lib/storybook-narration";
 import { ChildPathIcon, LessonIllustration } from "../Illustrations";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 
-type BookProgressMap = Record<string, { lastPage: number; completed: boolean }>;
-
-const STORAGE_KEY_PREFIX = "eswas-child-storybooks-v1";
-
-function getProgressStorageKey(childId?: string | null) {
-  return `${STORAGE_KEY_PREFIX}:${childId || "default"}`;
-}
-
-function readStoredProgress(key: string): BookProgressMap {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as BookProgressMap;
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-}
-
 export function ChildStorybooksLibrary() {
-  const { accessibility, activeChild, isOnline, profile } = useSafeSteps();
-  const childStorageKey = getProgressStorageKey(activeChild?.id ?? profile.learnerFirstName);
+  const {
+    accessibility,
+    activeSpace,
+    childPath,
+    isOnline,
+    activeChildStorybookProgress: progressMap,
+    updateChildStorybookProgress,
+  } = useSafeSteps();
+  const spaceScopeKey =
+    activeSpace?.id ?? (childPath ? `guest-${childPath}` : "guest-shared");
 
   const [filter, setFilter] = useState<"all" | StorybookSection>("all");
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
-  const [progressMap, setProgressMap] = useState<BookProgressMap>({});
   const [largeText, setLargeText] = useState(false);
 
-  // Hasab AI read-aloud & translation state
+  // Hasab AI read-aloud & translation state (consent & cache stay in-memory only)
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isPreparingAudio, setIsPreparingAudio] = useState(false);
   const [autoRead, setAutoRead] = useState(false);
   const [voiceSource, setVoiceSource] = useState<"hasab" | "browser" | null>(null);
+  const [ttsNotice, setTtsNotice] = useState<string | null>(null);
+  const [consentChoice, setConsentChoice] =
+    useState<StorybookConsentChoice>("undecided");
+  const [consentDialogOpen, setConsentDialogOpen] = useState(false);
   const [translationCache, setTranslationCache] = useState<
     Record<string, { chapterTitle: string; paragraphs: string[]; keyLesson: string }>
   >({});
   const [isTranslating, setIsTranslating] = useState(false);
 
   const playbackSessionRef = useRef(0);
+  const translateControllerRef = useRef<AbortController | null>(null);
   const autoReadRef = useRef(autoRead);
   autoReadRef.current = autoRead;
-
-  useEffect(() => {
-    setProgressMap(readStoredProgress(childStorageKey));
-  }, [childStorageKey]);
-
-  const persistProgress = useCallback(
-    (next: BookProgressMap) => {
-      setProgressMap(next);
-      if (typeof window === "undefined") return;
-      try {
-        window.localStorage.setItem(childStorageKey, JSON.stringify(next));
-      } catch {
-        // Ignore storage quota errors
-      }
-    },
-    [childStorageKey]
-  );
 
   const selectedBook = useMemo<ChildStorybook | null>(
     () => CHILD_STORYBOOKS.find((b) => b.id === selectedBookId) ?? null,
@@ -98,34 +90,49 @@ export function ChildStorybooksLibrary() {
 
   const stopAudio = useCallback(() => {
     playbackSessionRef.current += 1;
+    if (translateControllerRef.current) {
+      translateControllerRef.current.abort();
+      translateControllerRef.current = null;
+    }
     stopSpeaking();
     setIsSpeaking(false);
     setIsPreparingAudio(false);
+    setVoiceSource(null);
   }, []);
+
+  // Reset reader UI state if the active space is switched, deleted, or returned to guest
+  useEffect(() => {
+    stopAudio();
+    setAutoRead(false);
+    setTtsNotice(null);
+    setConsentDialogOpen(false);
+    setSelectedBookId(null);
+    setPageIndex(0);
+  }, [spaceScopeKey, stopAudio]);
 
   useEffect(() => {
     return () => {
+      if (translateControllerRef.current) {
+        translateControllerRef.current.abort();
+        translateControllerRef.current = null;
+      }
       stopSpeaking();
     };
   }, []);
 
-  // Save page progress when opening or turning pages
+  // Stop active audio and clear transient alerts whenever language changes
+  useEffect(() => {
+    stopAudio();
+    setAutoRead(false);
+    setTtsNotice(null);
+    setConsentDialogOpen(false);
+  }, [accessibility.language, stopAudio]);
+
+  // Save page progress in the active learning space (or temporary guest session memory)
   useEffect(() => {
     if (!selectedBook) return;
-    const prev = progressMap[selectedBook.id];
-    const isLast = pageIndex >= selectedBook.pages.length - 1;
-    const nextCompleted = Boolean(prev?.completed) || isLast;
-    const nextLastPage = Math.max(prev?.lastPage ?? 0, pageIndex);
-    if (prev && prev.lastPage === nextLastPage && prev.completed === nextCompleted) return;
-
-    persistProgress({
-      ...progressMap,
-      [selectedBook.id]: {
-        lastPage: nextLastPage,
-        completed: nextCompleted,
-      },
-    });
-  }, [pageIndex, persistProgress, progressMap, selectedBook]);
+    updateChildStorybookProgress(selectedBook.id, pageIndex, selectedBook.pages.length);
+  }, [pageIndex, selectedBook, updateChildStorybookProgress]);
 
   // Translate active page via Hasab AI when language !== English and online
   const pageCacheKey =
@@ -139,12 +146,15 @@ export function ChildStorybooksLibrary() {
     if (accessibility.language === "English" || !isOnline) return;
     if (cachedTranslation) return;
 
+    const controller = new AbortController();
     let cancelled = false;
     setIsTranslating(true);
+    setTtsNotice(null);
 
     fetch("/api/hasab/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
       body: JSON.stringify({
         texts: [activePage.chapterTitle, activePage.keyLesson, ...activePage.paragraphs],
         sourceLanguage: "English",
@@ -153,7 +163,14 @@ export function ChildStorybooksLibrary() {
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { translations?: string[]; translatedByHasab?: boolean } | null) => {
-        if (cancelled || !data?.translations || data.translations.length < 2) return;
+        if (
+          cancelled ||
+          !data?.translatedByHasab ||
+          !data?.translations ||
+          data.translations.length < 2
+        ) {
+          return;
+        }
         const [translatedChapter, translatedLesson, ...translatedParas] = data.translations;
         setTranslationCache((prev) => ({
           ...prev,
@@ -165,7 +182,7 @@ export function ChildStorybooksLibrary() {
         }));
       })
       .catch(() => {
-        // Fallback silently to English text
+        // Fallback silently to English text on screen when offline/aborted
       })
       .finally(() => {
         if (!cancelled) setIsTranslating(false);
@@ -173,6 +190,8 @@ export function ChildStorybooksLibrary() {
 
     return () => {
       cancelled = true;
+      controller.abort();
+      setIsTranslating(false);
     };
   }, [
     isOnline,
@@ -191,45 +210,73 @@ export function ChildStorybooksLibrary() {
     async (
       book: ChildStorybook,
       targetPageIdx: number,
-      overrideText?: { chapter: string; paragraphs: string[]; lesson: string }
+      options?: {
+        overrideText?: { chapter: string; paragraphs: string[]; lesson: string };
+        consentOverride?: StorybookConsentChoice;
+      }
     ) => {
       const page = book.pages[targetPageIdx];
       if (!page) return;
 
+      const targetLanguage = accessibility.language;
+      const effectiveConsent = options?.consentOverride ?? consentChoice;
+
       const sessionId = playbackSessionRef.current + 1;
       playbackSessionRef.current = sessionId;
+      if (translateControllerRef.current) {
+        translateControllerRef.current.abort();
+        translateControllerRef.current = null;
+      }
       stopSpeaking();
-      setIsPreparingAudio(true);
+      setTtsNotice(null);
 
-      let resolved = overrideText;
-      if (!resolved) {
-        const key = `${book.id}:${page.pageNumber}:${accessibility.language}`;
+      let resolved = options?.overrideText;
+      let hasTranslatedContent = targetLanguage === "English";
+
+      if (targetLanguage !== "English") {
+        const key = `${book.id}:${page.pageNumber}:${targetLanguage}`;
         const cached = translationCache[key];
+
         if (cached) {
           resolved = {
             chapter: cached.chapterTitle,
             paragraphs: cached.paragraphs,
             lesson: cached.keyLesson,
           };
-        } else if (accessibility.language !== "English" && isOnline) {
+          hasTranslatedContent = true;
+        } else if (isOnline) {
+          setIsTranslating(true);
+          const controller = new AbortController();
+          translateControllerRef.current = controller;
           try {
             const res = await fetch("/api/hasab/translate", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
+              signal: controller.signal,
               body: JSON.stringify({
                 texts: [page.chapterTitle, page.keyLesson, ...page.paragraphs],
                 sourceLanguage: "English",
-                targetLanguage: accessibility.language,
+                targetLanguage,
               }),
             });
             if (res.ok) {
-              const data = (await res.json()) as { translations?: string[] };
-              if (data.translations && data.translations.length >= 2) {
-                const [translatedChapter, translatedLesson, ...translatedParas] = data.translations;
+              const data = (await res.json()) as {
+                translations?: string[];
+                translatedByHasab?: boolean;
+              };
+              if (
+                data.translatedByHasab &&
+                data.translations &&
+                data.translations.length >= 2
+              ) {
+                const [translatedChapter, translatedLesson, ...translatedParas] =
+                  data.translations;
                 const translated = {
                   chapterTitle: translatedChapter || page.chapterTitle,
                   keyLesson: translatedLesson || page.keyLesson,
-                  paragraphs: page.paragraphs.map((orig, idx) => translatedParas[idx] || orig),
+                  paragraphs: page.paragraphs.map(
+                    (orig, idx) => translatedParas[idx] || orig
+                  ),
                 };
                 setTranslationCache((prev) => ({ ...prev, [key]: translated }));
                 resolved = {
@@ -237,24 +284,64 @@ export function ChildStorybooksLibrary() {
                   paragraphs: translated.paragraphs,
                   lesson: translated.keyLesson,
                 };
+                hasTranslatedContent = true;
               }
             }
           } catch {
-            // Fall back to English text
+            // Translation failed or aborted; handled by playback plan below
+          } finally {
+            if (translateControllerRef.current === controller) {
+              translateControllerRef.current = null;
+            }
+            if (playbackSessionRef.current === sessionId) {
+              setIsTranslating(false);
+            }
           }
         }
       }
 
       if (playbackSessionRef.current !== sessionId) return;
 
-      const bodyJoined = (resolved?.paragraphs ?? page.paragraphs).join(" ");
-      const chapterText = resolved?.chapter ?? page.chapterTitle;
-      const lessonText = resolved?.lesson ?? page.keyLesson;
-      const textToRead = `${chapterText}. ${bodyJoined} Key lesson: ${lessonText}`;
-
-      const source = await speakTutorText(textToRead, {
-        language: accessibility.language,
+      const plan = resolveStorybookPlaybackPlan({
+        language: targetLanguage,
         isOnline,
+        isTranslating: false,
+        hasTranslatedContent,
+        consentChoice: effectiveConsent,
+      });
+
+      if (plan.status === "needs-consent") {
+        setIsPreparingAudio(false);
+        setIsSpeaking(false);
+        setAutoRead(false);
+        setConsentDialogOpen(true);
+        return;
+      }
+
+      if (plan.status !== "ready") {
+        setIsPreparingAudio(false);
+        setIsSpeaking(false);
+        setVoiceSource(null);
+        setAutoRead(false);
+        setTtsNotice(plan.message);
+        return;
+      }
+
+      setIsPreparingAudio(true);
+
+      const textToRead = buildStorybookNarrationText({
+        language: targetLanguage,
+        chapterTitle: resolved?.chapter ?? page.chapterTitle,
+        paragraphs: resolved?.paragraphs ?? page.paragraphs,
+        keyLesson: resolved?.lesson ?? page.keyLesson,
+      });
+
+      const allowBrowserFallback = canUseBrowserFallbackForLanguage(targetLanguage);
+      const source = await speakTutorText(textToRead, {
+        language: targetLanguage,
+        isOnline,
+        allowExternalTts: plan.mode === "hasab",
+        disableBrowserFallback: !allowBrowserFallback,
         speakerName: "Selam",
         onEnd: () => {
           if (playbackSessionRef.current !== sessionId) return;
@@ -264,22 +351,29 @@ export function ChildStorybooksLibrary() {
           if (autoReadRef.current && targetPageIdx < book.pages.length - 1) {
             const nextIdx = targetPageIdx + 1;
             setPageIndex(nextIdx);
-            void speakCurrentPage(book, nextIdx);
+            void speakCurrentPage(book, nextIdx, {
+              consentOverride: effectiveConsent,
+            });
           }
         },
       });
 
       if (playbackSessionRef.current !== sessionId) return;
       setIsPreparingAudio(false);
-      if (source === "unavailable") {
+      if (source === "unavailable" || (targetLanguage !== "English" && source === "browser")) {
+        if (source === "browser") {
+          stopSpeaking();
+        }
         setIsSpeaking(false);
         setVoiceSource(null);
+        setAutoRead(false);
+        setTtsNotice(getHasabTtsUnavailableMessage(targetLanguage, isOnline));
       } else {
         setIsSpeaking(true);
         setVoiceSource(source);
       }
     },
-    [isOnline, accessibility.language, translationCache]
+    [isOnline, accessibility.language, consentChoice, translationCache]
   );
 
   const handleTogglePlay = () => {
@@ -288,15 +382,76 @@ export function ChildStorybooksLibrary() {
       stopAudio();
       return;
     }
-    void speakCurrentPage(selectedBook, pageIndex, {
-      chapter: displayedChapter,
-      paragraphs: displayedParagraphs,
-      lesson: displayedLesson,
+
+    const plan = resolveStorybookPlaybackPlan({
+      language: accessibility.language,
+      isOnline,
+      isTranslating,
+      hasTranslatedContent:
+        accessibility.language === "English" || Boolean(cachedTranslation),
+      consentChoice,
     });
+
+    if (plan.status === "needs-consent") {
+      setTtsNotice(null);
+      setConsentDialogOpen(true);
+      return;
+    }
+
+    if (plan.status !== "ready") {
+      setAutoRead(false);
+      setTtsNotice(plan.message);
+      return;
+    }
+
+    void speakCurrentPage(selectedBook, pageIndex, {
+      overrideText:
+        accessibility.language === "English"
+          ? {
+              chapter: activePage.chapterTitle,
+              paragraphs: activePage.paragraphs,
+              lesson: activePage.keyLesson,
+            }
+          : cachedTranslation
+          ? {
+              chapter: cachedTranslation.chapterTitle,
+              paragraphs: cachedTranslation.paragraphs,
+              lesson: cachedTranslation.keyLesson,
+            }
+          : undefined,
+    });
+  };
+
+  const handleAllowHasabAudio = () => {
+    setConsentChoice("granted");
+    setConsentDialogOpen(false);
+    setTtsNotice(null);
+    if (selectedBook && activePage) {
+      void speakCurrentPage(selectedBook, pageIndex, {
+        consentOverride: "granted",
+        overrideText: cachedTranslation
+          ? {
+              chapter: cachedTranslation.chapterTitle,
+              paragraphs: cachedTranslation.paragraphs,
+              lesson: cachedTranslation.keyLesson,
+            }
+          : undefined,
+      });
+    }
+  };
+
+  const handleDeclineHasabAudio = () => {
+    setConsentChoice("declined");
+    setConsentDialogOpen(false);
+    setAutoRead(false);
+    setTtsNotice(
+      `Text-only mode selected. Audio playback for ${accessibility.language} was not started because Hasab AI consent was declined.`
+    );
   };
 
   const handleOpenBook = (book: ChildStorybook) => {
     stopAudio();
+    setTtsNotice(null);
     const saved = progressMap[book.id];
     const startPage =
       saved && !saved.completed && saved.lastPage < book.pages.length ? saved.lastPage : 0;
@@ -307,6 +462,8 @@ export function ChildStorybooksLibrary() {
   const handleCloseBook = () => {
     stopAudio();
     setAutoRead(false);
+    setTtsNotice(null);
+    setConsentDialogOpen(false);
     setSelectedBookId(null);
   };
 
@@ -314,6 +471,7 @@ export function ChildStorybooksLibrary() {
     if (!selectedBook) return;
     if (nextIdx < 0 || nextIdx >= selectedBook.pages.length) return;
     stopAudio();
+    setTtsNotice(null);
     setPageIndex(nextIdx);
   };
 
@@ -416,53 +574,81 @@ export function ChildStorybooksLibrary() {
           </div>
 
           <CardContent className="p-5 sm:p-8 space-y-6">
-            {/* Hasab AI Read-Aloud Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0e7c86]/25 bg-[#e0f3f4]/50 p-3.5">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0e7c86] text-white">
-                  <Sparkles className="h-5 w-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-bold text-[#2b1a2e]">
-                    Listen with Hasab AI ({accessibility.language})
-                  </p>
-                  <p className="text-[11px] text-[#6a566d]">
-                    {isSpeaking
-                      ? voiceSource === "hasab"
-                        ? "Playing natural Hasab AI voice..."
-                        : "Playing device read-aloud voice..."
-                      : isTranslating
-                      ? `Translating page into ${accessibility.language}...`
-                      : "Read silently or tap Listen so Hasab AI reads this page to you."}
-                  </p>
+            {/* Read-Aloud / Hasab AI Narration Toolbar */}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0e7c86]/25 bg-[#e0f3f4]/50 p-3.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0e7c86] text-white">
+                    <Sparkles className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-bold text-[#2b1a2e]">
+                      {accessibility.language === "English"
+                        ? "Read-Aloud (English)"
+                        : `Listen with Hasab AI (${accessibility.language})`}
+                    </p>
+                    <p className="text-[11px] text-[#6a566d]">
+                      {isSpeaking
+                        ? voiceSource === "hasab"
+                          ? `Playing natural Hasab AI voice (${accessibility.language})...`
+                          : "Playing device read-aloud voice..."
+                        : isTranslating
+                        ? `Translating page into ${accessibility.language}...`
+                        : accessibility.language === "English"
+                        ? "Read silently or tap Read This Page to listen using your device voice."
+                        : consentChoice === "granted"
+                        ? `Tap Read This Page to send this page's ${accessibility.language} text to Hasab AI for audio.`
+                        : `Tap Read This Page to review consent and generate ${accessibility.language} audio with Hasab AI.`}
+                    </p>
+                  </div>
                 </div>
+
+                <Button
+                  type="button"
+                  variant={isSpeaking ? "destructive" : "secondary"}
+                  size="sm"
+                  onClick={handleTogglePlay}
+                  disabled={
+                    isPreparingAudio ||
+                    (accessibility.language !== "English" && isTranslating && !isSpeaking)
+                  }
+                  className="shrink-0"
+                >
+                  {isPreparingAudio ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Preparing voice...
+                    </>
+                  ) : isTranslating && accessibility.language !== "English" ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Translating...
+                    </>
+                  ) : isSpeaking ? (
+                    <>
+                      <Square className="h-4 w-4" />
+                      Stop Reading
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="h-4 w-4" />
+                      {accessibility.language === "English"
+                        ? "Read This Page"
+                        : "Read This Page (Hasab AI)"}
+                    </>
+                  )}
+                </Button>
               </div>
 
-              <Button
-                type="button"
-                variant={isSpeaking ? "destructive" : "secondary"}
-                size="sm"
-                onClick={handleTogglePlay}
-                disabled={isPreparingAudio}
-                className="shrink-0"
-              >
-                {isPreparingAudio ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Preparing voice...
-                  </>
-                ) : isSpeaking ? (
-                  <>
-                    <Square className="h-4 w-4" />
-                    Stop Reading
-                  </>
-                ) : (
-                  <>
-                    <Volume2 className="h-4 w-4" />
-                    Read This Page (Hasab AI)
-                  </>
-                )}
-              </Button>
+              {ttsNotice && (
+                <div
+                  role="status"
+                  className="flex items-start gap-2 rounded-xl border border-amber-300/70 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-950"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
+                  <span>{ttsNotice}</span>
+                </div>
+              )}
             </div>
 
             {/* Book Page Body */}
@@ -555,6 +741,50 @@ export function ChildStorybooksLibrary() {
             </div>
           </CardContent>
         </Card>
+
+        <Dialog open={consentDialogOpen} onOpenChange={setConsentDialogOpen}>
+          <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0e7c86]/15 text-[#0e7c86]">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <DialogTitle>{STORYBOOK_TTS_CONSENT_DISCLOSURE.title}</DialogTitle>
+              <DialogDescription>
+                Provider: <strong>{STORYBOOK_TTS_CONSENT_DISCLOSURE.provider}</strong> · Language:{" "}
+                <strong>{accessibility.language}</strong>
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-3 text-xs sm:text-sm text-foreground">
+              <div className="rounded-xl border border-border bg-muted/40 p-3 space-y-2">
+                <p>
+                  <strong>What is sent:</strong>{" "}
+                  {STORYBOOK_TTS_CONSENT_DISCLOSURE.whatLeavesDevice}
+                </p>
+                <p>
+                  <strong>What stays private:</strong>{" "}
+                  {STORYBOOK_TTS_CONSENT_DISCLOSURE.whatIsNotSent}
+                </p>
+                <p className="text-muted-foreground">
+                  {STORYBOOK_TTS_CONSENT_DISCLOSURE.fallbackNote}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleDeclineHasabAudio}
+                >
+                  {STORYBOOK_TTS_CONSENT_DISCLOSURE.declineLabel}
+                </Button>
+                <Button type="button" onClick={handleAllowHasabAudio}>
+                  {STORYBOOK_TTS_CONSENT_DISCLOSURE.acceptLabel}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     );
   }
