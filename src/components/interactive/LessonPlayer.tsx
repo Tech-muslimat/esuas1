@@ -13,8 +13,6 @@ import {
   XCircle,
   BookOpen,
   ShieldCheck,
-  Candy,
-  Trophy,
 } from "lucide-react";
 import { LessonItem } from "@/types/dashboard";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
@@ -26,6 +24,7 @@ import { Progress } from "@/components/ui/progress";
 import { LessonIllustration } from "@/components/dashboard/Illustrations";
 import { SaveProgressInvite } from "@/components/spaces/SaveProgressInvite";
 import { PictureOptionIcon } from "./PictureOptionIcon";
+import { CandyJarCelebration } from "./CandyJarCelebration";
 
 interface LessonPlayerProps {
   lesson: LessonItem;
@@ -43,12 +42,14 @@ export function LessonPlayer({
     locale,
     selectedTeenRegion,
     accessibility,
+    childCandySummary,
     completeLessonQuiz,
     recordQuizAttempt,
     updateLessonProgress,
     savePrivateReflection,
   } = useSafeSteps();
   const ui = getUiDictionary(locale).lessonPlayer;
+  const dashboardsUi = getUiDictionary(locale).dashboards;
   const speechLang = getSpeechLangCode(accessibility.language);
 
   const [phase, setPhase] = useState<"learn" | "activity" | "quiz" | "passed">("learn");
@@ -69,6 +70,7 @@ export function LessonPlayer({
     candyGained?: number;
     completedModuleTitle?: string | null;
   } | null>(null);
+  const [candiesBeforeQuiz, setCandiesBeforeQuiz] = useState<number | null>(null);
 
   const isChild = profile.ageGroup === "child";
   const isTeen = profile.ageGroup === "teen";
@@ -151,6 +153,7 @@ export function LessonPlayer({
     setSubmitted(true);
     recordQuizAttempt(lesson.id, selectedAnswers);
     if (allCorrect) {
+      setCandiesBeforeQuiz(childCandySummary.totalCandies);
       const result = completeLessonQuiz(lesson.id);
       setUnlockResult(result);
       setPhase("passed");
@@ -562,37 +565,55 @@ export function LessonPlayer({
             </div>
           )}
 
-          <div className="rounded-2xl border border-secondary/30 dark:border-secondary/35 bg-eswas-tealTint/60 dark:bg-secondary/15 p-6 text-center space-y-3">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
-              {isChild ? <Candy className="h-6 w-6" /> : <CheckCircle2 className="h-6 w-6" />}
-            </div>
-            <h4 className="font-display text-xl font-bold text-foreground">
-              {isChild ? ui.rewardChildTitle : ui.rewardOtherTitle}
-            </h4>
-            {isChild ? (
-              <p className="text-sm font-medium text-foreground">
-                {unlockResult && (unlockResult.candyGained ?? 0) > 0
-                  ? `${ui.candyDropped} (+${unlockResult.candyGained}, +${unlockResult.xpGained})`
+          {isChild ? (
+            <CandyJarCelebration
+              previousCandies={
+                candiesBeforeQuiz ??
+                Math.max(0, childCandySummary.totalCandies - (unlockResult?.candyGained ?? 0))
+              }
+              newCandies={childCandySummary.totalCandies}
+              candyGained={unlockResult?.candyGained ?? 0}
+              xpGained={unlockResult?.xpGained ?? 0}
+              totalGoalCandies={childCandySummary.totalLessonsCount}
+              variant={
+                lesson.learningPathScope === "boys"
+                  ? "boys"
+                  : lesson.learningPathScope === "girls"
+                  ? "girls"
+                  : "shared"
+              }
+              completedModuleTitle={unlockResult?.completedModuleTitle}
+              moduleStarUnlockedLabel={ui.moduleStarUnlocked}
+              successTitle={ui.rewardChildTitle}
+              successMessage={
+                unlockResult && (unlockResult.candyGained ?? 0) > 0
+                  ? `${ui.candyDropped} (+${unlockResult.candyGained} ${
+                      unlockResult.candyGained === 1
+                        ? dashboardsUi.candySingular
+                        : dashboardsUi.candiesLabel
+                    }, +${unlockResult.xpGained} XP)`
                   : unlockResult && unlockResult.xpGained > 0
-                  ? `+${unlockResult.xpGained} — ${ui.starsEarnedNeedModule}`
-                  : ui.greatReviewChild}
-              </p>
-            ) : (
+                  ? `+${unlockResult.xpGained} XP — ${ui.starsEarnedNeedModule}`
+                  : ui.greatReviewChild
+              }
+              candiesLabel={dashboardsUi.candiesLabel}
+              candySingular={dashboardsUi.candySingular}
+            />
+          ) : (
+            <div className="rounded-2xl border border-secondary/30 dark:border-secondary/35 bg-eswas-tealTint/60 dark:bg-secondary/15 p-6 text-center space-y-3">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+                <CheckCircle2 className="h-6 w-6" />
+              </div>
+              <h4 className="font-display text-xl font-bold text-foreground">
+                {ui.rewardOtherTitle}
+              </h4>
               <p className="text-sm text-muted-foreground">
                 {unlockResult && unlockResult.xpGained > 0
                   ? `+${unlockResult.xpGained} XP — ${ui.xpEarnedOther}`
                   : ui.greatReviewOther}
               </p>
-            )}
-
-            {isChild && unlockResult?.completedModuleTitle && (
-              <div className="rounded-xl border border-eswas-coral/35 bg-white px-4 py-2.5 text-xs font-bold text-eswas-plum inline-flex items-center gap-2">
-                <Trophy className="h-4 w-4 text-eswas-coral shrink-0" />
-                <span>
-                  {ui.moduleStarUnlocked} {unlockResult.completedModuleTitle}!
-                </span>
-              </div>
-            )}
+            </div>
+          )}
 
             {profile.ageGroup === "child" && (
               <p className="rounded-xl bg-eswas-coralTint dark:bg-accent/15 px-3.5 py-2 text-xs font-medium text-[#9b311b] dark:text-[#ffb4a2]">
@@ -636,7 +657,6 @@ export function LessonPlayer({
                 </>
               )}
             </div>
-          </div>
         </div>
       )}
     </div>
