@@ -4,6 +4,57 @@ export type AdultTrack = "campus-work" | "home-family";
 
 export type ChildLearningPath = "girls" | "boys";
 
+export interface AdultTrackProgress {
+  completedLessonIds: string[];
+  lessonProgressById: Record<string, number>;
+  unlockedLessonIds: string[];
+  xpTotal: number;
+  earnedBadgeIds: string[];
+  savedAt: string;
+}
+
+export interface VaultNote {
+  id: string;
+  title: string;
+  content: string;
+  track: AdultTrack | "general";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VaultSafetyPlan {
+  id: string;
+  title: string;
+  safePlace: string;
+  trustedContacts: string;
+  importantItems: string;
+  steps: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdultVaultPayload {
+  schemaVersion: 1;
+  campusWorkProgress: AdultTrackProgress | null;
+  homeFamilyProgress: AdultTrackProgress | null;
+  notes: VaultNote[];
+  safetyPlans: VaultSafetyPlan[];
+}
+
+export interface VaultEncryptedRecord {
+  id: string;
+  version: number;
+  kdf: "PBKDF2-HMAC-SHA-256";
+  iterations: number;
+  saltB64: string;
+  cipher: "AES-256-GCM";
+  ivB64: string;
+  aad: string;
+  ciphertextB64: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type LocaleCode = "en" | "am" | "om" | "so" | "ti";
 
 
@@ -50,6 +101,33 @@ export type PictureId =
 
 export type ChildAvatarId = "sun" | "lion" | "star" | "tree";
 export type ChildAgeBand = "5-7" | "8-10";
+
+export type SpaceAvatarId = "sun" | "star" | "tree" | "compass" | "sparkles" | null;
+
+export interface StorybookProgressEntry {
+  lastPage: number;
+  completed: boolean;
+}
+
+export type StorybookProgressMap = Record<string, StorybookProgressEntry>;
+
+export interface AnonymousLearningSpace {
+  id: string;
+  label: string;
+  ageGroup: "child" | "teen";
+  childPath: ChildLearningPath | null;
+  avatarId: SpaceAvatarId;
+  completedLessonIds: string[];
+  lessonProgressById: Record<string, number>;
+  unlockedLessonIds: string[];
+  storybookProgressById?: StorybookProgressMap;
+  xpTotal: number;
+  earnedBadgeIds: string[];
+  awardedCandyModuleIds: string[];
+  unlockedMissionIds: string[];
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface QuizQuestion {
   id: string;

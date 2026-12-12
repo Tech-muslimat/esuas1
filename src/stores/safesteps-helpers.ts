@@ -37,7 +37,7 @@ export const DEFAULT_PARENT_EDUCATOR: ParentEducatorSettings = {
     teen: "",
     adult: "",
   },
-  familyNickname: "Maya",
+  familyNickname: "",
   childAvatarId: "sun",
   childAgeBand: "5-7",
   familyStreakWeeks: 2,

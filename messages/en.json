@@ -60,14 +60,14 @@
     "parentEducator": "Parent & Educator",
     "moderator": "Moderator",
     "admin": "Admin",
-    "logout": "Logout"
+    "logout": "Switch Experience"
   },
   "topnav": {
     "greetingPrefix": "Good morning",
     "accessibilityCenter": "Accessibility Center",
     "openMenu": "Open navigation menu",
     "openProfile": "Open profile menu",
-    "switchProfile": "Switch / Sign out",
+    "switchProfile": "Switch experience",
     "statusOnline": "Online Preview",
     "statusOffline": "Offline Ready"
   },
@@ -203,9 +203,9 @@
     }
   },
   "auth": {
-    "demoBadge": "Private Demo Entry · No Password Needed",
+    "demoBadge": "Anonymous Entry · No Account Needed",
     "loginTitle": "Choose your learning path",
-    "loginSubtitle": "Select an age group to enter the SafeSteps prototype. Your progress and language choice stay saved on this device.",
+    "loginSubtitle": "Enter any age experience directly without registration, password, or personal details.",
     "enterPath": "Enter path",
     "chooseAdultTrack": "Choose adult track",
     "campusWorkTitle": "Campus & Work (18+ · unmarried)",

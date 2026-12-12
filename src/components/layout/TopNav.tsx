@@ -8,7 +8,7 @@ import {
   Menu,
   ChevronDown,
   Settings,
-  LogOut,
+  ArrowLeftRight,
   UserCheck,
   Home,
   BarChart3,
@@ -22,7 +22,7 @@ import { AgeGroup } from "@/types/dashboard";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "./LanguageSelector";
 import { QuickExitButton } from "@/components/landing/QuickExitCover";
-import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
+import { ExperienceSwitchDialog } from "@/components/interactive/ExperienceSwitchDialog";
 
 export function TopNav() {
   const router = useRouter();
@@ -32,15 +32,12 @@ export function TopNav() {
   const {
     profile,
     ageGroup,
-    setAgeGroup,
     setMobileMenuOpen,
-    logout,
-    childSessionLocked,
-    unlockChildSession,
+    endSession,
   } = useSafeSteps();
 
   const [profileOpen, setProfileOpen] = useState(false);
-  const [grownUpCheckOpen, setGrownUpCheckOpen] = useState(false);
+  const [switchDialogTarget, setSwitchDialogTarget] = useState<string | null>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -113,8 +110,10 @@ export function TopNav() {
                         key={group}
                         type="button"
                         onClick={() => {
-                          setAgeGroup(group);
                           setProfileOpen(false);
+                          if (group !== ageGroup) {
+                            setSwitchDialogTarget(`${AGE_CONFIGS[group].label} (${AGE_CONFIGS[group].ageRange})`);
+                          }
                         }}
                         className={cn(
                           "rounded-lg border py-1.5 text-xs font-medium",
@@ -187,9 +186,9 @@ export function TopNav() {
                       logout();
                       router.push("/yourspace");
                     }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-destructive hover:bg-destructive/10"
+                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
-                    <LogOut className="h-3.5 w-3.5" /> {t("switchProfile")}
+                    <ArrowLeftRight className="h-3.5 w-3.5" /> {t("switchProfile")}
                   </button>
                 </div>
               </div>

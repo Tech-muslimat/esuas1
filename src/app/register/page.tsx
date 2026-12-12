@@ -1,101 +1,15 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
-import Image from "next/image";
+import React, { useEffect } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Heart,
-  Lock,
-  Scale,
-  Users,
-} from "lucide-react";
-import logoImg from "@assets/logo.png";
-import littleLearnersImg from "@assets/image copy.png";
-import knowYourRightsImg from "@assets/image copy 2.png";
-import campusWorkImg from "@assets/image copy 3.png";
-import homeFamilyImg from "@assets/image copy 4.png";
-import { useTranslations } from "next-intl";
-import { LanguageSelector } from "@/components/layout/LanguageSelector";
-import { QuickExitButton } from "@/components/landing/QuickExitCover";
-import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
-import { useSafeSteps } from "@/hooks/useSafeStepsStore";
-import {
-  RegisterPathKey,
-  RegistrationFlow,
-} from "@/components/register/RegistrationForms";
-
-function isRegisterPathKey(v: string | null): v is RegisterPathKey {
-  return v === "child" || v === "teen" || v === "adult-campus" || v === "adult-family";
-}
-
-function PathParamSync({
-  onPathParam,
-}: {
-  onPathParam: (path: RegisterPathKey) => void;
-}) {
-  const searchParams = useSearchParams();
-  const pathParam = searchParams.get("path");
-
-  useEffect(() => {
-    if (isRegisterPathKey(pathParam)) {
-      onPathParam(pathParam);
-    }
-  }, [onPathParam, pathParam]);
-
-  return null;
-}
+import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const tAuth = useTranslations("auth");
-  const tCommon = useTranslations("common");
-  const tLanding = useTranslations("landing");
-  const {
-    childSessionLocked,
-    unlockChildSession,
-    teenSessionLocked,
-    unlockTeenSession,
-  } = useSafeSteps();
 
-  const [selectedPath, setSelectedPath] = useState<RegisterPathKey | null>(null);
-  const [pendingPath, setPendingPath] = useState<RegisterPathKey | null>(null);
-
-  const openPath = React.useCallback((path: RegisterPathKey) => {
-    setSelectedPath(path);
-  }, []);
-
-  const requiresGrownUpCheck = React.useCallback(
-    (path: RegisterPathKey) =>
-      (childSessionLocked && path !== "child") ||
-      (teenSessionLocked && (path === "adult-campus" || path === "adult-family")),
-    [childSessionLocked, teenSessionLocked]
-  );
-
-  const requestPathSelection = React.useCallback(
-    (path: RegisterPathKey) => {
-      if (requiresGrownUpCheck(path)) {
-        setPendingPath(path);
-        return;
-      }
-      openPath(path);
-    },
-    [openPath, requiresGrownUpCheck]
-  );
-
-  const handleQueryPath = React.useCallback(
-    (path: RegisterPathKey) => {
-      if (requiresGrownUpCheck(path)) {
-        setPendingPath(path);
-        return;
-      }
-      openPath(path);
-    },
-    [openPath, requiresGrownUpCheck]
-  );
+  useEffect(() => {
+    router.replace("/#paths");
+  }, [router]);
 
   return (
     <div className="min-h-screen bg-[#fdf8fc] text-[#2b1a2e] antialiased">

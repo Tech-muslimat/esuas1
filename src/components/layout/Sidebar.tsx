@@ -14,7 +14,7 @@ import {
   CalendarHeart,
   LifeBuoy,
   Settings,
-  LogOut,
+  ArrowLeftRight,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
@@ -31,7 +31,7 @@ import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { AGE_CONFIGS } from "@/lib/age-config";
 import { useTranslations } from "next-intl";
 import { AgeGroup } from "@/types/dashboard";
-import { GrownUpCheckModal } from "@/components/interactive/GrownUpCheckModal";
+import { ExperienceSwitchDialog } from "@/components/interactive/ExperienceSwitchDialog";
 
 function getNavItemsForAge(
   ageGroup: AgeGroup,
@@ -82,9 +82,7 @@ export function Sidebar() {
     toggleSidebarCollapsed,
     mobileMenuOpen,
     setMobileMenuOpen,
-    logout,
-    childSessionLocked,
-    unlockChildSession,
+    endSession,
   } = useSafeSteps();
 
   const visibleRoleItems =
@@ -93,7 +91,7 @@ export function Sidebar() {
       : ROLE_ITEMS.filter((item) => item.href === "/accessibility");
   const isRoleRoute = visibleRoleItems.some((i) => pathname.startsWith(i.href));
   const [moreOpen, setMoreOpen] = useState(isRoleRoute);
-  const [grownUpCheckOpen, setGrownUpCheckOpen] = useState(false);
+  const [switchOpen, setSwitchOpen] = useState(false);
 
   const ageConfig = AGE_CONFIGS[ageGroup];
   const navItems = getNavItemsForAge(ageGroup, (k) => t(k));
@@ -248,7 +246,7 @@ export function Sidebar() {
           </nav>
         </div>
 
-        {/* Bottom Profile & Logout */}
+        {/* Bottom Profile & Experience Switch */}
         <div className="border-t border-border/70 p-3 space-y-2">
           {!collapsed && (
             <div className="flex items-center gap-2.5 rounded-xl bg-muted/60 px-2.5 py-2">
@@ -291,12 +289,12 @@ export function Sidebar() {
               router.push("/yourspace");
             }}
             className={cn(
-              "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors",
+              "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors",
               collapsed && "justify-center px-2"
             )}
             title={t("logout")}
           >
-            <LogOut className="h-4 w-4 shrink-0" />
+            <ArrowLeftRight className="h-4 w-4 shrink-0" />
             {!collapsed && <span>{t("logout")}</span>}
           </button>
         </div>

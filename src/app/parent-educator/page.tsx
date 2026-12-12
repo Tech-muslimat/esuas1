@@ -14,9 +14,9 @@ import {
   Cat,
   MessageSquareHeart,
   XCircle,
-  Plus,
   Users,
   Play,
+  ShieldCheck,
 } from "lucide-react";
 import { useSafeSteps } from "@/hooks/useSafeStepsStore";
 import { CHILD_PATH_META } from "@/data/child-paths";
@@ -32,7 +32,6 @@ import { ChildPathIcon } from "@/components/dashboard/Illustrations";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -66,79 +65,34 @@ export default function ParentEducatorPage() {
     acknowledgeSafetyAlert,
     accessibility,
     updateAccessibility,
-    managedChildren,
-    activeChild,
-    selectActiveChild,
-    addManagedChild,
-    setChildLearningPath,
+    activeSpace,
     getChildCompletionSummary,
     enterLearningPath,
   } = useSafeSteps();
 
   const fc = getFamilyClubMessages(accessibility.language);
 
-  const [nickname, setNickname] = useState(parentEducator.familyNickname);
   const [avatarId, setAvatarId] = useState<ChildAvatarId>(parentEducator.childAvatarId);
   const [ageBand, setAgeBand] = useState<ChildAgeBand>(parentEducator.childAgeBand);
   const [familySaved, setFamilySaved] = useState(false);
 
-  const [showAddChild, setShowAddChild] = useState(false);
-  const [newChildNickname, setNewChildNickname] = useState("");
-  const [newChildAge, setNewChildAge] = useState("7");
-  const [newChildPath, setNewChildPath] = useState<ChildLearningPath | "">("");
-  const [newChildAvatar, setNewChildAvatar] = useState<ChildAvatarId>("star");
-  const [addChildError, setAddChildError] = useState<string | null>(null);
-
   const [helpOpen, setHelpOpen] = useState(false);
 
-  const primaryChild = activeChild ?? managedChildren[0] ?? null;
-  const primarySummary = primaryChild
-    ? getChildCompletionSummary(primaryChild.id)
-    : { completed: 0, total: 4, percent: 0 };
+  const primarySummary = getChildCompletionSummary("current");
   const childCompleted = primarySummary.completed;
   const childPct = primarySummary.percent;
 
   const activeAlerts = safetyAlerts.filter((a) => !a.acknowledged);
 
-  const handleAddChildSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setAddChildError(null);
-    const trimmed = newChildNickname.trim();
-    const ageNum = Number(newChildAge);
-    if (!trimmed) {
-      setAddChildError("Please enter your child's name or nickname.");
-      return;
-    }
-    if (Number.isNaN(ageNum) || ageNum < 5 || ageNum > 10) {
-      setAddChildError("Little Learners age must be between 5 and 10.");
-      return;
-    }
-    if (!newChildPath) {
-      setAddChildError("Please select Girls' Learning Path or Boys' Learning Path.");
-      return;
-    }
-    addManagedChild({
-      nickname: trimmed,
-      age: ageNum,
-      learningPath: newChildPath,
-      avatarId: newChildAvatar,
-    });
-    setNewChildNickname("");
-    setNewChildAge("7");
-    setNewChildPath("");
-    setShowAddChild(false);
-  };
-
-  const handleOpenChildView = (childId: string) => {
-    selectActiveChild(childId);
-    enterLearningPath("child");
+  const handleOpenAnonymousChildPath = (path: ChildLearningPath) => {
+    enterLearningPath("child", null, path);
     router.push("/dashboard");
   };
 
   const handleSaveFamily = (e: React.FormEvent) => {
     e.preventDefault();
     updateFamilyProfile({
-      familyNickname: nickname,
+      familyNickname: "",
       childAvatarId: avatarId,
       childAgeBand: ageBand,
     });
@@ -239,16 +193,11 @@ export default function ParentEducatorPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSaveFamily} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-muted-foreground">
-                  {fc.familySetup.nicknameLabel}
-                </label>
-                <Input
-                  maxLength={24}
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                  placeholder="Nickname only"
-                />
+              <div className="rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 text-xs text-muted-foreground flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
+                <span>
+                  Anonymous mode: no names, nicknames, accounts, or PINs are stored on this device.
+                </span>
               </div>
 
               <div className="space-y-1.5">
@@ -317,8 +266,8 @@ export default function ParentEducatorPage() {
           <Card>
             <CardHeader className="pb-2.5">
               <CardTitle className="text-base">
-                Child Progress ({primaryChild?.nickname ?? parentEducator.familyNickname} • Ages{" "}
-                {primaryChild?.age ?? parentEducator.childAgeBand})
+                Child Progress ({activeSpace?.ageGroup === "child" ? activeSpace.label : "Guest Session"} • Ages{" "}
+                {parentEducator.childAgeBand})
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -343,227 +292,53 @@ export default function ParentEducatorPage() {
         </div>
       </div>
 
-      {/* Children & Learning Paths */}
+      {/* Anonymous Child Learning Paths */}
       <Card className="border-primary/20">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-3">
+        <CardHeader className="pb-3">
           <div>
             <CardTitle className="text-lg flex items-center gap-2">
               <Users className="h-5 w-5 text-primary" />
-              Children &amp; Learning Paths (Ages 5–10)
+              Child Learning Paths (Ages 5–10)
             </CardTitle>
             <CardDescription className="text-xs mt-0.5">
-              Assign or switch each child&apos;s Girls&apos; or Boys&apos; Learning Path and view
-              overall lesson completion. Individual quiz choices remain private.
+              Open the Girls&apos; or Boys&apos; Learning Path in a fresh anonymous session. Optional
+              lesson stars are saved inside local Learning Spaces only — private reflections, support
+              requests, quiz choices, and AI conversations are never shown here.
             </CardDescription>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            variant={showAddChild ? "outline" : "default"}
-            onClick={() => {
-              setAddChildError(null);
-              setShowAddChild((prev) => !prev);
-            }}
-          >
-            <Plus className="h-4 w-4" />
-            {showAddChild ? "Close Form" : "Add Child Profile"}
-          </Button>
         </CardHeader>
 
-        <CardContent className="space-y-4">
-          {showAddChild && (
-            <form
-              onSubmit={handleAddChildSubmit}
-              className="space-y-4 rounded-2xl border border-border bg-muted/25 p-4"
-            >
-              <p className="text-sm font-bold text-foreground">Create Another Child Profile</p>
-              {addChildError && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive"
-                >
-                  {addChildError}
-                </div>
-              )}
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-muted-foreground">
-                    Name or Nickname *
-                  </label>
-                  <Input
-                    maxLength={24}
-                    value={newChildNickname}
-                    onChange={(e) => setNewChildNickname(e.target.value)}
-                    placeholder="e.g., Beka or Hana"
-                    className="bg-white"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-muted-foreground">
-                    Age (5–10) *
-                  </label>
-                  <Input
-                    type="number"
-                    min={5}
-                    max={10}
-                    value={newChildAge}
-                    onChange={(e) => setNewChildAge(e.target.value)}
-                    className="bg-white"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-muted-foreground">Avatar</label>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {AVATAR_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setNewChildAvatar(opt.id)}
-                        className={`h-10 rounded-xl border text-xs font-semibold ${
-                          newChildAvatar === opt.id
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border bg-white text-muted-foreground"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground">
-                  Learning Path *
-                </label>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  {(["girls", "boys"] as ChildLearningPath[]).map((pathKey) => {
-                    const meta = CHILD_PATH_META[pathKey];
-                    const selected = newChildPath === pathKey;
-                    const isGirls = pathKey === "girls";
-                    return (
-                      <button
-                        key={pathKey}
-                        type="button"
-                        onClick={() => setNewChildPath(pathKey)}
-                        className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition ${
-                          selected
-                            ? isGirls
-                              ? "border-[#7a2e7e] bg-[#f6e9f4]"
-                              : "border-[#0e7c86] bg-[#e0f3f4]/80"
-                            : "border-border bg-white hover:border-primary/40"
-                        }`}
-                      >
-                        <ChildPathIcon
-                          path={pathKey}
-                          className={`mt-0.5 h-4 w-4 ${isGirls ? "text-[#7a2e7e]" : "text-[#0e7c86]"}`}
-                        />
-                        <span>
-                          <span className="block text-xs font-bold text-foreground">
-                            {meta.title}
-                          </span>
-                          <span className="block text-[11px] text-muted-foreground">
-                            {meta.shortDescription}
-                          </span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={() => setShowAddChild(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm">
-                  Save Child Profile
-                </Button>
-              </div>
-            </form>
-          )}
-
+        <CardContent>
           <div className="grid gap-4 md:grid-cols-2">
-            {managedChildren.map((child) => {
-              const summary = getChildCompletionSummary(child.id);
-              const meta = child.learningPath ? CHILD_PATH_META[child.learningPath] : null;
-              const isSelected = primaryChild?.id === child.id;
+            {(["girls", "boys"] as ChildLearningPath[]).map((pathKey) => {
+              const meta = CHILD_PATH_META[pathKey];
               return (
                 <div
-                  key={child.id}
-                  className={`rounded-2xl border p-4 space-y-3 transition ${
-                    isSelected
-                      ? "border-primary/40 bg-primary/5"
-                      : "border-border bg-white"
-                  }`}
+                  key={pathKey}
+                  className="rounded-2xl border border-border bg-white p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <ChildPathIcon path={child.learningPath} className="h-4 w-4 text-primary" />
+                        <ChildPathIcon path={pathKey} className="h-4 w-4 text-primary" />
                         <h4 className="font-display text-sm font-bold text-foreground">
-                          {child.nickname}
+                          {meta.title}
                         </h4>
-                        <Badge variant="outline" className="text-[10px]">
-                          Age {child.age}
-                        </Badge>
                       </div>
-                      <p className="mt-0.5 text-xs font-medium text-muted-foreground">
-                        {meta
-                          ? meta.title
-                          : "Shared Safety Foundation (choose a path below)"}
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {meta.shortDescription}
                       </p>
                     </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => handleOpenChildView(child.id)}
-                    >
-                      <Play className="h-3.5 w-3.5" />
-                      Open Child View
-                    </Button>
                   </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>
-                        {summary.completed} of {summary.total} lessons completed
-                      </span>
-                      <span className="font-semibold text-foreground">{summary.percent}%</span>
-                    </div>
-                    <Progress value={summary.percent} />
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60">
-                    <span className="text-[11px] font-medium text-muted-foreground">
-                      Learning path:
-                    </span>
-                    <div className="flex gap-1.5">
-                      {(["girls", "boys"] as ChildLearningPath[]).map((pathKey) => {
-                        const pathMeta = CHILD_PATH_META[pathKey];
-                        const active = child.learningPath === pathKey;
-                        return (
-                          <button
-                            key={pathKey}
-                            type="button"
-                            onClick={() => setChildLearningPath(child.id, pathKey)}
-                            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-                              active
-                                ? pathKey === "girls"
-                                  ? "border-[#7a2e7e] bg-[#f1dff0] text-[#7a2e7e]"
-                                  : "border-[#0e7c86] bg-[#d5eff1] text-[#0e7c86]"
-                                : "border-border bg-white text-muted-foreground hover:border-primary/40"
-                            }`}
-                          >
-                            <ChildPathIcon path={pathKey} className="h-3 w-3" />
-                            <span>{pathMeta.badgeLabel}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleOpenAnonymousChildPath(pathKey)}
+                  >
+                    <Play className="h-3.5 w-3.5" />
+                    Open Anonymous Path
+                  </Button>
                 </div>
               );
             })}

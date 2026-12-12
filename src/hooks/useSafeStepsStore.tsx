@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { NextIntlClientProvider } from "next-intl";
@@ -23,6 +24,71 @@ import {
 } from "@/lib/i18n";
 import { ragEngine } from "@/lib/rag/retriever";
 import { getAllowedAgeSwitchTargets } from "@/lib/age-access";
+import {
+  applySpaceProgressToLessons,
+  createIndexedDBBackend,
+  createSpaceRecord,
+  LEGACY_CHILD_IDENTITY_STORAGE_KEYS,
+  migrateLegacyLocalStorageToSpaces,
+  sanitizeParentEducatorRecord,
+} from "@/lib/learning-spaces-db";
+import {
+  createEmptyVaultPayload,
+  createEncryptedVault,
+  decryptVaultRecordWithKey,
+  encryptVaultPayloadWithKey,
+  generateOpaqueRecordId,
+  unlockEncryptedVault,
+  validatePassphraseStrength,
+  VaultCryptoError,
+} from "@/lib/adult-vault-crypto";
+import {
+  applyAdultTrackProgressToLessons,
+  createIndexedDBVaultBackend,
+  inspectLegacyAdultStorage,
+  LEGACY_ADULT_STORAGE_KEY,
+  LegacyAdultInspection,
+} from "@/lib/adult-vault-db";
+import {
+  applyLessonCompletionToSnapshot,
+  applyLessonProgressToSnapshot,
+  applyStorybookProgressToMap,
+  canAccessLearningSpace,
+  createInitialSnapshot,
+  getGuestBucketKey,
+  GuestProgressBucketKey,
+  GuestProgressMap,
+  ProgressSnapshot,
+  resolveRestorableSpace,
+} from "@/lib/learning-spaces-runtime";
+import { clearAllEsuasDeviceData } from "@/lib/device-data-clear";
+import {
+  ACTIVE_SESSION_STORAGE_KEY,
+  ACTIVITY_THROTTLE_MS,
+  createInactiveSessionState,
+  LEGACY_SESSION_LOCAL_KEYS,
+  LEGACY_TUTOR_LOCAL_KEYS,
+  restoreSessionFromStorage,
+  saveSessionDescriptor,
+  SessionManagerController,
+} from "@/lib/session-manager";
+import {
+  executeOrderedQuickExit,
+  NEUTRAL_EXIT_TITLE,
+  RequestGenerationTracker,
+} from "@/lib/quick-exit";
+import { stopSpeaking } from "@/lib/speech";
+import {
+  buildMinimizedExternalChatPayload,
+  containsSensitiveTutorDisclosure,
+  createDefaultTutorConsentState,
+  declineTextExternalConsent,
+  declineVoiceExternalConsent,
+  grantTextExternalConsent,
+  grantVoiceExternalConsent,
+  sanitizeExternalAiError,
+  TutorPrivacyConsentState,
+} from "@/lib/ai-tutor-privacy";
 import { evaluateSafetyQuizUncertainty } from "@/lib/safety-rules";
 import {
   buildInitialTutorGreeting,
@@ -37,8 +103,11 @@ import {
   AccessibilitySettings,
   AdminSupportResource,
   AdultTrack,
+  AdultTrackProgress,
+  AdultVaultPayload,
   AgeGroup,
   AgeGroupProfile,
+  AnonymousLearningSpace,
   BadgeItem,
   ChildAgeBand,
   ChildAvatarId,
@@ -57,25 +126,22 @@ import {
   RegisteredDemoAccount,
   SafetyCoachingAlert,
   SafetyTopicFlag,
+  SpaceAvatarId,
+  StorybookProgressMap,
   TutorMessage,
+  VaultEncryptedRecord,
+  VaultNote,
   VoluntarySupportRequest,
 } from "@/types/dashboard";
 
-const STORAGE_KEY_PREFIX = "safesteps_isolated_profile_v2_";
-const ACTIVE_AGE_KEY = "safesteps_active_age_group_v1";
-const ADULT_TRACK_KEY = "safesteps_adult_track_v1";
-const REGISTERED_ACCOUNTS_KEY = "safesteps_registered_accounts_v1";
-const MANAGED_CHILDREN_KEY = "safesteps_managed_children_v1";
-const ACTIVE_CHILD_ID_KEY = "safesteps_active_child_id_v1";
-const CHILD_PROGRESS_BY_ID_KEY = "safesteps_child_progress_by_id_v1";
 const THEME_KEY = "safesteps_theme_v1";
 const ACCESSIBILITY_KEY = "safesteps_accessibility_v1";
 const PARENT_KEY = "safesteps_parent_educator_v1";
-const TUTOR_KEY_PREFIX = "safesteps_isolated_tutor_v2_";
 const TEEN_REGION_KEY = "safesteps_teen_region_v1";
-const CHILD_SESSION_LOCK_KEY = "safesteps_child_session_lock_v1";
-const TEEN_SESSION_LOCK_KEY = "safesteps_teen_session_lock_v1";
 const ADMIN_SUPPORT_KEY = "eswas_admin_support_resources_v1";
+const ACTIVE_SPACE_SESSION_KEY = "eswas_active_space_session_v1";
+const GUEST_PROGRESS_SESSION_KEY = "eswas_guest_progress_v1";
+const SAVE_INVITE_DISMISSED_KEY = "eswas_save_invite_dismissed_v1";
 
 function mergeSeedLessonsWithSaved(
   seedLessons: LessonItem[],
@@ -112,6 +178,7 @@ function mergeSeedLessonsWithSaved(
 interface SafeStepsContextValue {
   ageGroup: AgeGroup;
   adultTrack: AdultTrack | null;
+  childPath: ChildLearningPath | null;
   selectedTeenRegion: EthiopianRegion;
   profile: AgeGroupProfile;
   allCommunityPostsForModerator: {
@@ -133,6 +200,12 @@ interface SafeStepsContextValue {
   searchQuery: string;
   isLoggedOut: boolean;
   hasHydrated: boolean;
+  sessionActive: boolean;
+  sessionNotice: "expired" | null;
+  dismissSessionNotice: () => void;
+  recordSessionActivity: () => void;
+  endSession: (reason?: "switched" | "expired") => void;
+  triggerQuickExit: () => void;
   childSessionLocked: boolean;
   teenSessionLocked: boolean;
   pendingAgeTarget: AgeGroup | null;
@@ -143,6 +216,51 @@ interface SafeStepsContextValue {
   activeChildId: string | null;
   activeChild: ManagedChildProfile | null;
   childProgressById: Record<string, ChildProgressRecord>;
+  learningSpaces: AnonymousLearningSpace[];
+  activeSpace: AnonymousLearningSpace | null;
+  activeSpaceId: string | null;
+  spacesReady: boolean;
+  hasCompletedLessonInSession: boolean;
+  saveInviteDismissed: boolean;
+  dismissSaveInvite: () => void;
+  createLearningSpace: (options?: {
+    avatarId?: SpaceAvatarId;
+    captureGuestProgress?: boolean;
+  }) => Promise<AnonymousLearningSpace | null>;
+  selectLearningSpace: (spaceId: string) => boolean;
+  continueAsGuest: () => void;
+  deleteLearningSpace: (spaceId: string) => Promise<void>;
+  vaultUnlocked: boolean;
+  vaultPayload: AdultVaultPayload | null;
+  checkVaultExists: () => Promise<boolean>;
+  createAdultVault: (passphrase: string) => Promise<{ ok: boolean; error?: string }>;
+  unlockAdultVault: (passphrase: string) => Promise<{ ok: boolean; error?: string }>;
+  lockVault: () => void;
+  saveCurrentTrackToVault: (track?: AdultTrack) => Promise<boolean>;
+  resumeTrackFromVault: (track: AdultTrack) => void;
+  saveVaultNote: (input: {
+    id?: string;
+    title: string;
+    content: string;
+    track: AdultTrack | "general";
+  }) => Promise<boolean>;
+  deleteVaultNote: (noteId: string) => Promise<boolean>;
+  saveVaultSafetyPlan: (input: {
+    id?: string;
+    title: string;
+    safePlace: string;
+    trustedContacts: string;
+    importantItems: string;
+    steps: string[];
+  }) => Promise<boolean>;
+  deleteVaultSafetyPlan: (planId: string) => Promise<boolean>;
+  deleteVaultTrackProgress: (track: AdultTrack) => Promise<boolean>;
+  inspectLegacyAdultData: () => LegacyAdultInspection;
+  importLegacyAdultDataToVault: (options: {
+    importProgress: boolean;
+    importReflections: boolean;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  deleteEntireVault: () => Promise<void>;
   setAgeGroup: (next: AgeGroup) => void;
   cancelAgeSwitch: () => void;
   confirmAgeSwitchWithPasscode: (code: string) => boolean;
@@ -176,6 +294,12 @@ interface SafeStepsContextValue {
     totalLessonsCount: number;
   };
   updateLessonProgress: (lessonId: string, percent: number) => void;
+  activeChildStorybookProgress: StorybookProgressMap;
+  updateChildStorybookProgress: (
+    bookId: string,
+    pageIndex: number,
+    totalPages: number
+  ) => void;
   savePrivateReflection: (lessonId: string, lessonTitle: string, text: string) => void;
   togglePostReaction: (postId: string) => void;
   addCommunityPost: (
@@ -200,14 +324,26 @@ interface SafeStepsContextValue {
   ) => void;
   sendTutorMessage: (
     text: string,
-    lessonContextTitle?: string
+    lessonContextTitle?: string,
+    options?: { allowExternal?: boolean }
   ) => Promise<TutorMessage | null>;
   resetTutorChat: () => void;
+  tutorConsent: TutorPrivacyConsentState;
+  grantTutorTextConsent: () => void;
+  declineTutorTextConsent: () => void;
+  grantTutorVoiceConsent: () => void;
+  declineTutorVoiceConsent: () => void;
+  resetTutorConsent: () => void;
   logout: () => void;
   signInAsAgeGroup: (group: AgeGroup) => void;
   unlockChildSession: () => void;
   unlockTeenSession: () => void;
-  enterLearningPath: (group: AgeGroup, track?: AdultTrack | null) => void;
+  enterLearningPath: (
+    group: AgeGroup,
+    track?: AdultTrack | null,
+    nextChildPath?: ChildLearningPath | null
+  ) => void;
+  selectChildPath: (path: ChildLearningPath) => void;
   selectAdultTrack: (track: AdultTrack) => void;
   setSelectedTeenRegion: (region: EthiopianRegion) => void;
   registerDemoProfile: (input: DemoRegistrationInput) => RegisteredDemoAccount;
@@ -228,7 +364,7 @@ interface SafeStepsContextValue {
     percent: number;
   };
   resetCurrentAgeDemoData: () => void;
-  clearAllDeviceData: () => void;
+  clearAllDeviceData: () => Promise<{ ok: boolean; error?: string }>;
   adminSupportResources: AdminSupportResource[];
   addAdminSupportResource: (
     resource: Omit<AdminSupportResource, "id" | "updatedAt">
@@ -241,75 +377,6 @@ interface SafeStepsContextValue {
 }
 
 const SafeStepsContext = createContext<SafeStepsContextValue | null>(null);
-
-function getStorageKey(group: AgeGroup): string {
-  return `${STORAGE_KEY_PREFIX}${group}`;
-}
-
-function getTutorStorageKey(group: AgeGroup): string {
-  return `${TUTOR_KEY_PREFIX}${group}`;
-}
-
-function createInitialChildProgress(path?: ChildLearningPath | null): ChildProgressRecord {
-  const statusById: Record<string, LessonStatus> = {
-    "child-1": "current",
-  };
-  const percentById: Record<string, number> = {};
-  if (path === "girls") {
-    statusById["girl-1"] = "current";
-  } else if (path === "boys") {
-    statusById["boy-1"] = "current";
-  }
-  return {
-    lessonStatusById: statusById,
-    lessonPercentById: percentById,
-    xpTotal: 0,
-    earnedBadgeIds: [],
-    candiesTotal: 0,
-    awardedCandyLessonIds: [],
-  };
-}
-
-function createProgressFromLegacyProfile(
-  legacyProfile: AgeGroupProfile,
-  path?: ChildLearningPath | null
-): ChildProgressRecord {
-  const lessonStatusById: Record<string, LessonStatus> = {};
-  const lessonPercentById: Record<string, number> = {};
-  legacyProfile.lessons.forEach((l) => {
-    lessonStatusById[l.id] = l.status;
-    lessonPercentById[l.id] = l.progressPercent;
-  });
-  if (path === "girls" && !lessonStatusById["girl-1"]) {
-    lessonStatusById["girl-1"] = "current";
-  }
-  if (path === "boys" && !lessonStatusById["boy-1"]) {
-    lessonStatusById["boy-1"] = "current";
-  }
-
-  const moduleGroups = new Map<string, LessonItem[]>();
-  legacyProfile.lessons.forEach((l) => {
-    const list = moduleGroups.get(l.moduleId) ?? [];
-    list.push(l);
-    moduleGroups.set(l.moduleId, list);
-  });
-
-  const awardedModuleKeys: string[] = [];
-  moduleGroups.forEach((groupLessons, modId) => {
-    if (groupLessons.length > 0 && groupLessons.every((l) => l.status === "completed")) {
-      awardedModuleKeys.push(`mod:${modId}`);
-    }
-  });
-
-  return {
-    lessonStatusById,
-    lessonPercentById,
-    xpTotal: legacyProfile.xpTotal,
-    earnedBadgeIds: legacyProfile.badges.filter((b) => b.earned).map((b) => b.id),
-    candiesTotal: awardedModuleKeys.length,
-    awardedCandyLessonIds: awardedModuleKeys,
-  };
-}
 
 function deriveChildCandySummary(
   lessons: LessonItem[],
@@ -360,65 +427,10 @@ function deriveChildCandySummary(
   };
 }
 
-function resolveChildLessons(
-  path: ChildLearningPath | null | undefined,
-  progressRecord: ChildProgressRecord | undefined,
-  legacyLessons: LessonItem[]
-): LessonItem[] {
-  const baseLessons = getLessonsForChildPath(path);
-  const legacyById = new Map(legacyLessons.map((l) => [l.id, l]));
-
-  const resolved: LessonItem[] = baseLessons.map((lesson, idx) => {
-    if (progressRecord) {
-      let status: LessonStatus =
-        progressRecord.lessonStatusById[lesson.id] ?? "locked";
-      if (
-        !progressRecord.lessonStatusById[lesson.id] &&
-        (idx === 0 ||
-          (path === "girls" && lesson.id === "girl-1") ||
-          (path === "boys" && lesson.id === "boy-1"))
-      ) {
-        status = "current";
-      }
-      const pct =
-        progressRecord.lessonPercentById[lesson.id] ??
-        (status === "completed" ? 100 : 0);
-      return { ...lesson, status, progressPercent: pct };
-    }
-
-    const legacy = legacyById.get(lesson.id);
-    if (legacy) {
-      return {
-        ...lesson,
-        status: legacy.status,
-        progressPercent: legacy.progressPercent,
-      };
-    }
-    if (
-      (path === "girls" && lesson.id === "girl-1") ||
-      (path === "boys" && lesson.id === "boy-1")
-    ) {
-      return { ...lesson, status: "current", progressPercent: 0 };
-    }
-    return lesson;
-  });
-
-  // Ensure sequential transition within each path scope ("shared" vs "girls"/"boys")
-  const prevStatusByScope: Record<string, LessonStatus> = {};
-  for (let i = 0; i < resolved.length; i++) {
-    const scope = resolved[i].learningPathScope ?? "shared";
-    if (prevStatusByScope[scope] === "completed" && resolved[i].status === "locked") {
-      resolved[i] = { ...resolved[i], status: "current" };
-    }
-    prevStatusByScope[scope] = resolved[i].status;
-  }
-
-  return resolved;
-}
-
 export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
   const [ageGroup, setAgeGroupState] = useState<AgeGroup>("child");
   const [adultTrack, setAdultTrack] = useState<AdultTrack | null>(null);
+  const [childPath, setChildPath] = useState<ChildLearningPath | null>(null);
   const [selectedTeenRegion, setSelectedTeenRegionState] =
     useState<EthiopianRegion>("Addis Ababa");
   const [profilesByAge, setProfilesByAge] = useState<Record<AgeGroup, AgeGroupProfile>>(() => ({
@@ -451,16 +463,46 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoggedOut, setIsLoggedOut] = useState(false);
   const [hasHydrated, setHasHydrated] = useState(false);
+  const [sessionActive, setSessionActive] = useState(false);
+  const [sessionNotice, setSessionNotice] = useState<"expired" | null>(null);
   const [childSessionLocked, setChildSessionLocked] = useState(false);
   const [teenSessionLocked, setTeenSessionLocked] = useState(false);
   const [pendingAgeTarget, setPendingAgeTarget] = useState<AgeGroup | null>(null);
-  const [registeredAccounts, setRegisteredAccounts] = useState<RegisteredDemoAccount[]>([]);
-  const [managedChildren, setManagedChildren] = useState<ManagedChildProfile[]>([]);
-  const [activeChildId, setActiveChildId] = useState<string | null>(null);
-  const [childProgressById, setChildProgressById] = useState<
-    Record<string, ChildProgressRecord>
+  const [registeredAccounts] = useState<RegisteredDemoAccount[]>([]);
+  const [managedChildren] = useState<ManagedChildProfile[]>([]);
+  const [activeChildId] = useState<string | null>(null);
+  const [childProgressById] = useState<Record<string, ChildProgressRecord>>({});
+  const [learningSpaces, setLearningSpaces] = useState<AnonymousLearningSpace[]>([]);
+  const [activeSpaceId, setActiveSpaceId] = useState<string | null>(null);
+  const [spacesReady, setSpacesReady] = useState(false);
+  const [guestProgress, setGuestProgress] = useState<GuestProgressMap>({});
+  // Guest storybook progress stays in temporary React memory only (never localStorage or IndexedDB)
+  const [guestStorybookProgressByBucket, setGuestStorybookProgressByBucket] =
+    useState<Partial<Record<GuestProgressBucketKey, StorybookProgressMap>>>({});
+  const [hasCompletedLessonInSession, setHasCompletedLessonInSession] = useState(false);
+  const [saveInviteDismissed, setSaveInviteDismissed] = useState(false);
+  const [adultTrackOverlays, setAdultTrackOverlays] = useState<
+    Partial<Record<AdultTrack, AdultTrackProgress>>
   >({});
+  const vaultKeyRef = useRef<CryptoKey | null>(null);
+  const vaultRecordRef = useRef<VaultEncryptedRecord | null>(null);
+  const [vaultPayload, setVaultPayload] = useState<AdultVaultPayload | null>(null);
+  const sessionTimerRef = useRef<number | null>(null);
+  const lastActivitySignalRef = useRef<number>(0);
+  const expireHandlerRef = useRef<() => void>(() => { });
+  const vaultTimeoutHandlerRef = useRef<() => void>(() => { });
+  const requestTrackerRef = useRef<RequestGenerationTracker>(new RequestGenerationTracker());
+  const sessionControllerRef = useRef<SessionManagerController | null>(null);
+  if (!sessionControllerRef.current) {
+    sessionControllerRef.current = new SessionManagerController({
+      onExpire: () => expireHandlerRef.current(),
+      onVaultTimeout: () => vaultTimeoutHandlerRef.current(),
+    });
+  }
   const [isTutorResponding, setIsTutorResponding] = useState(false);
+  const [tutorConsent, setTutorConsent] = useState<TutorPrivacyConsentState>(() =>
+    createDefaultTutorConsentState()
+  );
   const [adminSupportResources, setAdminSupportResources] = useState<
     AdminSupportResource[]
   >([]);
@@ -479,25 +521,9 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
         document.documentElement.classList.add("dark");
       }
 
-      const savedAge = localStorage.getItem(ACTIVE_AGE_KEY) as AgeGroup | null;
-      if (savedAge && (savedAge === "child" || savedAge === "teen" || savedAge === "adult")) {
-        setAgeGroupState(savedAge);
-      }
-
-      const savedChildLock = localStorage.getItem(CHILD_SESSION_LOCK_KEY);
-      if (savedChildLock === "1") {
-        setChildSessionLocked(true);
-      }
-
-      const savedTeenLock = localStorage.getItem(TEEN_SESSION_LOCK_KEY);
-      if (savedTeenLock === "1") {
-        setTeenSessionLocked(true);
-      }
-
-      const savedTrack = localStorage.getItem(ADULT_TRACK_KEY) as AdultTrack | null;
-      if (savedTrack === "campus-work" || savedTrack === "home-family") {
-        setAdultTrack(savedTrack);
-      }
+      // Remove legacy localStorage session/age flags so fresh browser entry never auto-reopens previous experiences.
+      LEGACY_SESSION_LOCAL_KEYS.forEach((key) => localStorage.removeItem(key));
+      LEGACY_TUTOR_LOCAL_KEYS.forEach((key) => localStorage.removeItem(key));
 
       const savedRegion = localStorage.getItem(TEEN_REGION_KEY) as EthiopianRegion | null;
       if (
@@ -505,42 +531,6 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
         ["Addis Ababa", "Amhara", "Oromia", "Afar", "Somali", "Tigray"].includes(savedRegion)
       ) {
         setSelectedTeenRegionState(savedRegion);
-      }
-
-      const savedAccounts = localStorage.getItem(REGISTERED_ACCOUNTS_KEY);
-      if (savedAccounts) {
-        const parsedAccounts = JSON.parse(savedAccounts) as RegisteredDemoAccount[];
-        if (Array.isArray(parsedAccounts)) {
-          setRegisteredAccounts(parsedAccounts);
-        }
-      }
-
-      const savedChildren = localStorage.getItem(MANAGED_CHILDREN_KEY);
-      if (savedChildren) {
-        const parsedChildren = JSON.parse(savedChildren) as ManagedChildProfile[];
-        if (Array.isArray(parsedChildren)) {
-          setManagedChildren(parsedChildren);
-          const savedActiveChildId = localStorage.getItem(ACTIVE_CHILD_ID_KEY);
-          if (
-            savedActiveChildId &&
-            parsedChildren.some((c) => c.id === savedActiveChildId)
-          ) {
-            setActiveChildId(savedActiveChildId);
-          } else if (parsedChildren.length > 0) {
-            setActiveChildId(parsedChildren[0].id);
-          }
-        }
-      }
-
-      const savedChildProgress = localStorage.getItem(CHILD_PROGRESS_BY_ID_KEY);
-      if (savedChildProgress) {
-        const parsedProgress = JSON.parse(savedChildProgress) as Record<
-          string,
-          ChildProgressRecord
-        >;
-        if (parsedProgress && typeof parsedProgress === "object") {
-          setChildProgressById(parsedProgress);
-        }
       }
 
       const savedLocale = localStorage.getItem(LOCALE_STORAGE_KEY);
@@ -567,14 +557,15 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
 
       const savedParent = localStorage.getItem(PARENT_KEY);
       if (savedParent) {
-        const parsedParent = JSON.parse(savedParent) as Partial<ParentEducatorSettings>;
+        const parsedParent = JSON.parse(savedParent) as Record<string, unknown>;
+        const sanitizedParent = sanitizeParentEducatorRecord(parsedParent) as Partial<ParentEducatorSettings>;
         setParentEducator({
           ...DEFAULT_PARENT_EDUCATOR,
-          ...parsedParent,
-          agePasscodes: {
-            ...DEFAULT_PARENT_EDUCATOR.agePasscodes,
-            ...(parsedParent.agePasscodes ?? {}),
-          },
+          ...sanitizedParent,
+          pinConfigured: false,
+          guardianPasscode: "",
+          agePasscodes: { ...DEFAULT_PARENT_EDUCATOR.agePasscodes },
+          familyNickname: DEFAULT_PARENT_EDUCATOR.familyNickname,
         });
       }
 
@@ -586,35 +577,90 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      (["child", "teen", "adult"] as AgeGroup[]).forEach((group) => {
-        const raw = localStorage.getItem(getStorageKey(group));
-        if (raw) {
-          const parsed = JSON.parse(raw) as AgeGroupProfile;
-          if (parsed && parsed.ageGroup === group) {
-            setProfilesByAge((prev) => ({
-              ...prev,
-              [group]: {
-                ...prev[group],
-                ...parsed,
-                lessons: mergeSeedLessonsWithSaved(prev[group].lessons, parsed.lessons),
-                supportResources: prev[group].supportResources,
-              },
-            }));
+      let restoredSessionStatus: "none" | "restored" | "expired" = "none";
+      try {
+        const storage = typeof sessionStorage !== "undefined" ? sessionStorage : null;
+        const restored = restoreSessionFromStorage(
+          storage,
+          Date.now(),
+          typeof performance !== "undefined" ? performance.now() : null
+        );
+        restoredSessionStatus = restored.status;
+        if (restored.status === "restored" && restored.state.ageGroup) {
+          sessionControllerRef.current?.restoreState(restored.state);
+          setAgeGroupState(restored.state.ageGroup);
+          setChildPath(restored.state.childPath);
+          setAdultTrack(restored.state.adultTrack);
+          setChildSessionLocked(restored.state.childSessionLocked);
+          setTeenSessionLocked(restored.state.teenSessionLocked);
+          setSessionActive(true);
+
+          const rawGuest = sessionStorage.getItem(GUEST_PROGRESS_SESSION_KEY);
+          if (rawGuest) {
+            const parsedGuest = JSON.parse(rawGuest) as GuestProgressMap;
+            if (parsedGuest && typeof parsedGuest === "object") {
+              setGuestProgress(parsedGuest);
+            }
+          }
+          if (sessionStorage.getItem(SAVE_INVITE_DISMISSED_KEY) === "1") {
+            setSaveInviteDismissed(true);
+          }
+        } else {
+          sessionStorage.removeItem(ACTIVE_SPACE_SESSION_KEY);
+          sessionStorage.removeItem(GUEST_PROGRESS_SESSION_KEY);
+          sessionStorage.removeItem(SAVE_INVITE_DISMISSED_KEY);
+          if (restored.status === "expired") {
+            setSessionNotice("expired");
           }
         }
-        const rawTutor = localStorage.getItem(getTutorStorageKey(group));
-        if (rawTutor) {
-          const parsedTutor = JSON.parse(rawTutor) as TutorMessage[];
-          if (Array.isArray(parsedTutor) && parsedTutor.length > 0) {
-            setTutorByAge((prev) => ({ ...prev, [group]: parsedTutor }));
-          }
-        }
-      });
+      } catch {
+        // Ignore sessionStorage errors
+      }
+      void restoredSessionStatus;
     } catch {
       // Safe fallback to defaults
     } finally {
       setHasHydrated(true);
     }
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const backend = createIndexedDBBackend();
+        await migrateLegacyLocalStorageToSpaces(backend, localStorage);
+        const spaces = await backend.listSpaces();
+        if (cancelled) return;
+        setLearningSpaces(spaces);
+
+        const restoredSession = sessionControllerRef.current?.getState();
+        const sessionSpaceId =
+          restoredSession?.active && typeof sessionStorage !== "undefined"
+            ? sessionStorage.getItem(ACTIVE_SPACE_SESSION_KEY)
+            : null;
+        if (sessionSpaceId) {
+          const matched = resolveRestorableSpace(spaces, sessionSpaceId, restoredSession);
+          if (matched) {
+            setActiveSpaceId(matched.id);
+            setAgeGroupState(matched.ageGroup);
+            if (matched.ageGroup === "child") {
+              setChildPath(matched.childPath);
+            }
+          } else if (typeof sessionStorage !== "undefined") {
+            sessionStorage.removeItem(ACTIVE_SPACE_SESSION_KEY);
+          }
+        }
+      } catch {
+        // Safe fallback to Guest Mode if IndexedDB is unavailable
+      } finally {
+        if (!cancelled) {
+          setSpacesReady(true);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Apply font scaling, high-contrast classes, and active locale cleanly on <html>
@@ -633,12 +679,10 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     if (accessibility.highContrast) root.classList.add("a11y-high-contrast");
   }, [accessibility.fontSize, accessibility.highContrast, locale]);
 
-  const persistProfile = useCallback((group: AgeGroup, nextProfile: AgeGroupProfile) => {
-    try {
-      localStorage.setItem(getStorageKey(group), JSON.stringify(nextProfile));
-    } catch {
-      // Ignore storage quota errors
-    }
+  const persistProfile = useCallback((_group: AgeGroup, _nextProfile: AgeGroupProfile) => {
+    // Plaintext profiles (including Adult Guest/Locked progress) are never auto-persisted to localStorage.
+    void _group;
+    void _nextProfile;
   }, []);
 
   const updateProfileForGroup = useCallback(
@@ -659,18 +703,269 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     [ageGroup, updateProfileForGroup]
   );
 
-  const applyAgeGroupSwitch = useCallback((next: AgeGroup) => {
-    setAgeGroupState(next);
-    setSearchQuery("");
-    setMobileMenuOpen(false);
-    setIsLoggedOut(false);
-    setPendingAgeTarget(null);
-    try {
-      localStorage.setItem(ACTIVE_AGE_KEY, next);
-    } catch {
-      // Ignore
+  const clearVaultMemory = useCallback(() => {
+    vaultKeyRef.current = null;
+    vaultRecordRef.current = null;
+    setVaultPayload(null);
+    setAdultTrackOverlays({});
+    setProfilesByAge((prev) => ({
+      ...prev,
+      adult: getInitialProfileForAge("adult"),
+    }));
+    setTutorByAge((prev) => ({
+      ...prev,
+      adult: [buildInitialTutorGreeting(AGE_PROFILES.adult, isOnline)],
+    }));
+  }, [isOnline]);
+
+  const clearScheduledSessionTimer = useCallback(() => {
+    if (typeof window !== "undefined" && sessionTimerRef.current !== null) {
+      window.clearTimeout(sessionTimerRef.current);
+      sessionTimerRef.current = null;
     }
   }, []);
+
+  const clearTemporaryStorageAndLocalSessionKeys = useCallback(() => {
+    try {
+      if (typeof sessionStorage !== "undefined") {
+        sessionStorage.removeItem(ACTIVE_SESSION_STORAGE_KEY);
+        sessionStorage.removeItem(ACTIVE_SPACE_SESSION_KEY);
+        sessionStorage.removeItem(GUEST_PROGRESS_SESSION_KEY);
+        sessionStorage.removeItem(SAVE_INVITE_DISMISSED_KEY);
+      }
+      if (typeof localStorage !== "undefined") {
+        LEGACY_SESSION_LOCAL_KEYS.forEach((key) => localStorage.removeItem(key));
+        LEGACY_TUTOR_LOCAL_KEYS.forEach((key) => localStorage.removeItem(key));
+        LEGACY_CHILD_IDENTITY_STORAGE_KEYS.forEach((key) => localStorage.removeItem(key));
+      }
+    } catch {
+      // Ignore storage cleanup errors
+    }
+  }, []);
+
+  const performSessionCleanup = useCallback(
+    (reason: "switched" | "expired") => {
+      requestTrackerRef.current.cancelAll();
+      stopSpeaking();
+      setIsTutorResponding(false);
+      clearScheduledSessionTimer();
+      clearVaultMemory();
+      sessionControllerRef.current?.restoreState(createInactiveSessionState());
+      clearTemporaryStorageAndLocalSessionKeys();
+
+      setSessionActive(false);
+      setSessionNotice(reason === "expired" ? "expired" : null);
+      setActiveSpaceId(null);
+      setGuestProgress({});
+      setGuestStorybookProgressByBucket({});
+      setHasCompletedLessonInSession(false);
+      setSaveInviteDismissed(false);
+      setChildPath(null);
+      setAdultTrack(null);
+      setChildSessionLocked(false);
+      setTeenSessionLocked(false);
+      setPendingAgeTarget(null);
+      setSearchQuery("");
+      setMobileMenuOpen(false);
+      setIsLoggedOut(false);
+      setAgeGroupState("child");
+      setProfilesByAge({
+        child: getInitialProfileForAge("child"),
+        teen: getInitialProfileForAge("teen"),
+        adult: getInitialProfileForAge("adult"),
+      });
+      setTutorByAge({
+        child: [buildInitialTutorGreeting(AGE_PROFILES.child, isOnline)],
+        teen: [buildInitialTutorGreeting(AGE_PROFILES.teen, isOnline)],
+        adult: [buildInitialTutorGreeting(AGE_PROFILES.adult, isOnline)],
+      });
+      setTutorConsent(createDefaultTutorConsentState());
+    },
+    [clearScheduledSessionTimer, clearTemporaryStorageAndLocalSessionKeys, clearVaultMemory, isOnline]
+  );
+
+  expireHandlerRef.current = () => {
+    performSessionCleanup("expired");
+  };
+  vaultTimeoutHandlerRef.current = () => {
+    clearVaultMemory();
+  };
+
+  const rescheduleSessionTimer = useCallback(() => {
+    clearScheduledSessionTimer();
+    if (typeof window === "undefined") return;
+    const controller = sessionControllerRef.current;
+    if (!controller || !controller.getState().active) return;
+    const evalResult = controller.evaluateNow();
+    if (!controller.getState().active || evalResult.nextWakeupDelayMs === null) return;
+    const delayMs = Math.max(0, Math.min(evalResult.nextWakeupDelayMs, 2_147_483_647));
+    sessionTimerRef.current = window.setTimeout(() => {
+      sessionTimerRef.current = null;
+      sessionControllerRef.current?.evaluateNow();
+      rescheduleSessionTimer();
+    }, delayMs);
+  }, [clearScheduledSessionTimer]);
+
+  const lockVault = useCallback(() => {
+    clearVaultMemory();
+    sessionControllerRef.current?.markVaultLocked();
+    rescheduleSessionTimer();
+  }, [clearVaultMemory, rescheduleSessionTimer]);
+
+  const endSession = useCallback(
+    (reason: "switched" | "expired" = "switched") => {
+      performSessionCleanup(reason);
+    },
+    [performSessionCleanup]
+  );
+
+  const dismissSessionNotice = useCallback(() => {
+    setSessionNotice(null);
+  }, []);
+
+  const triggerQuickExit = useCallback(() => {
+    executeOrderedQuickExit({
+      cancelPendingRequests: () => {
+        requestTrackerRef.current.cancelAll();
+        setIsTutorResponding(false);
+      },
+      stopAudio: () => {
+        stopSpeaking();
+      },
+      lockVault,
+      endSession: () => {
+        performSessionCleanup("switched");
+      },
+      navigateNeutral: (targetPath) => {
+        if (typeof document !== "undefined") {
+          document.title = NEUTRAL_EXIT_TITLE;
+        }
+        if (typeof window !== "undefined") {
+          window.location.replace(targetPath);
+        }
+      },
+    });
+  }, [lockVault, performSessionCleanup]);
+
+  const recordSessionActivity = useCallback(() => {
+    const controller = sessionControllerRef.current;
+    if (!controller || !controller.getState().active) return;
+    const evalResult = controller.recordActivity();
+    if (!controller.getState().active || evalResult.sessionExpired) {
+      return;
+    }
+    if (typeof sessionStorage !== "undefined") {
+      saveSessionDescriptor(sessionStorage, controller.getState());
+    }
+    rescheduleSessionTimer();
+  }, [rescheduleSessionTimer]);
+
+  useEffect(() => {
+    if (ageGroup !== "adult" && (vaultKeyRef.current || vaultPayload !== null)) {
+      lockVault();
+    }
+  }, [ageGroup, lockVault, vaultPayload]);
+
+  useEffect(() => {
+    if (!hasHydrated) return;
+    if (sessionActive) {
+      rescheduleSessionTimer();
+    } else {
+      clearScheduledSessionTimer();
+    }
+    return () => {
+      clearScheduledSessionTimer();
+    };
+  }, [clearScheduledSessionTimer, hasHydrated, rescheduleSessionTimer, sessionActive]);
+
+  useEffect(() => {
+    if (!hasHydrated) return;
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        sessionControllerRef.current?.handleVisibilityHidden();
+        if (vaultKeyRef.current || vaultPayload !== null) {
+          lockVault();
+        }
+      } else {
+        sessionControllerRef.current?.evaluateNow();
+        rescheduleSessionTimer();
+      }
+    };
+
+    const handleBackgroundFreeze = () => {
+      sessionControllerRef.current?.handleVisibilityHidden();
+      if (vaultKeyRef.current || vaultPayload !== null) {
+        lockVault();
+      }
+    };
+
+    const handleFocusCheck = () => {
+      sessionControllerRef.current?.evaluateNow();
+      rescheduleSessionTimer();
+    };
+
+    const handleMeaningfulInteraction = () => {
+      if (!sessionControllerRef.current?.getState().active) return;
+      const now = Date.now();
+      if (now - lastActivitySignalRef.current < ACTIVITY_THROTTLE_MS) {
+        return;
+      }
+      lastActivitySignalRef.current = now;
+      recordSessionActivity();
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("freeze", handleBackgroundFreeze);
+    window.addEventListener("pagehide", handleBackgroundFreeze);
+    window.addEventListener("focus", handleFocusCheck);
+    window.addEventListener("pageshow", handleFocusCheck);
+
+    if (sessionActive) {
+      window.addEventListener("pointerdown", handleMeaningfulInteraction, { passive: true });
+      window.addEventListener("keydown", handleMeaningfulInteraction, { passive: true });
+      window.addEventListener("touchstart", handleMeaningfulInteraction, { passive: true });
+      window.addEventListener("scroll", handleMeaningfulInteraction, { passive: true });
+    }
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("freeze", handleBackgroundFreeze);
+      window.removeEventListener("pagehide", handleBackgroundFreeze);
+      window.removeEventListener("focus", handleFocusCheck);
+      window.removeEventListener("pageshow", handleFocusCheck);
+      window.removeEventListener("pointerdown", handleMeaningfulInteraction);
+      window.removeEventListener("keydown", handleMeaningfulInteraction);
+      window.removeEventListener("touchstart", handleMeaningfulInteraction);
+      window.removeEventListener("scroll", handleMeaningfulInteraction);
+    };
+  }, [hasHydrated, lockVault, recordSessionActivity, rescheduleSessionTimer, sessionActive, vaultPayload]);
+
+  const applyAgeGroupSwitch = useCallback(
+    (next: AgeGroup) => {
+      if (next !== "adult") {
+        lockVault();
+      }
+      setAgeGroupState(next);
+      setSearchQuery("");
+      setMobileMenuOpen(false);
+      setIsLoggedOut(false);
+      setPendingAgeTarget(null);
+      setSessionActive(true);
+      if (sessionControllerRef.current) {
+        const nextState = sessionControllerRef.current.startSession({
+          ageGroup: next,
+          childPath: next === "child" ? childPath : null,
+          adultTrack: next === "adult" ? adultTrack : null,
+        });
+        if (typeof sessionStorage !== "undefined") {
+          saveSessionDescriptor(sessionStorage, nextState);
+        }
+        rescheduleSessionTimer();
+      }
+    },
+    [adultTrack, childPath, lockVault, rescheduleSessionTimer]
+  );
 
   const setAgeGroup = useCallback(
     (next: AgeGroup) => {
@@ -686,18 +981,8 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       applyAgeGroupSwitch(next);
       if (next === "child") {
         setChildSessionLocked(true);
-        try {
-          localStorage.setItem(CHILD_SESSION_LOCK_KEY, "1");
-        } catch {
-          // Ignore
-        }
       } else if (next === "teen") {
         setTeenSessionLocked(true);
-        try {
-          localStorage.setItem(TEEN_SESSION_LOCK_KEY, "1");
-        } catch {
-          // Ignore
-        }
       }
     },
     [ageGroup, applyAgeGroupSwitch, isLoggedOut]
@@ -707,26 +992,10 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     setPendingAgeTarget(null);
   }, []);
 
-  const confirmAgeSwitchWithPasscode = useCallback(
-    (code: string) => {
-      if (!pendingAgeTarget || !parentEducator.pinConfigured) return false;
-      const expected =
-        parentEducator.agePasscodes?.[pendingAgeTarget] ||
-        parentEducator.guardianPasscode;
-      if (expected && code.trim() === expected) {
-        applyAgeGroupSwitch(pendingAgeTarget);
-        return true;
-      }
-      return false;
-    },
-    [
-      applyAgeGroupSwitch,
-      parentEducator.agePasscodes,
-      parentEducator.guardianPasscode,
-      parentEducator.pinConfigured,
-      pendingAgeTarget,
-    ]
-  );
+  const confirmAgeSwitchWithPasscode = useCallback((_code: string) => {
+    void _code;
+    return false;
+  }, []);
 
   const toggleTheme = useCallback(() => {
     setIsDark((prev) => {
@@ -775,18 +1044,19 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
 
   const updateParentEducator = useCallback((updates: Partial<ParentEducatorSettings>) => {
     setParentEducator((prev) => {
-      const next = {
+      const next: ParentEducatorSettings = {
         ...prev,
         ...updates,
-        agePasscodes: updates.agePasscodes
-          ? { ...prev.agePasscodes, ...updates.agePasscodes }
-          : prev.agePasscodes,
-        allowedModules: updates.allowedModules
-          ? { ...prev.allowedModules, ...updates.allowedModules }
-          : prev.allowedModules,
+        pinConfigured: false,
+        guardianPasscode: "",
+        agePasscodes: { ...DEFAULT_PARENT_EDUCATOR.agePasscodes },
+        familyNickname: DEFAULT_PARENT_EDUCATOR.familyNickname,
       };
       try {
-        localStorage.setItem(PARENT_KEY, JSON.stringify(next));
+        const sanitized = sanitizeParentEducatorRecord(
+          next as unknown as Record<string, unknown>
+        );
+        localStorage.setItem(PARENT_KEY, JSON.stringify(sanitized));
       } catch {
         // Ignore
       }
@@ -794,10 +1064,50 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const activeChild = useMemo(
-    () => managedChildren.find((c) => c.id === activeChildId) ?? null,
-    [activeChildId, managedChildren]
-  );
+  const activeSpace = useMemo(() => {
+    if (!activeSpaceId) return null;
+    const found = learningSpaces.find((s) => s.id === activeSpaceId) ?? null;
+    return canAccessLearningSpace(found, { ageGroup, childPath }) ? found : null;
+  }, [activeSpaceId, ageGroup, childPath, learningSpaces]);
+
+  const activeChild: ManagedChildProfile | null = null;
+
+  const persistGuestProgressMap = useCallback((nextMap: GuestProgressMap) => {
+    try {
+      sessionStorage.setItem(GUEST_PROGRESS_SESSION_KEY, JSON.stringify(nextMap));
+    } catch {
+      // Ignore sessionStorage errors
+    }
+  }, []);
+
+  const activeChildStorybookProgress = useMemo<StorybookProgressMap>(() => {
+    if (activeSpace && activeSpace.ageGroup === "child") {
+      return activeSpace.storybookProgressById ?? {};
+    }
+    const bucketKey = getGuestBucketKey("child", childPath);
+    return guestStorybookProgressByBucket[bucketKey] ?? {};
+  }, [activeSpace, childPath, guestStorybookProgressByBucket]);
+
+  const currentChildSnapshot = useMemo<ProgressSnapshot>(() => {
+    if (activeSpace && activeSpace.ageGroup === "child") {
+      return activeSpace;
+    }
+    const bucketKey = getGuestBucketKey("child", childPath);
+    return (
+      guestProgress[bucketKey] ??
+      createInitialSnapshot("child", profilesByAge.child)
+    );
+  }, [activeSpace, childPath, guestProgress, profilesByAge.child]);
+
+  const currentTeenSnapshot = useMemo<ProgressSnapshot>(() => {
+    if (activeSpace && activeSpace.ageGroup === "teen") {
+      return activeSpace;
+    }
+    return (
+      guestProgress.teen ??
+      createInitialSnapshot("teen", profilesByAge.teen)
+    );
+  }, [activeSpace, guestProgress.teen, profilesByAge.teen]);
 
   const activeChildProfile = useMemo<AgeGroupProfile>(() => {
     const base = profilesByAge.child;
@@ -827,99 +1137,104 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       return [...baseBadges, ...moduleBadges];
     };
 
-    if (!activeChild) {
-      const mergedLessons = resolveChildLessons(null, undefined, base.lessons);
-      return {
-        ...base,
-        lessons: mergedLessons,
-        badges: buildModuleBadges(mergedLessons, base.badges),
-      };
-    }
-
-    const progressRecord = childProgressById[activeChild.id];
-    const resolvedLessons = resolveChildLessons(
-      activeChild.learningPath,
-      progressRecord,
-      base.lessons
-    );
-    const xpTotal = progressRecord ? progressRecord.xpTotal : base.xpTotal;
-    const earnedSet = new Set(
-      progressRecord
-        ? progressRecord.earnedBadgeIds
-        : base.badges.filter((b) => b.earned).map((b) => b.id)
-    );
-    const completedCount = resolvedLessons.filter((l) => l.status === "completed").length;
-
+    const effectivePath = activeSpace?.ageGroup === "child" ? activeSpace.childPath : childPath;
+    const baseLessons = getLessonsForChildPath(effectivePath);
+    const mergedLessons = applySpaceProgressToLessons(baseLessons, {
+      ...currentChildSnapshot,
+      ageGroup: "child",
+      childPath: effectivePath,
+    });
+    const xpTotal = currentChildSnapshot.xpTotal;
+    const earnedSet = new Set(currentChildSnapshot.earnedBadgeIds);
+    const completedCount = mergedLessons.filter((l) => l.status === "completed").length;
     const updatedBaseBadges = base.badges.map((b) => ({
       ...b,
       earned: earnedSet.has(b.id) || (b.id === "cb-3" && completedCount >= 2),
     }));
-
     return {
       ...base,
-      displayName: activeChild.nickname,
-      learnerFirstName: activeChild.nickname,
-      avatarInitials: activeChild.nickname.slice(0, 2).toUpperCase(),
-      ageRangeLabel: `Ages ${activeChild.ageBand}`,
+      displayName: activeSpace ? activeSpace.label : base.displayName,
+      learnerFirstName: activeSpace ? activeSpace.label : base.learnerFirstName,
+      avatarInitials: activeSpace ? "LS" : base.avatarInitials,
       xpTotal,
       level: Math.max(1, Math.floor(xpTotal / 250) + 1),
       xpToNextLevel: (Math.floor(xpTotal / 250) + 1) * 250,
-      lessons: resolvedLessons,
-      badges: buildModuleBadges(resolvedLessons, updatedBaseBadges),
+      lessons: mergedLessons,
+      badges: buildModuleBadges(mergedLessons, updatedBaseBadges),
     };
-  }, [activeChild, childProgressById, profilesByAge.child]);
+  }, [activeSpace, childPath, currentChildSnapshot, profilesByAge.child]);
 
-  const childCandySummary = useMemo(
-    () =>
-      deriveChildCandySummary(
-        activeChildProfile.lessons,
-        activeChild ? childProgressById[activeChild.id] : undefined
-      ),
-    [activeChild, activeChildProfile.lessons, childProgressById]
-  );
+  const activeTeenProfile = useMemo<AgeGroupProfile>(() => {
+    const base = profilesByAge.teen;
+    const resolvedLessons = applySpaceProgressToLessons(base.lessons, {
+      ...currentTeenSnapshot,
+      ageGroup: "teen",
+      childPath: null,
+    });
+    const earnedSet = new Set(currentTeenSnapshot.earnedBadgeIds);
+    const completedCount = resolvedLessons.filter((l) => l.status === "completed").length;
+    const xpTotal = currentTeenSnapshot.xpTotal;
+    return {
+      ...base,
+      displayName: activeSpace?.ageGroup === "teen" ? activeSpace.label : base.displayName,
+      learnerFirstName:
+        activeSpace?.ageGroup === "teen" ? activeSpace.label : base.learnerFirstName,
+      avatarInitials: activeSpace?.ageGroup === "teen" ? "TS" : base.avatarInitials,
+      xpTotal,
+      level: xpTotal >= base.xpToNextLevel ? base.level + 1 : base.level,
+      lessons: resolvedLessons,
+      badges: base.badges.map((b) => ({
+        ...b,
+        earned: earnedSet.has(b.id) || (b.id.endsWith("-3") && completedCount >= 2),
+      })),
+    };
+  }, [activeSpace, currentTeenSnapshot, profilesByAge.teen]);
+
+  const childCandySummary = useMemo(() => {
+    const progressForCandy: ChildProgressRecord = {
+      lessonStatusById: {},
+      lessonPercentById: currentChildSnapshot.lessonProgressById,
+      xpTotal: currentChildSnapshot.xpTotal,
+      earnedBadgeIds: currentChildSnapshot.earnedBadgeIds,
+      awardedCandyLessonIds: currentChildSnapshot.awardedCandyModuleIds,
+    };
+    return deriveChildCandySummary(activeChildProfile.lessons, progressForCandy);
+  }, [activeChildProfile.lessons, currentChildSnapshot]);
 
   const activeAdultProfile = useMemo<AgeGroupProfile>(() => {
     const base = profilesByAge.adult;
     const effectiveTrack = adultTrack ?? "campus-work";
-    const filteredLessons = organizeAdultLessonsForTrack(base.lessons, effectiveTrack);
+    const organized = organizeAdultLessonsForTrack(base.lessons, effectiveTrack);
+    const overlay = adultTrackOverlays[effectiveTrack] ?? null;
+    const filteredLessons = applyAdultTrackProgressToLessons(organized, overlay);
+    const xpTotal = overlay ? overlay.xpTotal : base.xpTotal;
+    const earnedSet = new Set(overlay ? overlay.earnedBadgeIds : []);
+    const completedCount = filteredLessons.filter((l) => l.status === "completed").length;
     return {
       ...base,
+      xpTotal,
+      level: xpTotal >= base.xpToNextLevel ? base.level + 1 : base.level,
       lessons: filteredLessons,
+      badges: base.badges.map((b) => ({
+        ...b,
+        earned: b.earned || earnedSet.has(b.id) || (b.id.endsWith("-3") && completedCount >= 2),
+      })),
     };
-  }, [adultTrack, profilesByAge.adult]);
+  }, [adultTrack, adultTrackOverlays, profilesByAge.adult]);
 
   const activeProfile = useMemo<AgeGroupProfile>(() => {
     const raw =
       ageGroup === "child"
         ? activeChildProfile
-        : ageGroup === "adult"
-        ? activeAdultProfile
-        : profilesByAge[ageGroup];
+        : ageGroup === "teen"
+          ? activeTeenProfile
+          : activeAdultProfile;
     if (locale === "en") return raw;
     return {
       ...raw,
       lessons: resolveLocalizedLessons(raw.lessons, locale),
     };
-  }, [activeAdultProfile, activeChildProfile, ageGroup, locale, profilesByAge]);
-
-  const persistChildProgressMap = useCallback(
-    (nextMap: Record<string, ChildProgressRecord>) => {
-      try {
-        localStorage.setItem(CHILD_PROGRESS_BY_ID_KEY, JSON.stringify(nextMap));
-      } catch {
-        // Ignore
-      }
-    },
-    []
-  );
-
-  const persistManagedChildren = useCallback((nextChildren: ManagedChildProfile[]) => {
-    try {
-      localStorage.setItem(MANAGED_CHILDREN_KEY, JSON.stringify(nextChildren));
-    } catch {
-      // Ignore
-    }
-  }, []);
+  }, [activeAdultProfile, activeChildProfile, activeTeenProfile, ageGroup, locale]);
 
   const completeLessonQuiz = useCallback(
     (lessonId: string) => {
@@ -933,317 +1248,159 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
         prevMissions.map((m) => (m.lessonId === lessonId ? { ...m, unlocked: true } : m))
       );
 
-      if (ageGroup === "child" && activeChild) {
-        const currentLessons = activeChildProfile.lessons;
-        const targetIndex = currentLessons.findIndex((l) => l.id === lessonId);
-        if (targetIndex === -1) {
-          return {
-            unlockedNextId: null,
-            xpGained: 0,
-            candyGained: 0,
-            completedModuleTitle: null,
-          };
-        }
-
-        const targetLesson = currentLessons[targetIndex];
-        const targetScope = targetLesson.learningPathScope ?? "shared";
-        const wasAlreadyCompleted = targetLesson.status === "completed";
-        xpGained = wasAlreadyCompleted ? 0 : targetLesson.xpReward;
-
-        const existingSnapshot =
-          childProgressById[activeChild.id] ??
-          createProgressFromLegacyProfile(profilesByAge.child, activeChild.learningPath);
-        const moduleKey = `mod:${targetLesson.moduleId}`;
-        const existingAwardedSet = new Set(
-          (existingSnapshot.awardedCandyLessonIds ?? []).filter((id) =>
-            id.startsWith("mod:")
-          )
-        );
-
-        const nextLesson = currentLessons
-          .slice(targetIndex + 1)
-          .find((l) => (l.learningPathScope ?? "shared") === targetScope);
-        if (nextLesson && nextLesson.status === "locked") {
-          unlockedNextId = nextLesson.id;
-        }
-
-        const moduleLessons = currentLessons.filter(
-          (l) => l.moduleId === targetLesson.moduleId
-        );
-        const wasModuleAlreadyComplete =
-          moduleLessons.length > 0 && moduleLessons.every((l) => l.status === "completed");
-        const isModuleNowComplete =
-          moduleLessons.length > 0 &&
-          moduleLessons.every((l) => l.id === lessonId || l.status === "completed");
-        if (!wasModuleAlreadyComplete && isModuleNowComplete) {
-          completedModuleTitle = targetLesson.moduleTitle;
-        }
-
-        const alreadyAwardedLessonCandy =
-          wasAlreadyCompleted || existingAwardedSet.has(lessonId);
-        candyGained = alreadyAwardedLessonCandy ? 0 : targetLesson.candyReward ?? 1;
-
-        setChildProgressById((prevMap) => {
-          const existing =
-            prevMap[activeChild.id] ??
-            createProgressFromLegacyProfile(profilesByAge.child, activeChild.learningPath);
-          const nextStatusById: Record<string, LessonStatus> = {
-            ...existing.lessonStatusById,
-          };
-          const nextPercentById: Record<string, number> = {
-            ...existing.lessonPercentById,
-          };
-
-          currentLessons.forEach((l) => {
-            if (!nextStatusById[l.id]) nextStatusById[l.id] = l.status;
-            if (nextPercentById[l.id] === undefined) {
-              nextPercentById[l.id] = l.progressPercent;
-            }
-          });
-
-          nextStatusById[lessonId] = "completed";
-          nextPercentById[lessonId] = 100;
-
-          if (unlockedNextId) {
-            nextStatusById[unlockedNextId] = "current";
-            nextPercentById[unlockedNextId] = Math.max(
-              nextPercentById[unlockedNextId] ?? 0,
-              10
-            );
-          }
-
-          const completedCount = Object.values(nextStatusById).filter(
-            (st) => st === "completed"
-          ).length;
-          const earnedSet = new Set(existing.earnedBadgeIds);
-          if (lessonId === "child-1") earnedSet.add("cb-1");
-          if (lessonId === "child-2") earnedSet.add("cb-2");
-          if (completedCount >= 2) earnedSet.add("cb-3");
-          if (isModuleNowComplete) {
-            earnedSet.add(`mod-badge-${targetLesson.moduleId}`);
-          }
-
-          const awardedCandySet = new Set(existing.awardedCandyLessonIds ?? []);
-          awardedCandySet.add(lessonId);
-          if (isModuleNowComplete) {
-            awardedCandySet.add(moduleKey);
-          }
-
-          const prevCandies = deriveChildCandySummary(currentLessons, existing).totalCandies;
-          const updatedCandies = Math.max(prevCandies + candyGained, awardedCandySet.size);
-
-          const updated: Record<string, ChildProgressRecord> = {
-            ...prevMap,
-            [activeChild.id]: {
-              lessonStatusById: nextStatusById,
-              lessonPercentById: nextPercentById,
-              xpTotal: existing.xpTotal + xpGained,
-              earnedBadgeIds: Array.from(earnedSet),
-              candiesTotal: updatedCandies,
-              awardedCandyLessonIds: Array.from(awardedCandySet),
-            },
-          };
-          persistChildProgressMap(updated);
-          return updated;
-        });
-
-        return { unlockedNextId, xpGained, candyGained, completedModuleTitle };
-      }
-
-      if (ageGroup === "child") {
-        const currentLessons = resolveChildLessons(
-          null,
-          undefined,
-          profilesByAge.child.lessons
-        );
-        const targetIndex = currentLessons.findIndex((l) => l.id === lessonId);
-        if (targetIndex === -1) {
-          return {
-            unlockedNextId: null,
-            xpGained: 0,
-            candyGained: 0,
-            completedModuleTitle: null,
-          };
-        }
-
-        const targetLesson = currentLessons[targetIndex];
-        const wasAlreadyCompleted = targetLesson.status === "completed";
-        xpGained = wasAlreadyCompleted ? 0 : targetLesson.xpReward;
-
-        const nextLesson = currentLessons
-          .slice(targetIndex + 1)
-          .find((l) => (l.learningPathScope ?? "shared") === "shared");
-        if (nextLesson && nextLesson.status === "locked") {
-          unlockedNextId = nextLesson.id;
-        }
-
-        const moduleLessons = currentLessons.filter(
-          (l) => l.moduleId === targetLesson.moduleId
-        );
-        const wasModuleAlreadyComplete =
-          moduleLessons.length > 0 && moduleLessons.every((l) => l.status === "completed");
-        const isModuleNowComplete =
-          moduleLessons.length > 0 &&
-          moduleLessons.every((l) => l.id === lessonId || l.status === "completed");
-        if (!wasModuleAlreadyComplete && isModuleNowComplete) {
-          completedModuleTitle = targetLesson.moduleTitle;
-          candyGained = 1;
-        }
-      }
-
-      if (ageGroup === "teen" || ageGroup === "adult") {
-        const current = profilesByAge[ageGroup];
-        const targetIndex = current.lessons.findIndex((l) => l.id === lessonId);
-        if (targetIndex !== -1) {
-          const targetLesson = current.lessons[targetIndex];
-          const wasAlreadyCompleted = targetLesson.status === "completed";
-          xpGained = wasAlreadyCompleted ? 0 : targetLesson.xpReward;
-          const nextTarget =
-            ageGroup === "adult"
-              ? (() => {
-                  const activeList = organizeAdultLessonsForTrack(
-                    current.lessons,
-                    adultTrack ?? "campus-work"
-                  );
-                  const idx = activeList.findIndex((l) => l.id === lessonId);
-                  if (idx === -1) return undefined;
-                  return (
-                    activeList
-                      .slice(idx + 1)
-                      .find(
-                        (l) =>
-                          l.status === "locked" &&
-                          (l.adultTrackScope ?? "shared") ===
-                            (targetLesson.adultTrackScope ?? "shared")
-                      ) ??
-                    activeList.slice(idx + 1).find((l) => l.status === "locked")
-                  );
-                })()
-              : current.lessons
-                  .slice(targetIndex + 1)
-                  .find((l) => l.status === "locked" && l.moduleId === targetLesson.moduleId) ??
-                current.lessons
-                  .slice(targetIndex + 1)
-                  .find((l) => l.status === "locked");
-          if (nextTarget && nextTarget.status === "locked") {
-            unlockedNextId = nextTarget.id;
-          }
-        }
-      }
-
-      setProfilesByAge((prevMap) => {
-        const current = prevMap[ageGroup];
-        const currentLessons =
+      if (ageGroup === "child" || ageGroup === "teen") {
+        const currentSnapshot =
+          ageGroup === "child" ? currentChildSnapshot : currentTeenSnapshot;
+        const activeLessons =
           ageGroup === "child"
-            ? resolveChildLessons(null, undefined, current.lessons)
-            : current.lessons;
+            ? activeChildProfile.lessons
+            : activeTeenProfile.lessons;
+        const result = applyLessonCompletionToSnapshot(
+          currentSnapshot,
+          activeLessons,
+          lessonId,
+          ageGroup
+        );
+
+        if (activeSpace && activeSpace.ageGroup === ageGroup) {
+          const updatedSpace: AnonymousLearningSpace = {
+            ...activeSpace,
+            ...result.nextSnapshot,
+            updatedAt: new Date().toISOString(),
+          };
+          setLearningSpaces((prev) =>
+            prev.map((s) => (s.id === updatedSpace.id ? updatedSpace : s))
+          );
+          void createIndexedDBBackend()
+            .putSpace(updatedSpace)
+            .catch(() => undefined);
+        } else {
+          const bucketKey = getGuestBucketKey(
+            ageGroup,
+            ageGroup === "child" ? childPath : null
+          );
+          setGuestProgress((prev) => {
+            const nextMap: GuestProgressMap = {
+              ...prev,
+              [bucketKey]: result.nextSnapshot,
+            };
+            persistGuestProgressMap(nextMap);
+            return nextMap;
+          });
+          setHasCompletedLessonInSession(true);
+        }
+
+        return {
+          unlockedNextId: result.unlockedNextId,
+          xpGained: result.xpGained,
+          candyGained: result.candyGained,
+          completedModuleTitle: result.completedModuleTitle,
+        };
+      }
+
+      if (ageGroup === "adult") {
+        const effectiveTrack = adultTrack ?? "campus-work";
+        const organized = organizeAdultLessonsForTrack(
+          profilesByAge.adult.lessons,
+          effectiveTrack
+        );
+        const existingOverlay = adultTrackOverlays[effectiveTrack];
+        const currentLessons = applyAdultTrackProgressToLessons(
+          organized,
+          existingOverlay ?? null
+        );
         const targetIndex = currentLessons.findIndex((l) => l.id === lessonId);
-        if (targetIndex === -1) return prevMap;
+        if (targetIndex === -1) {
+          return {
+            unlockedNextId: null,
+            xpGained: 0,
+            candyGained: 0,
+            completedModuleTitle: null,
+          };
+        }
 
         const targetLesson = currentLessons[targetIndex];
-        const targetScope = targetLesson.learningPathScope ?? "shared";
         const wasAlreadyCompleted = targetLesson.status === "completed";
         xpGained = wasAlreadyCompleted ? 0 : targetLesson.xpReward;
-        if (ageGroup === "child") {
-          candyGained = wasAlreadyCompleted ? 0 : targetLesson.candyReward ?? 1;
-        }
 
         const nextTarget =
-          ageGroup === "child"
-            ? currentLessons
-                .slice(targetIndex + 1)
-                .find((l) => (l.learningPathScope ?? "shared") === targetScope)
-            : ageGroup === "adult"
-            ? (() => {
-                const activeList = organizeAdultLessonsForTrack(
-                  currentLessons,
-                  adultTrack ?? "campus-work"
-                );
-                const idx = activeList.findIndex((l) => l.id === lessonId);
-                if (idx === -1) return undefined;
-                return (
-                  activeList
-                    .slice(idx + 1)
-                    .find(
-                      (l) =>
-                        l.status === "locked" &&
-                        (l.adultTrackScope ?? "shared") ===
-                          (targetLesson.adultTrackScope ?? "shared")
-                    ) ??
-                  activeList.slice(idx + 1).find((l) => l.status === "locked")
-                );
-              })()
-            : currentLessons
-                .slice(targetIndex + 1)
-                .find((l) => l.status === "locked" && l.moduleId === targetLesson.moduleId) ??
-              currentLessons
-                .slice(targetIndex + 1)
-                .find((l) => l.status === "locked");
+          currentLessons
+            .slice(targetIndex + 1)
+            .find(
+              (l) =>
+                l.status === "locked" &&
+                (l.adultTrackScope ?? "shared") ===
+                (targetLesson.adultTrackScope ?? "shared")
+            ) ?? currentLessons.slice(targetIndex + 1).find((l) => l.status === "locked");
 
-        const nextUnlockTargetId =
-          nextTarget && nextTarget.status === "locked" ? nextTarget.id : null;
-        if (nextUnlockTargetId) {
-          unlockedNextId = nextUnlockTargetId;
+        if (nextTarget && nextTarget.status === "locked") {
+          unlockedNextId = nextTarget.id;
         }
 
-        const updatedLessons: LessonItem[] = currentLessons.map((lesson) => {
-          if (lesson.id === lessonId) {
-            return { ...lesson, status: "completed", progressPercent: 100 };
-          }
-          if (nextUnlockTargetId && lesson.id === nextUnlockTargetId) {
-            return {
-              ...lesson,
-              status: "current",
-              progressPercent: Math.max(lesson.progressPercent, 10),
-            };
-          }
-          return lesson;
-        });
+        const completedIds = new Set(
+          existingOverlay?.completedLessonIds ??
+          currentLessons.filter((l) => l.status === "completed").map((l) => l.id)
+        );
+        completedIds.add(lessonId);
 
-        const newXp = current.xpTotal + xpGained;
-        const newLevel = newXp >= current.xpToNextLevel ? current.level + 1 : current.level;
-        const newNextLevel =
-          newXp >= current.xpToNextLevel ? current.xpToNextLevel + 400 : current.xpToNextLevel;
+        const unlockedIds = new Set(
+          existingOverlay?.unlockedLessonIds ??
+          currentLessons.filter((l) => l.status === "current").map((l) => l.id)
+        );
+        if (unlockedNextId) {
+          unlockedIds.add(unlockedNextId);
+        }
 
-        const updatedBadges = current.badges.map((b) => {
-          if (
-            b.id.endsWith("-3") &&
-            !b.earned &&
-            updatedLessons.filter((l) => l.status === "completed").length >= 2
-          ) {
-            return { ...b, earned: true, earnedDate: "Today" };
-          }
-          return b;
-        });
+        const progressById: Record<string, number> = {
+          ...(existingOverlay?.lessonProgressById ?? {}),
+          [lessonId]: 100,
+        };
+        if (unlockedNextId) {
+          progressById[unlockedNextId] = Math.max(
+            progressById[unlockedNextId] ?? 0,
+            10
+          );
+        }
 
-        const nextProfile: AgeGroupProfile = {
-          ...current,
-          lessons: updatedLessons,
-          xpTotal: newXp,
-          level: newLevel,
-          xpToNextLevel: newNextLevel,
-          dailyCompletedMinutes: Math.min(
-            current.dailyGoalMinutes,
-            current.dailyCompletedMinutes + (wasAlreadyCompleted ? 0 : 5)
-          ),
-          badges: updatedBadges,
+        const earnedBadges = new Set(
+          existingOverlay?.earnedBadgeIds ??
+          profilesByAge.adult.badges.filter((b) => b.earned).map((b) => b.id)
+        );
+        if (completedIds.size >= 2) {
+          earnedBadges.add("ab-3");
+        }
+
+        const baseXp = existingOverlay?.xpTotal ?? profilesByAge.adult.xpTotal;
+        const nextOverlay: AdultTrackProgress = {
+          completedLessonIds: Array.from(completedIds),
+          lessonProgressById: progressById,
+          unlockedLessonIds: Array.from(unlockedIds),
+          xpTotal: baseXp + xpGained,
+          earnedBadgeIds: Array.from(earnedBadges),
+          savedAt: new Date().toISOString(),
         };
 
-        persistProfile(ageGroup, nextProfile);
-        return { ...prevMap, [ageGroup]: nextProfile };
-      });
+        // Ephemeral in-memory overlay only (never silently written to unencrypted storage)
+        setAdultTrackOverlays((prev) => ({
+          ...prev,
+          [effectiveTrack]: nextOverlay,
+        }));
+      }
 
       return { unlockedNextId, xpGained, candyGained, completedModuleTitle };
     },
     [
-      activeChild,
       activeChildProfile.lessons,
+      activeSpace,
+      activeTeenProfile.lessons,
       adultTrack,
+      adultTrackOverlays,
       ageGroup,
-      childProgressById,
-      persistChildProgressMap,
-      persistProfile,
-      profilesByAge,
+      childPath,
+      currentChildSnapshot,
+      currentTeenSnapshot,
+      persistGuestProgressMap,
+      profilesByAge.adult,
     ]
   );
 
@@ -1254,36 +1411,27 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       childAgeBand: ChildAgeBand;
       childPin?: string;
     }) => {
-      const nick = updates.familyNickname.trim() || "Maya";
-      const initials = nick.slice(0, 2).toUpperCase();
+      // Checkpoint 7.1: Never persist nicknames or plaintext PINs for child profiles.
+      void updates.familyNickname;
+      void updates.childPin;
       updateParentEducator({
-        pinConfigured: true,
-        familyNickname: nick,
+        pinConfigured: false,
+        familyNickname: "",
         childAvatarId: updates.childAvatarId,
         childAgeBand: updates.childAgeBand,
-        guardianPasscode: updates.childPin ?? parentEducator.guardianPasscode,
-        agePasscodes: updates.childPin
-          ? {
-              child: updates.childPin,
-              teen: updates.childPin,
-              adult: updates.childPin,
-            }
-          : parentEducator.agePasscodes,
+        guardianPasscode: "",
+        agePasscodes: {
+          child: "",
+          teen: "",
+          adult: "",
+        },
       });
       updateProfileForGroup("child", (prev) => ({
         ...prev,
-        displayName: nick,
-        learnerFirstName: nick,
-        avatarInitials: initials,
         ageRangeLabel: `Ages ${updates.childAgeBand}`,
       }));
     },
-    [
-      parentEducator.agePasscodes,
-      parentEducator.guardianPasscode,
-      updateParentEducator,
-      updateProfileForGroup,
-    ]
+    [updateParentEducator, updateProfileForGroup]
   );
 
   const recordQuizAttempt = useCallback(
@@ -1353,46 +1501,140 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
 
   const updateLessonProgress = useCallback(
     (lessonId: string, percent: number) => {
-      if (ageGroup === "child" && activeChild) {
-        setChildProgressById((prevMap) => {
-          const existing =
-            prevMap[activeChild.id] ??
-            createProgressFromLegacyProfile(profilesByAge.child, activeChild.learningPath);
-          const currentStatus = existing.lessonStatusById[lessonId];
-          if (currentStatus === "completed") return prevMap;
-          const prevPct = existing.lessonPercentById[lessonId] ?? 0;
-          const updated: Record<string, ChildProgressRecord> = {
-            ...prevMap,
-            [activeChild.id]: {
-              ...existing,
-              lessonPercentById: {
-                ...existing.lessonPercentById,
-                [lessonId]: Math.max(prevPct, percent),
-              },
-            },
+      if (ageGroup === "child" || ageGroup === "teen") {
+        const currentSnapshot =
+          ageGroup === "child" ? currentChildSnapshot : currentTeenSnapshot;
+        const nextSnapshot = applyLessonProgressToSnapshot(
+          currentSnapshot,
+          lessonId,
+          percent
+        );
+        if (nextSnapshot === currentSnapshot) return;
+
+        if (activeSpace && activeSpace.ageGroup === ageGroup) {
+          const updatedSpace: AnonymousLearningSpace = {
+            ...activeSpace,
+            ...nextSnapshot,
+            updatedAt: new Date().toISOString(),
           };
-          persistChildProgressMap(updated);
-          return updated;
-        });
+          setLearningSpaces((prev) =>
+            prev.map((s) => (s.id === updatedSpace.id ? updatedSpace : s))
+          );
+          void createIndexedDBBackend()
+            .putSpace(updatedSpace)
+            .catch(() => undefined);
+        } else {
+          const bucketKey = getGuestBucketKey(
+            ageGroup,
+            ageGroup === "child" ? childPath : null
+          );
+          setGuestProgress((prev) => {
+            const nextMap: GuestProgressMap = {
+              ...prev,
+              [bucketKey]: nextSnapshot,
+            };
+            persistGuestProgressMap(nextMap);
+            return nextMap;
+          });
+        }
         return;
       }
 
-      updateActiveProfile((prev) => {
-        const baseList =
-          ageGroup === "child"
-            ? resolveChildLessons(null, undefined, prev.lessons)
-            : prev.lessons;
+      if (ageGroup === "adult") {
+        const effectiveTrack = adultTrack ?? "campus-work";
+        const organized = organizeAdultLessonsForTrack(
+          profilesByAge.adult.lessons,
+          effectiveTrack
+        );
+        const existingOverlay = adultTrackOverlays[effectiveTrack];
+        const currentLessons = applyAdultTrackProgressToLessons(
+          organized,
+          existingOverlay ?? null
+        );
+        const target = currentLessons.find((l) => l.id === lessonId);
+        if (!target || target.status === "completed") return;
+        const prevPct = existingOverlay?.lessonProgressById[lessonId] ?? target.progressPercent;
+        if (percent <= prevPct) return;
+
+        const baseOverlay: AdultTrackProgress = existingOverlay ?? {
+          completedLessonIds: currentLessons
+            .filter((l) => l.status === "completed")
+            .map((l) => l.id),
+          lessonProgressById: {},
+          unlockedLessonIds: currentLessons
+            .filter((l) => l.status === "current")
+            .map((l) => l.id),
+          xpTotal: profilesByAge.adult.xpTotal,
+          earnedBadgeIds: profilesByAge.adult.badges
+            .filter((b) => b.earned)
+            .map((b) => b.id),
+          savedAt: new Date().toISOString(),
+        };
+
+        setAdultTrackOverlays((prev) => ({
+          ...prev,
+          [effectiveTrack]: {
+            ...baseOverlay,
+            lessonProgressById: {
+              ...baseOverlay.lessonProgressById,
+              [lessonId]: percent,
+            },
+            savedAt: new Date().toISOString(),
+          },
+        }));
+      }
+    },
+    [
+      activeSpace,
+      adultTrack,
+      adultTrackOverlays,
+      ageGroup,
+      childPath,
+      currentChildSnapshot,
+      currentTeenSnapshot,
+      persistGuestProgressMap,
+      profilesByAge.adult.badges,
+      profilesByAge.adult.lessons,
+      profilesByAge.adult.xpTotal,
+    ]
+  );
+
+  const updateChildStorybookProgress = useCallback(
+    (bookId: string, pageIndex: number, totalPages: number) => {
+      if (activeSpace && activeSpace.ageGroup === "child") {
+        const nextMap = applyStorybookProgressToMap(
+          activeSpace.storybookProgressById,
+          bookId,
+          pageIndex,
+          totalPages
+        );
+        if (nextMap === (activeSpace.storybookProgressById ?? {})) return;
+        const updatedSpace: AnonymousLearningSpace = {
+          ...activeSpace,
+          storybookProgressById: nextMap,
+          updatedAt: new Date().toISOString(),
+        };
+        setLearningSpaces((prev) =>
+          prev.map((s) => (s.id === updatedSpace.id ? updatedSpace : s))
+        );
+        void createIndexedDBBackend()
+          .putSpace(updatedSpace)
+          .catch(() => undefined);
+        return;
+      }
+
+      const bucketKey = getGuestBucketKey("child", childPath);
+      setGuestStorybookProgressByBucket((prev) => {
+        const prevMap = prev[bucketKey];
+        const nextMap = applyStorybookProgressToMap(prevMap, bookId, pageIndex, totalPages);
+        if (nextMap === (prevMap ?? {})) return prev;
         return {
           ...prev,
-          lessons: baseList.map((l) =>
-            l.id === lessonId && l.status !== "completed"
-              ? { ...l, progressPercent: Math.max(l.progressPercent, percent) }
-              : l
-          ),
+          [bucketKey]: nextMap,
         };
       });
     },
-    [activeChild, ageGroup, persistChildProgressMap, profilesByAge.child, updateActiveProfile]
+    [activeSpace, childPath]
   );
 
   const savePrivateReflection = useCallback(
@@ -1423,10 +1665,10 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
         communityPosts: prev.communityPosts.map((p) =>
           p.id === postId
             ? {
-                ...p,
-                userReacted: !p.userReacted,
-                reactions: p.userReacted ? Math.max(0, p.reactions - 1) : p.reactions + 1,
-              }
+              ...p,
+              userReacted: !p.userReacted,
+              reactions: p.userReacted ? Math.max(0, p.reactions - 1) : p.reactions + 1,
+            }
             : p
         ),
       }));
@@ -1497,18 +1739,18 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
         communityPosts: prev.communityPosts.map((p) =>
           p.id === postId
             ? {
-                ...p,
-                commentCount: p.commentCount + 1,
-                comments: [
-                  ...p.comments,
-                  {
-                    id: `c-${Date.now()}`,
-                    author,
-                    text: trimmed,
-                    timestamp: "Just now (Demo)",
-                  },
-                ],
-              }
+              ...p,
+              commentCount: p.commentCount + 1,
+              comments: [
+                ...p.comments,
+                {
+                  id: `c-${Date.now()}`,
+                  author,
+                  text: trimmed,
+                  timestamp: "Just now (Demo)",
+                },
+              ],
+            }
             : p
         ),
       }));
@@ -1685,100 +1927,208 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     [persistAdminSupport]
   );
 
+  const grantTutorTextConsent = useCallback(() => {
+    setTutorConsent((prev) => grantTextExternalConsent(prev));
+  }, []);
+
+  const declineTutorTextConsent = useCallback(() => {
+    setTutorConsent((prev) => declineTextExternalConsent(prev));
+  }, []);
+
+  const grantTutorVoiceConsent = useCallback(() => {
+    setTutorConsent((prev) => grantVoiceExternalConsent(prev));
+  }, []);
+
+  const declineTutorVoiceConsent = useCallback(() => {
+    setTutorConsent((prev) => declineVoiceExternalConsent(prev));
+  }, []);
+
+  const resetTutorConsent = useCallback(() => {
+    setTutorConsent(createDefaultTutorConsentState());
+  }, []);
+
   const sendTutorMessage = useCallback(
     async (
       text: string,
-      lessonContextTitle?: string
+      lessonContextTitle?: string,
+      options?: { allowExternal?: boolean }
     ): Promise<TutorMessage | null> => {
       const trimmed = text.trim();
       if (!trimmed) return null;
 
       const targetAge = ageGroup;
       const targetLanguage = accessibility.language;
-      const fallbackMode: TutorMessage["sourceMode"] = isOnline
-        ? "Simulated Online Preview"
-        : "Simulated Offline RAG";
+      const allowExternal =
+        options?.allowExternal ?? tutorConsent.textConsent === "granted";
+      const sensitiveWarning = containsSensitiveTutorDisclosure(trimmed);
+
+      const reqHandle = requestTrackerRef.current.beginRequest();
+
+      const initialMode: TutorMessage["sourceMode"] =
+        allowExternal && isOnline && targetLanguage !== "English" && !sensitiveWarning
+          ? "Hasab AI Multilingual"
+          : "Simulated Offline RAG";
 
       const userMsg: TutorMessage = {
         id: `u-${Date.now()}`,
         sender: "user",
         text: trimmed,
         timestamp: "Just now",
-        sourceMode: fallbackMode,
+        sourceMode: initialMode,
         language: targetLanguage,
         lessonContextTitle,
       };
 
+      recordSessionActivity();
+
       setTutorByAge((prev) => {
+        if (!reqHandle.isCurrent()) return prev;
         const updated = [...prev[targetAge], userMsg];
-        try {
-          localStorage.setItem(getTutorStorageKey(targetAge), JSON.stringify(updated));
-        } catch {
-          // Ignore
-        }
         return { ...prev, [targetAge]: updated };
       });
 
       setIsTutorResponding(true);
       try {
-        let answerText = "";
-        let sourceMode: TutorMessage["sourceMode"] = fallbackMode;
-        let sources: TutorMessage["sources"] = [];
-        let unavailableNotice = false;
-        let translatedByHasab = false;
-        let warning: string | undefined;
-
-        if (isOnline) {
-          try {
-            const response = await fetch("/api/hasab/chat", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                query: trimmed,
-                ageGroup: targetAge,
-                language: targetLanguage,
-                lessonTitle: lessonContextTitle,
-                simpleLanguageMode: accessibility.simpleLanguageMode,
-                isOnline,
-              }),
-            });
-
-            if (response.ok) {
-              const data = (await response.json()) as {
-                answerText?: string;
-                modeLabel?: TutorMessage["sourceMode"];
-                sources?: TutorMessage["sources"];
-                unavailableNotice?: boolean;
-                translatedByHasab?: boolean;
-                warning?: string;
-              };
-              if (data.answerText) {
-                answerText = data.answerText;
-                sourceMode = data.modeLabel ?? "Hasab AI Multilingual";
-                sources = data.sources ?? [];
-                unavailableNotice = Boolean(data.unavailableNotice);
-                translatedByHasab = Boolean(data.translatedByHasab);
-                warning = data.warning;
-              }
-            }
-          } catch {
-            // Fall back cleanly to local RAG below
-          }
-        }
-
-        if (!answerText) {
-          const ragResult = ragEngine.generateResponse({
+        // Sensitive personal/survivor disclosures never leave the device.
+        if (sensitiveWarning) {
+          const localSafe = ragEngine.generateResponse({
             query: trimmed,
             ageGroup: targetAge,
             language: targetLanguage,
             lessonTitle: lessonContextTitle,
             simpleLanguageMode: accessibility.simpleLanguageMode,
-            isOnline,
+            isOnline: false,
           });
-          answerText = ragResult.answerText;
-          sourceMode = ragResult.modeLabel;
-          sources = ragResult.sources;
-          unavailableNotice = ragResult.unavailableNotice;
+          if (!reqHandle.isCurrent()) return null;
+
+          const replyMsg: TutorMessage = {
+            id: `t-${Date.now() + 1}`,
+            sender: "tutor",
+            text: localSafe.answerText,
+            timestamp: "Just now",
+            sourceMode: "Simulated Offline RAG",
+            language: targetLanguage,
+            lessonContextTitle,
+            sources: localSafe.sources,
+            unavailableNotice: localSafe.unavailableNotice,
+            translatedByHasab: false,
+            warning: sensitiveWarning,
+          };
+
+          setTutorByAge((prev) => {
+            if (!reqHandle.isCurrent()) return prev;
+            const updated = [...prev[targetAge], replyMsg];
+            return { ...prev, [targetAge]: updated };
+          });
+          return replyMsg;
+        }
+
+        // Local retrieval is always the default mode with zero external transmission.
+        const localResult = ragEngine.generateResponse({
+          query: trimmed,
+          ageGroup: targetAge,
+          language: targetLanguage,
+          lessonTitle: lessonContextTitle,
+          simpleLanguageMode: accessibility.simpleLanguageMode,
+          isOnline: false,
+        });
+
+        let answerText = localResult.answerText;
+        let sourceMode: TutorMessage["sourceMode"] = "Simulated Offline RAG";
+        let sources = localResult.sources;
+        let unavailableNotice = localResult.unavailableNotice;
+        let translatedByHasab = false;
+        let warning: string | undefined;
+
+        // External Hasab AI runs only after explicit typed-message consent and only sends minimized query/language.
+        if (allowExternal && isOnline && targetLanguage !== "English") {
+          const minimizedPayload = buildMinimizedExternalChatPayload({
+            query: trimmed,
+            language: targetLanguage,
+            explicitConsent: true,
+          });
+
+          if (minimizedPayload) {
+            try {
+              const response = await fetch("/api/hasab/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                signal: reqHandle.signal,
+                body: JSON.stringify(minimizedPayload),
+              });
+
+              if (!reqHandle.isCurrent()) {
+                return null;
+              }
+
+              if (response.ok) {
+                const data = (await response.json()) as {
+                  englishQuery?: string;
+                  blockedSensitive?: boolean;
+                  warning?: string;
+                };
+                if (!reqHandle.isCurrent()) {
+                  return null;
+                }
+                if (data.blockedSensitive) {
+                  warning = data.warning;
+                } else if (data.englishQuery) {
+                  const retrieved = ragEngine.generateResponse({
+                    query: data.englishQuery,
+                    ageGroup: targetAge,
+                    language: "English",
+                    lessonTitle: lessonContextTitle,
+                    simpleLanguageMode: accessibility.simpleLanguageMode,
+                    isOnline: false,
+                  });
+
+                  const translateRes = await fetch("/api/hasab/translate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    signal: reqHandle.signal,
+                    body: JSON.stringify({
+                      texts: [retrieved.answerText],
+                      sourceLanguage: "English",
+                      targetLanguage,
+                      cacheStatic: false,
+                    }),
+                  });
+
+                  if (!reqHandle.isCurrent()) {
+                    return null;
+                  }
+
+                  if (translateRes.ok) {
+                    const tData = (await translateRes.json()) as {
+                      translations?: string[];
+                      translatedByHasab?: boolean;
+                    };
+                    if (!reqHandle.isCurrent()) {
+                      return null;
+                    }
+                    if (tData.translations?.[0]) {
+                      answerText = tData.translations[0];
+                      sources = retrieved.sources;
+                      unavailableNotice = retrieved.unavailableNotice;
+                      sourceMode = tData.translatedByHasab
+                        ? "Hasab AI Multilingual"
+                        : "Simulated Offline RAG";
+                      translatedByHasab = Boolean(tData.translatedByHasab);
+                    }
+                  }
+                }
+              }
+            } catch (err) {
+              if (!reqHandle.isCurrent()) {
+                return null;
+              }
+              warning = sanitizeExternalAiError(err);
+            }
+          }
+        }
+
+        if (!reqHandle.isCurrent()) {
+          return null;
         }
 
         const replyMsg: TutorMessage = {
@@ -1796,38 +2146,37 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
         };
 
         setTutorByAge((prev) => {
+          if (!reqHandle.isCurrent()) return prev;
           const updated = [...prev[targetAge], replyMsg];
-          try {
-            localStorage.setItem(getTutorStorageKey(targetAge), JSON.stringify(updated));
-          } catch {
-            // Ignore
-          }
           return { ...prev, [targetAge]: updated };
         });
 
         return replyMsg;
       } finally {
-        setIsTutorResponding(false);
+        reqHandle.release();
+        if (reqHandle.isCurrent()) {
+          setIsTutorResponding(false);
+        }
       }
     },
-    [accessibility.language, accessibility.simpleLanguageMode, ageGroup, isOnline]
+    [
+      accessibility.language,
+      accessibility.simpleLanguageMode,
+      ageGroup,
+      isOnline,
+      recordSessionActivity,
+      tutorConsent.textConsent,
+    ]
   );
 
   const resetTutorChat = useCallback(() => {
     const active = profilesByAge[ageGroup];
     const initial = [buildInitialTutorGreeting(active, isOnline)];
-    setTutorByAge((prev) => {
-      try {
-        localStorage.setItem(getTutorStorageKey(ageGroup), JSON.stringify(initial));
-      } catch {
-        // Ignore
-      }
-      return { ...prev, [ageGroup]: initial };
-    });
+    setTutorByAge((prev) => ({ ...prev, [ageGroup]: initial }));
   }, [ageGroup, isOnline, profilesByAge]);
 
   const logout = useCallback(() => {
-    setIsLoggedOut(true);
+    setIsLoggedOut(false);
   }, []);
 
   const signInAsAgeGroup = useCallback(
@@ -1839,182 +2188,653 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
 
   const unlockChildSession = useCallback(() => {
     setChildSessionLocked(false);
-    try {
-      localStorage.removeItem(CHILD_SESSION_LOCK_KEY);
-    } catch {
-      // Ignore
-    }
   }, []);
 
   const unlockTeenSession = useCallback(() => {
     setTeenSessionLocked(false);
+  }, []);
+
+  const selectChildPath = useCallback(
+    (path: ChildLearningPath) => {
+      const currentActive = activeSpaceId
+        ? learningSpaces.find((s) => s.id === activeSpaceId) ?? null
+        : null;
+      if (
+        activeSpaceId &&
+        !canAccessLearningSpace(currentActive, { ageGroup: "child", childPath: path })
+      ) {
+        setActiveSpaceId(null);
+        try {
+          sessionStorage.removeItem(ACTIVE_SPACE_SESSION_KEY);
+        } catch {
+          // Ignore
+        }
+      }
+      if (childPath !== path) {
+        const targetBucket = getGuestBucketKey("child", path);
+        setGuestStorybookProgressByBucket((prev) => {
+          const preserved = prev[targetBucket];
+          return preserved ? { [targetBucket]: preserved } : {};
+        });
+      }
+      setChildPath(path);
+      if (sessionControllerRef.current?.getState().active) {
+        const nextState = sessionControllerRef.current.startSession({
+          ageGroup: "child",
+          childPath: path,
+          adultTrack: null,
+        });
+        if (typeof sessionStorage !== "undefined") {
+          saveSessionDescriptor(sessionStorage, nextState);
+        }
+        rescheduleSessionTimer();
+      }
+    },
+    [activeSpaceId, childPath, learningSpaces, rescheduleSessionTimer]
+  );
+
+  const dismissSaveInvite = useCallback(() => {
+    setSaveInviteDismissed(true);
     try {
-      localStorage.removeItem(TEEN_SESSION_LOCK_KEY);
+      sessionStorage.setItem(SAVE_INVITE_DISMISSED_KEY, "1");
     } catch {
       // Ignore
     }
   }, []);
 
+  const createLearningSpace = useCallback(
+    async (options?: {
+      avatarId?: SpaceAvatarId;
+      captureGuestProgress?: boolean;
+    }): Promise<AnonymousLearningSpace | null> => {
+      if (ageGroup !== "child" && ageGroup !== "teen") return null;
+      if (ageGroup === "child" && childPath !== "girls" && childPath !== "boys") {
+        return null;
+      }
+      const targetChildPath = ageGroup === "child" ? childPath : null;
+      const bucketKey = getGuestBucketKey(ageGroup, targetChildPath);
+      const guestSnap =
+        options?.captureGuestProgress !== false
+          ? guestProgress[bucketKey] ?? createInitialSnapshot(ageGroup, profilesByAge[ageGroup])
+          : createInitialSnapshot(ageGroup, profilesByAge[ageGroup]);
+
+      const guestStorybookSnap =
+        ageGroup === "child" && options?.captureGuestProgress !== false
+          ? guestStorybookProgressByBucket[bucketKey]
+          : undefined;
+
+      const newSpace = createSpaceRecord({
+        ageGroup,
+        childPath: targetChildPath,
+        avatarId: options?.avatarId ?? null,
+        existingSpaces: learningSpaces,
+        completedLessonIds: guestSnap.completedLessonIds,
+        lessonProgressById: guestSnap.lessonProgressById,
+        unlockedLessonIds: guestSnap.unlockedLessonIds,
+        storybookProgressById: guestStorybookSnap,
+        xpTotal: guestSnap.xpTotal,
+        earnedBadgeIds: guestSnap.earnedBadgeIds,
+        awardedCandyModuleIds: guestSnap.awardedCandyModuleIds,
+        unlockedMissionIds: guestSnap.unlockedMissionIds,
+      });
+
+      try {
+        const backend = createIndexedDBBackend();
+        await backend.putSpace(newSpace);
+      } catch {
+        // If IndexedDB fails, do not fake a saved space
+        return null;
+      }
+
+      if (guestStorybookSnap) {
+        setGuestStorybookProgressByBucket((prev) => {
+          if (!prev[bucketKey]) return prev;
+          const next = { ...prev };
+          delete next[bucketKey];
+          return next;
+        });
+      }
+      setLearningSpaces((prev) => [...prev, newSpace]);
+      setActiveSpaceId(newSpace.id);
+      try {
+        sessionStorage.setItem(ACTIVE_SPACE_SESSION_KEY, newSpace.id);
+      } catch {
+        // Ignore
+      }
+      return newSpace;
+    },
+    [
+      ageGroup,
+      childPath,
+      guestProgress,
+      guestStorybookProgressByBucket,
+      learningSpaces,
+      profilesByAge,
+    ]
+  );
+
+  const selectLearningSpace = useCallback(
+    (spaceId: string): boolean => {
+      const target = learningSpaces.find((s) => s.id === spaceId) ?? null;
+      if (!target || !canAccessLearningSpace(target, { ageGroup, childPath })) {
+        return false;
+      }
+      lockVault();
+      setActiveSpaceId(target.id);
+      setAgeGroupState(target.ageGroup);
+      if (target.ageGroup === "child") {
+        setChildPath(target.childPath);
+      }
+      setChildSessionLocked(target.ageGroup === "child");
+      setTeenSessionLocked(target.ageGroup === "teen");
+      setSessionActive(true);
+      setSessionNotice(null);
+      if (sessionControllerRef.current) {
+        const nextState = sessionControllerRef.current.startSession({
+          ageGroup: target.ageGroup,
+          childPath: target.ageGroup === "child" ? target.childPath : null,
+          adultTrack: null,
+        });
+        if (typeof sessionStorage !== "undefined") {
+          sessionStorage.setItem(ACTIVE_SPACE_SESSION_KEY, target.id);
+          saveSessionDescriptor(sessionStorage, nextState);
+        }
+        rescheduleSessionTimer();
+      }
+      return true;
+    },
+    [ageGroup, childPath, learningSpaces, lockVault, rescheduleSessionTimer]
+  );
+
+  const continueAsGuest = useCallback(() => {
+    setActiveSpaceId(null);
+    try {
+      sessionStorage.removeItem(ACTIVE_SPACE_SESSION_KEY);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  const deleteLearningSpace = useCallback(
+    async (spaceId: string) => {
+      try {
+        const backend = createIndexedDBBackend();
+        await backend.deleteSpace(spaceId);
+      } catch {
+        // Ignore deletion errors if DB is unavailable
+      }
+      // Clean any orphaned pre-7.2 storybook key for the deleted space
+      try {
+        if (typeof localStorage !== "undefined") {
+          localStorage.removeItem(`eswas-child-storybooks-v1:${spaceId}`);
+        }
+      } catch {
+        // Ignore
+      }
+      setLearningSpaces((prev) => prev.filter((s) => s.id !== spaceId));
+      if (activeSpaceId === spaceId) {
+        setActiveSpaceId(null);
+        setGuestStorybookProgressByBucket({});
+        try {
+          sessionStorage.removeItem(ACTIVE_SPACE_SESSION_KEY);
+        } catch {
+          // Ignore
+        }
+      }
+    },
+    [activeSpaceId]
+  );
+
+  const persistVaultPayload = useCallback(
+    async (nextPayload: AdultVaultPayload): Promise<boolean> => {
+      const key = vaultKeyRef.current;
+      const meta = vaultRecordRef.current;
+      if (!key || !meta) return false;
+      try {
+        const nextRecord = await encryptVaultPayloadWithKey({
+          vaultId: meta.id,
+          key,
+          saltB64: meta.saltB64,
+          iterations: meta.iterations,
+          payload: nextPayload,
+          createdAt: meta.createdAt,
+        });
+        const backend = createIndexedDBVaultBackend();
+        await backend.putVault(nextRecord);
+        vaultRecordRef.current = nextRecord;
+        setVaultPayload(nextPayload);
+        recordSessionActivity();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [recordSessionActivity]
+  );
+
+  const checkVaultExists = useCallback(async (): Promise<boolean> => {
+    try {
+      const existing = await createIndexedDBVaultBackend().getPrimaryVault();
+      return Boolean(existing);
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const createAdultVault = useCallback(
+    async (passphrase: string): Promise<{ ok: boolean; error?: string }> => {
+      const strengthError = validatePassphraseStrength(passphrase);
+      if (strengthError) {
+        return { ok: false, error: strengthError };
+      }
+      try {
+        const backend = createIndexedDBVaultBackend();
+        const existing = await backend.getPrimaryVault();
+        if (existing) {
+          return {
+            ok: false,
+            error: "A Private Vault already exists on this device. Unlock it or delete it first.",
+          };
+        }
+        const initialPayload = createEmptyVaultPayload();
+        const { record, key } = await createEncryptedVault(passphrase, initialPayload);
+        await backend.putVault(record);
+        vaultKeyRef.current = key;
+        vaultRecordRef.current = record;
+        setVaultPayload(initialPayload);
+        sessionControllerRef.current?.markVaultUnlocked();
+        rescheduleSessionTimer();
+        return { ok: true };
+      } catch (err) {
+        const message =
+          err instanceof VaultCryptoError
+            ? err.message
+            : "Could not create encrypted vault in browser storage.";
+        return { ok: false, error: message };
+      }
+    },
+    [rescheduleSessionTimer]
+  );
+
+  const unlockAdultVault = useCallback(
+    async (passphrase: string): Promise<{ ok: boolean; error?: string }> => {
+      if (!passphrase) {
+        return { ok: false, error: "Please enter your passphrase." };
+      }
+      try {
+        const backend = createIndexedDBVaultBackend();
+        const existing = await backend.getPrimaryVault();
+        if (!existing) {
+          return { ok: false, error: "No Private Vault found on this device." };
+        }
+        const { record, key, payload } = await unlockEncryptedVault(existing, passphrase);
+        vaultKeyRef.current = key;
+        vaultRecordRef.current = record;
+        setVaultPayload(payload);
+        sessionControllerRef.current?.markVaultUnlocked();
+        rescheduleSessionTimer();
+        return { ok: true };
+      } catch (err) {
+        const message =
+          err instanceof VaultCryptoError
+            ? err.message
+            : "Unable to unlock vault. Please check your passphrase.";
+        return { ok: false, error: message };
+      }
+    },
+    [rescheduleSessionTimer]
+  );
+
+  const saveCurrentTrackToVault = useCallback(
+    async (track?: AdultTrack): Promise<boolean> => {
+      if (!vaultPayload) return false;
+      const targetTrack = track ?? adultTrack ?? "campus-work";
+      const organized = organizeAdultLessonsForTrack(
+        profilesByAge.adult.lessons,
+        targetTrack
+      );
+      const overlay = adultTrackOverlays[targetTrack];
+      const currentLessons = applyAdultTrackProgressToLessons(organized, overlay ?? null);
+
+      const snapshot: AdultTrackProgress = overlay ?? {
+        completedLessonIds: currentLessons
+          .filter((l) => l.status === "completed")
+          .map((l) => l.id),
+        lessonProgressById: Object.fromEntries(
+          currentLessons
+            .filter((l) => l.progressPercent > 0)
+            .map((l) => [l.id, l.progressPercent])
+        ),
+        unlockedLessonIds: currentLessons
+          .filter((l) => l.status === "current")
+          .map((l) => l.id),
+        xpTotal: profilesByAge.adult.xpTotal,
+        earnedBadgeIds: profilesByAge.adult.badges
+          .filter((b) => b.earned)
+          .map((b) => b.id),
+        savedAt: new Date().toISOString(),
+      };
+
+      const nextPayload: AdultVaultPayload = {
+        ...vaultPayload,
+        campusWorkProgress:
+          targetTrack === "campus-work" ? snapshot : vaultPayload.campusWorkProgress,
+        homeFamilyProgress:
+          targetTrack === "home-family" ? snapshot : vaultPayload.homeFamilyProgress,
+      };
+      return persistVaultPayload(nextPayload);
+    },
+    [adultTrack, adultTrackOverlays, persistVaultPayload, profilesByAge.adult, vaultPayload]
+  );
+
+  const resumeTrackFromVault = useCallback(
+    (track: AdultTrack) => {
+      if (!vaultPayload) return;
+      const saved =
+        track === "campus-work"
+          ? vaultPayload.campusWorkProgress
+          : vaultPayload.homeFamilyProgress;
+      setAdultTrack(track);
+      if (sessionControllerRef.current?.getState().active) {
+        const nextState = {
+          ...sessionControllerRef.current.getState(),
+          adultTrack: track,
+        };
+        sessionControllerRef.current.restoreState(nextState);
+        if (typeof sessionStorage !== "undefined") {
+          saveSessionDescriptor(sessionStorage, nextState);
+        }
+      }
+      recordSessionActivity();
+      if (saved) {
+        setAdultTrackOverlays((prev) => ({
+          ...prev,
+          [track]: saved,
+        }));
+      }
+    },
+    [recordSessionActivity, vaultPayload]
+  );
+
+  const saveVaultNote = useCallback(
+    async (input: {
+      id?: string;
+      title: string;
+      content: string;
+      track: AdultTrack | "general";
+    }): Promise<boolean> => {
+      if (!vaultPayload) return false;
+      const trimmedContent = input.content.trim();
+      if (!trimmedContent) return false;
+      const now = new Date().toISOString();
+      const trimmedTitle = input.title.trim() || "Private Note";
+
+      const existingIdx = input.id
+        ? vaultPayload.notes.findIndex((n) => n.id === input.id)
+        : -1;
+      const nextNotes = [...vaultPayload.notes];
+      if (existingIdx >= 0) {
+        nextNotes[existingIdx] = {
+          ...nextNotes[existingIdx],
+          title: trimmedTitle,
+          content: trimmedContent,
+          track: input.track,
+          updatedAt: now,
+        };
+      } else {
+        nextNotes.unshift({
+          id: generateOpaqueRecordId("note"),
+          title: trimmedTitle,
+          content: trimmedContent,
+          track: input.track,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+
+      return persistVaultPayload({
+        ...vaultPayload,
+        notes: nextNotes,
+      });
+    },
+    [persistVaultPayload, vaultPayload]
+  );
+
+  const deleteVaultNote = useCallback(
+    async (noteId: string): Promise<boolean> => {
+      if (!vaultPayload) return false;
+      return persistVaultPayload({
+        ...vaultPayload,
+        notes: vaultPayload.notes.filter((n) => n.id !== noteId),
+      });
+    },
+    [persistVaultPayload, vaultPayload]
+  );
+
+  const saveVaultSafetyPlan = useCallback(
+    async (input: {
+      id?: string;
+      title: string;
+      safePlace: string;
+      trustedContacts: string;
+      importantItems: string;
+      steps: string[];
+    }): Promise<boolean> => {
+      if (!vaultPayload) return false;
+      const now = new Date().toISOString();
+      const title = input.title.trim() || "Personal Safety Plan";
+      const cleanSteps = input.steps.map((s) => s.trim()).filter(Boolean);
+      const existingIdx = input.id
+        ? vaultPayload.safetyPlans.findIndex((p) => p.id === input.id)
+        : -1;
+      const nextPlans = [...vaultPayload.safetyPlans];
+      if (existingIdx >= 0) {
+        nextPlans[existingIdx] = {
+          ...nextPlans[existingIdx],
+          title,
+          safePlace: input.safePlace.trim(),
+          trustedContacts: input.trustedContacts.trim(),
+          importantItems: input.importantItems.trim(),
+          steps: cleanSteps,
+          updatedAt: now,
+        };
+      } else {
+        nextPlans.unshift({
+          id: generateOpaqueRecordId("plan"),
+          title,
+          safePlace: input.safePlace.trim(),
+          trustedContacts: input.trustedContacts.trim(),
+          importantItems: input.importantItems.trim(),
+          steps: cleanSteps,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+
+      return persistVaultPayload({
+        ...vaultPayload,
+        safetyPlans: nextPlans,
+      });
+    },
+    [persistVaultPayload, vaultPayload]
+  );
+
+  const deleteVaultSafetyPlan = useCallback(
+    async (planId: string): Promise<boolean> => {
+      if (!vaultPayload) return false;
+      return persistVaultPayload({
+        ...vaultPayload,
+        safetyPlans: vaultPayload.safetyPlans.filter((p) => p.id !== planId),
+      });
+    },
+    [persistVaultPayload, vaultPayload]
+  );
+
+  const deleteVaultTrackProgress = useCallback(
+    async (track: AdultTrack): Promise<boolean> => {
+      if (!vaultPayload) return false;
+      return persistVaultPayload({
+        ...vaultPayload,
+        campusWorkProgress:
+          track === "campus-work" ? null : vaultPayload.campusWorkProgress,
+        homeFamilyProgress:
+          track === "home-family" ? null : vaultPayload.homeFamilyProgress,
+      });
+    },
+    [persistVaultPayload, vaultPayload]
+  );
+
+  const inspectLegacyAdultData = useCallback((): LegacyAdultInspection => {
+    try {
+      const raw = localStorage.getItem(LEGACY_ADULT_STORAGE_KEY);
+      return inspectLegacyAdultStorage(raw);
+    } catch {
+      return inspectLegacyAdultStorage(null);
+    }
+  }, []);
+
+  const importLegacyAdultDataToVault = useCallback(
+    async (options: {
+      importProgress: boolean;
+      importReflections: boolean;
+    }): Promise<{ ok: boolean; error?: string }> => {
+      const key = vaultKeyRef.current;
+      if (!key || !vaultPayload) {
+        return { ok: false, error: "Unlock the Private Vault before migrating legacy data." };
+      }
+      try {
+        const raw = localStorage.getItem(LEGACY_ADULT_STORAGE_KEY);
+        const inspected = inspectLegacyAdultStorage(raw);
+        if (!inspected.hasLegacyData) {
+          return { ok: true };
+        }
+
+        const now = new Date().toISOString();
+        const importedNotes: VaultNote[] = options.importReflections
+          ? inspected.reflections.map((r) => ({
+            id: generateOpaqueRecordId("note"),
+            title: r.lessonTitle || "Migrated Note",
+            content: r.text,
+            track: "general",
+            createdAt: now,
+            updatedAt: now,
+          }))
+          : [];
+
+        const nextPayload: AdultVaultPayload = {
+          ...vaultPayload,
+          campusWorkProgress:
+            options.importProgress && inspected.campusWorkProgress
+              ? vaultPayload.campusWorkProgress ?? inspected.campusWorkProgress
+              : vaultPayload.campusWorkProgress,
+          homeFamilyProgress:
+            options.importProgress && inspected.homeFamilyProgress
+              ? vaultPayload.homeFamilyProgress ?? inspected.homeFamilyProgress
+              : vaultPayload.homeFamilyProgress,
+          notes: [...importedNotes, ...vaultPayload.notes],
+        };
+
+        const saved = await persistVaultPayload(nextPayload);
+        if (!saved) {
+          return { ok: false, error: "Failed to encrypt and save legacy records." };
+        }
+
+        const backend = createIndexedDBVaultBackend();
+        const verifiedRecord = await backend.getPrimaryVault();
+        if (!verifiedRecord) {
+          return { ok: false, error: "Verification read-back from IndexedDB failed." };
+        }
+        await decryptVaultRecordWithKey(verifiedRecord, key);
+
+        localStorage.removeItem(LEGACY_ADULT_STORAGE_KEY);
+        return { ok: true };
+      } catch {
+        return {
+          ok: false,
+          error: "Could not verify encrypted legacy migration; original data was left intact.",
+        };
+      }
+    },
+    [persistVaultPayload, vaultPayload]
+  );
+
+  const deleteEntireVault = useCallback(async () => {
+    try {
+      await createIndexedDBVaultBackend().clearAllVaults();
+    } catch {
+      // Ignore
+    }
+    lockVault();
+  }, [lockVault]);
+
   const enterLearningPath = useCallback(
-    (group: AgeGroup, track: AdultTrack | null = null) => {
+    (
+      group: AgeGroup,
+      track: AdultTrack | null = null,
+      nextChildPath: ChildLearningPath | null = null
+    ) => {
+      lockVault();
+      clearTemporaryStorageAndLocalSessionKeys();
+
       setAgeGroupState(group);
       setAdultTrack(group === "adult" ? track : null);
+      setChildPath(group === "child" ? nextChildPath : null);
+      // Fresh entry always starts in Guest Mode — never auto-reopen a previously used space
+      setActiveSpaceId(null);
+      setGuestProgress({});
+      setGuestStorybookProgressByBucket({});
+      setHasCompletedLessonInSession(false);
+      setSaveInviteDismissed(false);
       setSearchQuery("");
       setMobileMenuOpen(false);
       setIsLoggedOut(false);
       setPendingAgeTarget(null);
+      setSessionNotice(null);
+      setSessionActive(true);
+      setTutorByAge({
+        child: [buildInitialTutorGreeting(AGE_PROFILES.child, isOnline)],
+        teen: [buildInitialTutorGreeting(AGE_PROFILES.teen, isOnline)],
+        adult: [buildInitialTutorGreeting(AGE_PROFILES.adult, isOnline)],
+      });
+      setTutorConsent(createDefaultTutorConsentState());
       const shouldLockChild = group === "child";
       const shouldLockTeen = group === "teen";
       setChildSessionLocked(shouldLockChild);
       setTeenSessionLocked(shouldLockTeen);
-      try {
-        localStorage.setItem(ACTIVE_AGE_KEY, group);
-        if (shouldLockChild) {
-          localStorage.setItem(CHILD_SESSION_LOCK_KEY, "1");
-        } else {
-          localStorage.removeItem(CHILD_SESSION_LOCK_KEY);
+
+      if (sessionControllerRef.current) {
+        const nextState = sessionControllerRef.current.startSession({
+          ageGroup: group,
+          childPath: group === "child" ? nextChildPath : null,
+          adultTrack: group === "adult" ? track : null,
+        });
+        if (typeof sessionStorage !== "undefined") {
+          saveSessionDescriptor(sessionStorage, nextState);
         }
-        if (shouldLockTeen) {
-          localStorage.setItem(TEEN_SESSION_LOCK_KEY, "1");
-        } else {
-          localStorage.removeItem(TEEN_SESSION_LOCK_KEY);
-        }
-        if (group === "adult" && track) {
-          localStorage.setItem(ADULT_TRACK_KEY, track);
-        } else {
-          localStorage.removeItem(ADULT_TRACK_KEY);
-        }
-      } catch {
-        // Ignore
+        rescheduleSessionTimer();
       }
     },
+    [clearTemporaryStorageAndLocalSessionKeys, isOnline, lockVault, rescheduleSessionTimer]
+  );
+
+  // Checkpoint 7.1: Obsolete legacy registration/child-profile mutators no longer
+  // write child identity records, nicknames, or plaintext PINs to localStorage.
+  const registerDemoProfile = useCallback(
+    (input: DemoRegistrationInput): RegisteredDemoAccount => ({
+      id: "anonymous-session",
+      ageGroup: input.ageGroup,
+      adultTrack: input.adultTrack,
+      displayName: "Anonymous Learner",
+      ageLabel: input.ageLabel,
+      guardianConsentStatus: input.guardianConsentStatus,
+      createdAt: new Date().toISOString(),
+    }),
     []
   );
 
-  const registerDemoProfile = useCallback(
-    (input: DemoRegistrationInput): RegisteredDemoAccount => {
-      const nowIso = new Date().toISOString();
-      const firstWord = input.displayName.trim().split(/\s+/)[0] || "Learner";
-      const initials = firstWord.slice(0, 2).toUpperCase();
-
-      const newChildren: ManagedChildProfile[] = (input.children ?? []).map((ch, idx) => ({
-        id: `child-${Date.now()}-${idx}`,
-        nickname: ch.nickname.trim().slice(0, 24) || "Learner",
-        age: ch.age,
-        ageBand: ch.age >= 8 ? "8-10" : "5-7",
-        learningPath: ch.learningPath,
-        gender: ch.gender,
-        avatarId: ch.avatarId,
-        createdAt: nowIso,
-      }));
-
-      if (newChildren.length > 0) {
-        setManagedChildren((prev) => {
-          const updated = [...prev, ...newChildren];
-          persistManagedChildren(updated);
-          return updated;
-        });
-
-        setChildProgressById((prevMap) => {
-          const nextMap = { ...prevMap };
-          newChildren.forEach((child) => {
-            nextMap[child.id] = createInitialChildProgress(child.learningPath);
-          });
-          persistChildProgressMap(nextMap);
-          return nextMap;
-        });
-
-        const primaryChild = newChildren[0];
-        setActiveChildId(primaryChild.id);
-        try {
-          localStorage.setItem(ACTIVE_CHILD_ID_KEY, primaryChild.id);
-        } catch {
-          // Ignore
-        }
-
-        const pinToUse =
-          input.parentPin && /^\d{4}$/.test(input.parentPin) ? input.parentPin : undefined;
-        updateParentEducator({
-          pinConfigured: Boolean(pinToUse) || parentEducator.pinConfigured,
-          familyNickname: primaryChild.nickname,
-          childAvatarId: primaryChild.avatarId,
-          childAgeBand: primaryChild.ageBand,
-          guardianConsentGranted: true,
-          ...(pinToUse
-            ? {
-                guardianPasscode: pinToUse,
-                agePasscodes: {
-                  ...parentEducator.agePasscodes,
-                  child: pinToUse,
-                  teen: parentEducator.agePasscodes.teen || pinToUse,
-                  adult: parentEducator.agePasscodes.adult || pinToUse,
-                },
-              }
-            : {}),
-        });
-      } else if (input.ageGroup === "teen" || input.ageGroup === "adult") {
-        updateProfileForGroup(input.ageGroup, (prev) => ({
-          ...prev,
-          displayName: input.displayName.trim() || prev.displayName,
-          learnerFirstName: firstWord,
-          avatarInitials: initials,
-        }));
-      }
-
-      const account: RegisteredDemoAccount = {
-        id: `reg-${Date.now()}`,
-        ageGroup: input.ageGroup,
-        adultTrack: input.adultTrack,
-        displayName: input.displayName.trim() || "Demo Learner",
-        ageLabel: input.ageLabel,
-        guardianName: input.guardianName?.trim() || undefined,
-        guardianConsentStatus: input.guardianConsentStatus,
-        familySpaceName: input.familySpaceName?.trim() || undefined,
-        childNicknames:
-          newChildren.length > 0 ? newChildren.map((c) => c.nickname) : undefined,
-        createdAt: nowIso,
-      };
-
-      setRegisteredAccounts((prev) => {
-        const updated = [...prev, account];
-        try {
-          localStorage.setItem(REGISTERED_ACCOUNTS_KEY, JSON.stringify(updated));
-        } catch {
-          // Ignore
-        }
-        return updated;
-      });
-
-      return account;
-    },
-    [
-      parentEducator.agePasscodes,
-      parentEducator.pinConfigured,
-      persistChildProgressMap,
-      persistManagedChildren,
-      updateParentEducator,
-      updateProfileForGroup,
-    ]
-  );
-
-  const selectActiveChild = useCallback(
-    (childId: string) => {
-      const target = managedChildren.find((c) => c.id === childId);
-      if (!target) return;
-      setActiveChildId(target.id);
-      try {
-        localStorage.setItem(ACTIVE_CHILD_ID_KEY, target.id);
-      } catch {
-        // Ignore
-      }
-      updateParentEducator({
-        familyNickname: target.nickname,
-        childAvatarId: target.avatarId,
-        childAgeBand: target.ageBand,
-      });
-    },
-    [managedChildren, updateParentEducator]
-  );
+  const selectActiveChild = useCallback((_childId: string) => {
+    void _childId;
+  }, []);
 
   const addManagedChild = useCallback(
     (input: {
@@ -2025,207 +2845,122 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       avatarId: ChildAvatarId;
       pin?: string;
     }): ManagedChildProfile => {
-      const nowIso = new Date().toISOString();
-      const newChild: ManagedChildProfile = {
-        id: `child-${Date.now()}`,
-        nickname: input.nickname.trim().slice(0, 24) || "Learner",
-        age: Math.min(10, Math.max(5, input.age)),
-        ageBand: input.age >= 8 ? "8-10" : "5-7",
+      void input.nickname;
+      void input.pin;
+      const clampedAge = Math.min(10, Math.max(5, input.age));
+      return {
+        id: "anonymous-child-path",
+        nickname: "Learner",
+        age: clampedAge,
+        ageBand: clampedAge >= 8 ? "8-10" : "5-7",
         learningPath: input.learningPath,
-        gender: input.gender,
         avatarId: input.avatarId,
-        createdAt: nowIso,
+        createdAt: new Date().toISOString(),
       };
-
-      setManagedChildren((prev) => {
-        const updated = [...prev, newChild];
-        persistManagedChildren(updated);
-        return updated;
-      });
-
-      setChildProgressById((prevMap) => {
-        const nextMap = {
-          ...prevMap,
-          [newChild.id]: createInitialChildProgress(newChild.learningPath),
-        };
-        persistChildProgressMap(nextMap);
-        return nextMap;
-      });
-
-      if (!activeChildId) {
-        setActiveChildId(newChild.id);
-        try {
-          localStorage.setItem(ACTIVE_CHILD_ID_KEY, newChild.id);
-        } catch {
-          // Ignore
-        }
-      }
-
-      if (input.pin && /^\d{4}$/.test(input.pin)) {
-        updateParentEducator({
-          pinConfigured: true,
-          guardianPasscode: input.pin,
-          agePasscodes: {
-            ...parentEducator.agePasscodes,
-            child: input.pin,
-          },
-        });
-      }
-
-      return newChild;
     },
-    [
-      activeChildId,
-      parentEducator.agePasscodes,
-      persistChildProgressMap,
-      persistManagedChildren,
-      updateParentEducator,
-    ]
+    []
   );
 
   const setChildLearningPath = useCallback(
-    (childId: string, path: ChildLearningPath) => {
-      setManagedChildren((prev) => {
-        const updated = prev.map((c) =>
-          c.id === childId ? { ...c, learningPath: path } : c
-        );
-        persistManagedChildren(updated);
-        return updated;
-      });
-
-      setChildProgressById((prevMap) => {
-        const existing =
-          prevMap[childId] ??
-          createProgressFromLegacyProfile(profilesByAge.child, path);
-        const nextStatusById: Record<string, LessonStatus> = {
-          ...existing.lessonStatusById,
-        };
-        if (path === "girls" && !nextStatusById["girl-1"]) {
-          nextStatusById["girl-1"] = "current";
-        }
-        if (path === "boys" && !nextStatusById["boy-1"]) {
-          nextStatusById["boy-1"] = "current";
-        }
-        const updated: Record<string, ChildProgressRecord> = {
-          ...prevMap,
-          [childId]: {
-            ...existing,
-            lessonStatusById: nextStatusById,
-          },
-        };
-        persistChildProgressMap(updated);
-        return updated;
-      });
+    (_childId: string, path: ChildLearningPath) => {
+      void _childId;
+      selectChildPath(path);
     },
-    [persistChildProgressMap, persistManagedChildren, profilesByAge.child]
+    [selectChildPath]
   );
 
   const chooseLegacyChildPath = useCallback(
     (path: ChildLearningPath) => {
-      const nowIso = new Date().toISOString();
-      const nick =
-        parentEducator.familyNickname.trim() ||
-        profilesByAge.child.learnerFirstName ||
-        "Maya";
-      const age = parentEducator.childAgeBand === "8-10" ? 9 : 6;
-      const newChild: ManagedChildProfile = {
-        id: `child-${Date.now()}`,
-        nickname: nick.slice(0, 24),
-        age,
-        ageBand: parentEducator.childAgeBand,
-        learningPath: path,
-        avatarId: parentEducator.childAvatarId,
-        createdAt: nowIso,
-      };
-
-      setManagedChildren((prev) => {
-        const updated = [...prev, newChild];
-        persistManagedChildren(updated);
-        return updated;
-      });
-
-      setChildProgressById((prevMap) => {
-        const updated: Record<string, ChildProgressRecord> = {
-          ...prevMap,
-          [newChild.id]: createProgressFromLegacyProfile(profilesByAge.child, path),
-        };
-        persistChildProgressMap(updated);
-        return updated;
-      });
-
-      setActiveChildId(newChild.id);
-      try {
-        localStorage.setItem(ACTIVE_CHILD_ID_KEY, newChild.id);
-      } catch {
-        // Ignore
-      }
+      selectChildPath(path);
     },
-    [
-      parentEducator.childAgeBand,
-      parentEducator.childAvatarId,
-      parentEducator.familyNickname,
-      persistChildProgressMap,
-      persistManagedChildren,
-      profilesByAge.child,
-    ]
+    [selectChildPath]
   );
 
   const getChildCompletionSummary = useCallback(
-    (childId: string) => {
-      const child = managedChildren.find((c) => c.id === childId);
-      if (!child) return { completed: 0, total: 1, percent: 0 };
-      const lessons = resolveChildLessons(
-        child.learningPath,
-        childProgressById[child.id],
-        profilesByAge.child.lessons
-      );
-      const completed = lessons.filter((l) => l.status === "completed").length;
-      const total = Math.max(1, lessons.length);
+    (_childId: string) => {
+      void _childId;
+      const completed = activeChildProfile.lessons.filter((l) => l.status === "completed").length;
+      const total = Math.max(1, activeChildProfile.lessons.length);
       return {
         completed,
         total,
         percent: Math.round((completed / total) * 100),
       };
     },
-    [childProgressById, managedChildren, profilesByAge.child.lessons]
+    [activeChildProfile.lessons]
   );
 
   const resetCurrentAgeDemoData = useCallback(() => {
-    const fresh = getInitialProfileForAge(ageGroup);
-    persistProfile(ageGroup, fresh);
-    setProfilesByAge((prev) => ({ ...prev, [ageGroup]: fresh }));
-    const initialTutor = [buildInitialTutorGreeting(fresh, isOnline)];
-    try {
-      localStorage.setItem(getTutorStorageKey(ageGroup), JSON.stringify(initialTutor));
-    } catch {
-      // Ignore
+    if (ageGroup === "child" || ageGroup === "teen") {
+      const bucketKey = getGuestBucketKey(
+        ageGroup,
+        ageGroup === "child" ? childPath : null
+      );
+      setActiveSpaceId(null);
+      setGuestProgress((prev) => {
+        const nextMap = { ...prev };
+        delete nextMap[bucketKey];
+        persistGuestProgressMap(nextMap);
+        return nextMap;
+      });
+      setGuestStorybookProgressByBucket((prev) => {
+        if (!prev[bucketKey]) return prev;
+        const nextMap = { ...prev };
+        delete nextMap[bucketKey];
+        return nextMap;
+      });
+      try {
+        sessionStorage.removeItem(ACTIVE_SPACE_SESSION_KEY);
+      } catch {
+        // Ignore
+      }
+    } else {
+      const fresh = getInitialProfileForAge(ageGroup);
+      persistProfile(ageGroup, fresh);
+      setProfilesByAge((prev) => ({ ...prev, [ageGroup]: fresh }));
     }
+    const freshBase = getInitialProfileForAge(ageGroup);
+    const initialTutor = [buildInitialTutorGreeting(freshBase, isOnline)];
     setTutorByAge((prev) => ({
       ...prev,
       [ageGroup]: initialTutor,
     }));
-  }, [ageGroup, isOnline, persistProfile]);
+  }, [ageGroup, childPath, isOnline, persistGuestProgressMap, persistProfile]);
 
-  const clearAllDeviceData = useCallback(() => {
-    try {
-      const keysToRemove: string[] = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && (key.startsWith("safesteps_") || key.startsWith("eswas_"))) {
-          keysToRemove.push(key);
-        }
+  const clearAllDeviceData = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
+    clearScheduledSessionTimer();
+    sessionControllerRef.current?.restoreState(createInactiveSessionState());
+
+    const result = await clearAllEsuasDeviceData({
+      localStorage: typeof localStorage !== "undefined" ? localStorage : null,
+      sessionStorage: typeof sessionStorage !== "undefined" ? sessionStorage : null,
+      spacesBackend: createIndexedDBBackend(),
+      vaultBackend: createIndexedDBVaultBackend(),
+    });
+
+    clearTemporaryStorageAndLocalSessionKeys();
+    lockVault();
+    setSessionActive(false);
+    setSessionNotice(null);
+    if (result.ok) {
+      setLearningSpaces([]);
+      setActiveSpaceId(null);
+    } else {
+      try {
+        const remainingSpaces = await createIndexedDBBackend().listSpaces();
+        setLearningSpaces(remainingSpaces);
+      } catch {
+        // Keep current list on failure
       }
-      keysToRemove.forEach((k) => localStorage.removeItem(k));
-    } catch {
-      // Ignore
     }
-    setRegisteredAccounts([]);
-    setManagedChildren([]);
-    setActiveChildId(null);
-    setChildProgressById({});
+    setGuestProgress({});
+    setGuestStorybookProgressByBucket({});
+    setHasCompletedLessonInSession(false);
+    setSaveInviteDismissed(false);
     setChildSessionLocked(false);
     setTeenSessionLocked(false);
     setAdultTrack(null);
+    setChildPath(null);
     setAgeGroupState("child");
     setProfilesByAge({
       child: getInitialProfileForAge("child"),
@@ -2237,17 +2972,40 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       teen: [buildInitialTutorGreeting(AGE_PROFILES.teen, true)],
       adult: [buildInitialTutorGreeting(AGE_PROFILES.adult, true)],
     });
+    setTutorConsent(createDefaultTutorConsentState());
     setAdminSupportResources([]);
-  }, [isOnline]);
 
-  const selectAdultTrack = useCallback((track: AdultTrack) => {
-    setAdultTrack(track);
-    try {
-      localStorage.setItem(ADULT_TRACK_KEY, track);
-    } catch {
-      // Ignore
+    if (!result.ok) {
+      return {
+        ok: false,
+        error: result.errors[0] ?? "Failed to clear all locally stored device data.",
+      };
     }
-  }, []);
+    return { ok: true };
+  }, [
+    clearScheduledSessionTimer,
+    clearTemporaryStorageAndLocalSessionKeys,
+    isOnline,
+    lockVault,
+  ]);
+
+  const selectAdultTrack = useCallback(
+    (track: AdultTrack) => {
+      setAdultTrack(track);
+      if (sessionControllerRef.current?.getState().active) {
+        const nextState = sessionControllerRef.current.startSession({
+          ageGroup: "adult",
+          childPath: null,
+          adultTrack: track,
+        });
+        if (typeof sessionStorage !== "undefined") {
+          saveSessionDescriptor(sessionStorage, nextState);
+        }
+        rescheduleSessionTimer();
+      }
+    },
+    [rescheduleSessionTimer]
+  );
 
   const setSelectedTeenRegion = useCallback((region: EthiopianRegion) => {
     setSelectedTeenRegionState(region);
@@ -2273,6 +3031,7 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
     () => ({
       ageGroup,
       adultTrack,
+      childPath,
       selectedTeenRegion,
       profile: activeProfile,
       allCommunityPostsForModerator,
@@ -2291,6 +3050,12 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       searchQuery,
       isLoggedOut,
       hasHydrated,
+      sessionActive,
+      sessionNotice,
+      dismissSessionNotice,
+      recordSessionActivity,
+      endSession,
+      triggerQuickExit,
       childSessionLocked,
       teenSessionLocked,
       pendingAgeTarget,
@@ -2301,6 +3066,17 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       activeChildId,
       activeChild,
       childProgressById,
+      learningSpaces,
+      activeSpace,
+      activeSpaceId,
+      spacesReady,
+      hasCompletedLessonInSession,
+      saveInviteDismissed,
+      dismissSaveInvite,
+      createLearningSpace,
+      selectLearningSpace,
+      continueAsGuest,
+      deleteLearningSpace,
       childCandySummary,
       setAgeGroup,
       cancelAgeSwitch,
@@ -2318,6 +3094,8 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       acknowledgeSafetyAlert,
       completeLessonQuiz,
       updateLessonProgress,
+      activeChildStorybookProgress,
+      updateChildStorybookProgress,
       savePrivateReflection,
       togglePostReaction,
       addCommunityPost,
@@ -2330,11 +3108,18 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       submitVoluntarySupportRequest,
       sendTutorMessage,
       resetTutorChat,
+      tutorConsent,
+      grantTutorTextConsent,
+      declineTutorTextConsent,
+      grantTutorVoiceConsent,
+      declineTutorVoiceConsent,
+      resetTutorConsent,
       logout,
       signInAsAgeGroup,
       unlockChildSession,
       unlockTeenSession,
       enterLearningPath,
+      selectChildPath,
       selectAdultTrack,
       setSelectedTeenRegion,
       registerDemoProfile,
@@ -2349,10 +3134,27 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       addAdminSupportResource,
       updateAdminSupportResource,
       deleteAdminSupportResource,
+      vaultUnlocked: Boolean(vaultPayload),
+      vaultPayload,
+      checkVaultExists,
+      createAdultVault,
+      unlockAdultVault,
+      lockVault,
+      saveCurrentTrackToVault,
+      resumeTrackFromVault,
+      saveVaultNote,
+      deleteVaultNote,
+      saveVaultSafetyPlan,
+      deleteVaultSafetyPlan,
+      deleteVaultTrackProgress,
+      inspectLegacyAdultData,
+      importLegacyAdultDataToVault,
+      deleteEntireVault,
     }),
     [
       ageGroup,
       adultTrack,
+      childPath,
       selectedTeenRegion,
       activeProfile,
       allCommunityPostsForModerator,
@@ -2371,6 +3173,12 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       searchQuery,
       isLoggedOut,
       hasHydrated,
+      sessionActive,
+      sessionNotice,
+      dismissSessionNotice,
+      recordSessionActivity,
+      endSession,
+      triggerQuickExit,
       childSessionLocked,
       teenSessionLocked,
       pendingAgeTarget,
@@ -2381,6 +3189,17 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       activeChildId,
       activeChild,
       childProgressById,
+      learningSpaces,
+      activeSpace,
+      activeSpaceId,
+      spacesReady,
+      hasCompletedLessonInSession,
+      saveInviteDismissed,
+      dismissSaveInvite,
+      createLearningSpace,
+      selectLearningSpace,
+      continueAsGuest,
+      deleteLearningSpace,
       childCandySummary,
       setAgeGroup,
       cancelAgeSwitch,
@@ -2397,6 +3216,8 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       acknowledgeSafetyAlert,
       completeLessonQuiz,
       updateLessonProgress,
+      activeChildStorybookProgress,
+      updateChildStorybookProgress,
       savePrivateReflection,
       togglePostReaction,
       addCommunityPost,
@@ -2409,11 +3230,18 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       submitVoluntarySupportRequest,
       sendTutorMessage,
       resetTutorChat,
+      tutorConsent,
+      grantTutorTextConsent,
+      declineTutorTextConsent,
+      grantTutorVoiceConsent,
+      declineTutorVoiceConsent,
+      resetTutorConsent,
       logout,
       signInAsAgeGroup,
       unlockChildSession,
       unlockTeenSession,
       enterLearningPath,
+      selectChildPath,
       selectAdultTrack,
       setSelectedTeenRegion,
       registerDemoProfile,
@@ -2428,6 +3256,21 @@ export function SafeStepsProvider({ children }: { children: React.ReactNode }) {
       addAdminSupportResource,
       updateAdminSupportResource,
       deleteAdminSupportResource,
+      vaultPayload,
+      checkVaultExists,
+      createAdultVault,
+      unlockAdultVault,
+      lockVault,
+      saveCurrentTrackToVault,
+      resumeTrackFromVault,
+      saveVaultNote,
+      deleteVaultNote,
+      saveVaultSafetyPlan,
+      deleteVaultSafetyPlan,
+      deleteVaultTrackProgress,
+      inspectLegacyAdultData,
+      importLegacyAdultDataToVault,
+      deleteEntireVault,
     ]
   );
 

@@ -19,7 +19,8 @@ import { Button } from "@/components/ui/button";
 
 export function LearningPathPreview({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
-  const { profile, ageGroup, activeChild, locale } = useSafeSteps();
+  const { profile, ageGroup, childPath, locale } = useSafeSteps();
+  const effectiveChildPath = childPath;
   const ui = getUiDictionary(locale).dashboards;
   const extra = getExtraUi(locale);
   const cfg = AGE_CONFIGS[ageGroup];
@@ -59,8 +60,8 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
 
   const completedCount = profile.lessons.filter((l) => l.status === "completed").length;
   const activePathMeta =
-    ageGroup === "child" && activeChild?.learningPath
-      ? CHILD_PATH_META[activeChild.learningPath]
+    ageGroup === "child" && effectiveChildPath
+      ? CHILD_PATH_META[effectiveChildPath]
       : null;
 
   const handleLessonClick = (lesson: LessonItem) => {
@@ -250,11 +251,11 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
             <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-primary">
               {ageGroup === "child" ? (
                 <>
-                  <ChildPathIcon path={activeChild?.learningPath} className="h-3.5 w-3.5" />
+                  <ChildPathIcon path={effectiveChildPath} className="h-3.5 w-3.5" />
                   <span>
-                    {activeChild?.learningPath === "girls"
+                    {effectiveChildPath === "girls"
                       ? ui.girlsPathTitle
-                      : activeChild?.learningPath === "boys"
+                      : effectiveChildPath === "boys"
                       ? ui.boysPathTitle
                       : ui.sharedFoundationTitle}
                   </span>
@@ -266,8 +267,10 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
               )}
             </p>
             <CardTitle className="text-lg mt-0.5">
-              {ageGroup === "child" && activeChild
-                ? `${activeChild.nickname} · ${activePathMeta ? (activeChild.learningPath === "girls" ? extra.childGirlsPathShort : extra.childBoysPathShort) : `${extra.pathStoryFallback} ${extra.pathSuffixLabel}`}`
+              {ageGroup === "child" && activePathMeta
+                ? effectiveChildPath === "girls"
+                  ? extra.childGirlsPathShort
+                  : extra.childBoysPathShort
                 : cfg.pathTitle}
             </CardTitle>
             <CardDescription className="text-xs mt-0.5">
@@ -317,9 +320,9 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
                     <h4 className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-foreground">
-                      <ChildPathIcon path={activeChild?.learningPath} className="h-4 w-4 text-primary" />
+                      <ChildPathIcon path={effectiveChildPath} className="h-4 w-4 text-primary" />
                       <span>
-                        {activeChild?.learningPath === "girls"
+                        {effectiveChildPath === "girls"
                           ? ui.girlsPathTitle
                           : ui.boysPathTitle}
                       </span>

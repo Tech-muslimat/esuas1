@@ -116,7 +116,7 @@ export default function HelpSupportPage() {
                 <Input
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search by service, city (Addis Ababa, Adama, Hawassa...), or hotline (911, 7711, 936)..."
+                  placeholder="Search by service, city (Addis Ababa, Adama, Hawassa...), or hotline (991, 7711, 936)..."
                   className="pl-9"
                 />
               </div>
@@ -129,11 +129,10 @@ export default function HelpSupportPage() {
                       key={cat}
                       type="button"
                       onClick={() => setSelectedCategory(cat)}
-                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                        active
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${active
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-background text-muted-foreground hover:border-primary hover:text-primary"
-                      }`}
+                        }`}
                     >
                       {cat}
                     </button>

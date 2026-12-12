@@ -60,14 +60,14 @@
     "parentEducator": "ወላድን መምህርን",
     "moderator": "ኣወሃሃዲ",
     "admin": "ኣማሓዳሪ",
-    "logout": "ውጻእ"
+    "logout": "ተመኩሮ ቀይር"
   },
   "topnav": {
     "greetingPrefix": "ከመይ ሓዲርካ",
     "accessibilityCenter": "ማእከል ተበጻሕነት",
     "openMenu": "ናይ ጉዕዞ መምርሒ ክፈት",
     "openProfile": "ናይ መንነት መምርሒ ክፈት",
-    "switchProfile": "መንነት ቀይር / ውጻእ",
+    "switchProfile": "ተመኩሮ ቀይር",
     "statusOnline": "ቅድመ-ትርኢት ኦንላይን",
     "statusOffline": "ብዘይ ኢንተርኔት ድሉው"
   },
@@ -136,7 +136,7 @@
     }
   },
   "auth": {
-    "demoBadge": "ብሕታዊ መእተዊ · ቃል ምስጢር ኣየድልን",
+    "demoBadge": "ስም-ዘይብሉ መእተዊ · ሕሳብ ኣየድልን",
     "loginTitle": "መንገዲ ትምህርትኻ ምረጽ",
     "loginSubtitle": "መንነት ዕድመኻ ምረጽ። ጉዕዞኻን ምርጫ ቋንቋኻን ኣብዚ መሳርሒኻ ይዕቀብ።",
     "enterPath": "ናብ መንገዲ እቶ",

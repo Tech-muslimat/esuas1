@@ -1,6 +1,6 @@
 "use client";
 
-import { SupportedLanguage } from "@/types/dashboard";
+import type { SupportedLanguage } from "../types/dashboard";
 
 const BCP47_BY_LANGUAGE: Record<SupportedLanguage, string> = {
   English: "en-US",
@@ -12,8 +12,17 @@ const BCP47_BY_LANGUAGE: Record<SupportedLanguage, string> = {
 
 let activeAudio: HTMLAudioElement | null = null;
 let activeAudioUrl: string | null = null;
+let activeTtsController: AbortController | null = null;
 
 function cleanupActiveAudio() {
+  if (activeTtsController) {
+    try {
+      activeTtsController.abort("stop-speaking");
+    } catch {
+      // Ignore abort errors
+    }
+    activeTtsController = null;
+  }
   if (activeAudio) {
     try {
       activeAudio.pause();
@@ -73,6 +82,8 @@ export function speakText(
 export interface SpeakTutorOptions {
   language: SupportedLanguage;
   isOnline: boolean;
+  allowExternalTts?: boolean;
+  disableBrowserFallback?: boolean;
   speakerName?: string;
   onEnd?: () => void;
 }
@@ -93,20 +104,31 @@ export async function speakTutorText(
 
   stopSpeaking();
 
-  if (options.isOnline && typeof window !== "undefined") {
+  if (options.isOnline && options.allowExternalTts === true && typeof window !== "undefined") {
+    const controller = new AbortController();
+    activeTtsController = controller;
     try {
       const response = await fetch("/api/hasab/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           text: trimmed,
           language: options.language,
           speakerName: options.speakerName,
+          explicitConsent: true,
         }),
       });
 
+      if (controller.signal.aborted) {
+        return "unavailable";
+      }
+
       if (response.ok) {
         const blob = await response.blob();
+        if (controller.signal.aborted) {
+          return "unavailable";
+        }
         if (blob.size > 0) {
           const url = URL.createObjectURL(blob);
           const audio = new Audio(url);
@@ -129,8 +151,19 @@ export async function speakTutorText(
         }
       }
     } catch {
+      if (controller.signal.aborted) {
+        return "unavailable";
+      }
       // Fall back to browser speech synthesis below
+    } finally {
+      if (activeTtsController === controller) {
+        activeTtsController = null;
+      }
     }
+  }
+
+  if (options.disableBrowserFallback) {
+    return "unavailable";
   }
 
   const started = speakText(trimmed, options.onEnd, options.language);

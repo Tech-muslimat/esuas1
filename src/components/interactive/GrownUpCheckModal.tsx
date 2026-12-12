@@ -71,8 +71,7 @@ export function GrownUpCheckModal({
     }
   }, [open]);
 
-  const isChildVerification = ageGroup === "child" || childSessionLocked;
-  const isTeenOnly = !isChildVerification && teenSessionLocked;
+  const isTeenOnly = !childSessionLocked && (teenSessionLocked || ageGroup === "teen");
 
   const title = isTeenOnly
     ? "18+ Adult Space Confirmation"
