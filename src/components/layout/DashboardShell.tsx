@@ -83,12 +83,16 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!hasHydrated) return;
-    if (!isPublicRoute && !isAdminRoute && isLoggedOut) {
-      router.replace("/yourspace");
+    if (needsActiveSessionRedirect) {
+      router.replace("/");
       return;
     }
     if (isAgeRestricted) {
-      router.replace(isLoggedOut ? "/yourspace" : "/dashboard");
+      router.replace("/dashboard");
+      return;
+    }
+    if (vaultUnlocked && normalizedPath !== "/learning-path" && normalizedPath !== "/dashboard") {
+      lockVault();
     }
   }, [
     hasHydrated,
@@ -98,6 +102,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     isPublicRoute,
     lockVault,
     needsActiveSessionRedirect,
+    normalizedPath,
     router,
     vaultUnlocked,
   ]);

@@ -179,12 +179,7 @@ export function TopNav() {
                     type="button"
                     onClick={() => {
                       setProfileOpen(false);
-                      if (ageGroup === "child") {
-                        setGrownUpCheckOpen(true);
-                        return;
-                      }
-                      logout();
-                      router.push("/yourspace");
+                      setSwitchDialogTarget("another learning experience");
                     }}
                     className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
@@ -197,15 +192,15 @@ export function TopNav() {
         </div>
       </div>
 
-      <GrownUpCheckModal
-        open={grownUpCheckOpen}
-        targetLabel="switch learning profiles"
-        onCancel={() => setGrownUpCheckOpen(false)}
-        onVerified={() => {
-          setGrownUpCheckOpen(false);
-          unlockChildSession();
-          logout();
-          router.push("/yourspace");
+      <ExperienceSwitchDialog
+        open={switchDialogTarget !== null}
+        kind="confirm-switch"
+        targetLabel={switchDialogTarget ?? "another learning experience"}
+        onCancel={() => setSwitchDialogTarget(null)}
+        onConfirm={() => {
+          setSwitchDialogTarget(null);
+          endSession("switched");
+          router.push("/#paths");
         }}
       />
     </header>

@@ -257,17 +257,7 @@ export function ChildOverview() {
             {learningPath === "boys" ? ui.active : ui.open}
           </span>
         </button>
-        </div>
-      )}
-
-      <ChildProfileSwitcherBar
-        managedChildren={sameSectionChildren}
-        activeChildId={activeChild?.id ?? null}
-        onSelectChild={(childId) => {
-          setSectionOverride(null);
-          selectActiveChild(childId);
-        }}
-      />
+      </div>
 
       {learningPath === "girls" ? (
         <GirlsDashboard

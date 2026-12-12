@@ -69,7 +69,6 @@ const LEARNING_PATHS: LearningPathCardData[] = [
     description:
       "An animated guide, stories, songs and games teach body safety, feelings and who to tell, covering every kind of abuse, for girls and boys.",
     ctaLabel: "20 lessons",
-    href: "/yourspace?path=child",
     icon: Heart,
     iconTone: "amber",
     image: littleLearnersImg,
@@ -81,7 +80,6 @@ const LEARNING_PATHS: LearningPathCardData[] = [
     description:
       "Real stories and choose-your-path scenarios on consent, school life, online safety and Ethiopian law.",
     ctaLabel: "20 lessons + media safety",
-    href: "/yourspace?path=teen",
     icon: Scale,
     iconTone: "plum",
     image: knowYourRightsImg,
@@ -93,7 +91,6 @@ const LEARNING_PATHS: LearningPathCardData[] = [
     description:
       "Consent, harassment, workplace rights, digital safety and how to report and support others.",
     ctaLabel: "20 lessons",
-    href: "/yourspace?path=adult-campus",
     icon: BookOpen,
     iconTone: "teal",
     image: campusWorkImg,
@@ -105,7 +102,6 @@ const LEARNING_PATHS: LearningPathCardData[] = [
     description:
       "Healthy marriage, recognising abuse, family rights, parenting and a private safety plan.",
     ctaLabel: "20 lessons",
-    href: "/yourspace?path=adult-family",
     icon: Users,
     iconTone: "plum",
     image: homeFamilyImg,
@@ -220,44 +216,40 @@ export default function LandingPage() {
       title: t("paths.kidTitle"),
       description: t("paths.kidDesc"),
       ctaLabel: t("paths.kidCta"),
-      href: "/yourspace?path=child",
       icon: Heart,
       iconTone: "amber",
       image: littleLearnersImg,
-      imageAlt: PATH_IMAGE_ALTS[0],
+      imageAlt: LEARNING_PATHS[0].imageAlt,
     },
     {
       age: t("paths.teenAge"),
       title: t("paths.teenTitle"),
       description: t("paths.teenDesc"),
       ctaLabel: t("paths.teenCta"),
-      href: "/yourspace?path=teen",
       icon: Scale,
       iconTone: "plum",
       image: knowYourRightsImg,
-      imageAlt: PATH_IMAGE_ALTS[1],
+      imageAlt: LEARNING_PATHS[1].imageAlt,
     },
     {
       age: t("paths.unAge"),
       title: t("paths.unTitle"),
       description: t("paths.unDesc"),
       ctaLabel: t("paths.unCta"),
-      href: "/yourspace?path=adult-campus",
       icon: BookOpen,
       iconTone: "teal",
       image: campusWorkImg,
-      imageAlt: PATH_IMAGE_ALTS[2],
+      imageAlt: LEARNING_PATHS[2].imageAlt,
     },
     {
       age: t("paths.marAge"),
       title: t("paths.marTitle"),
       description: t("paths.marDesc"),
       ctaLabel: t("paths.marCta"),
-      href: "/yourspace?path=adult-family",
       icon: Users,
       iconTone: "plum",
       image: homeFamilyImg,
-      imageAlt: PATH_IMAGE_ALTS[3],
+      imageAlt: LEARNING_PATHS[3].imageAlt,
     },
   ];
 
@@ -342,14 +334,8 @@ export default function LandingPage() {
                 ))}
               </select>
 
-              <Link
-                href="/register"
-                className="inline-flex items-center rounded-xl border border-[#ead8e8] bg-white px-3.5 py-2 text-sm font-semibold text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
-              >
-                {t("nav.register")}
-              </Link>
-              <Link
-                href="/yourspace"
+              <a
+                href="#paths"
                 className="inline-flex items-center rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-4 py-2 text-[0.95rem] font-semibold text-white no-underline transition-opacity hover:opacity-95 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300]"
               >
                 {tCommon("quickStart")}
@@ -381,8 +367,8 @@ export default function LandingPage() {
               </p>
 
               <div className="mb-2.5 mt-6 flex flex-wrap gap-3">
-                <Link
-                  href="/yourspace"
+                <a
+                  href="#paths"
                   className="inline-block rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-6 py-3.5 text-[1.05rem] font-semibold text-white no-underline transition-opacity hover:opacity-95"
                 >
                   {t("hero.ctaPrimary")}
@@ -779,8 +765,8 @@ export default function LandingPage() {
             <p className="mx-auto mb-5 mt-2 max-w-[34em] text-[1.05rem] opacity-95">
               {t("finalCta.subtitle")}
             </p>
-            <Link
-              href="/yourspace"
+            <a
+              href="#paths"
               className="inline-block rounded-xl bg-white px-7 py-3.5 text-[1.05rem] font-bold text-[#7a2e7e] no-underline transition-opacity hover:opacity-95"
             >
               {t("finalCta.button")}
