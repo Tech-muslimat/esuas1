@@ -7,7 +7,6 @@ import React, {
   useEffect,
   useMemo,
   useRef,
-  useState,
 } from "react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -18,6 +17,8 @@ interface QuickExitContextValue {
   activateQuickExit: () => void;
   restoreFromQuickExit: () => void;
 }
+
+const QUICK_EXIT_FOOD_URL = "https://www.bbcgoodfood.com/recipes";
 
 const QuickExitContext = createContext<QuickExitContextValue | null>(null);
 
@@ -70,8 +71,8 @@ function useLocalQuickExitState(): QuickExitContextValue {
   }, [activateQuickExit]);
 
   return useMemo(
-    () => ({ hiddenMode, activateQuickExit, restoreFromQuickExit }),
-    [hiddenMode, activateQuickExit, restoreFromQuickExit]
+    () => ({ hiddenMode: false, activateQuickExit, restoreFromQuickExit }),
+    [activateQuickExit, restoreFromQuickExit]
   );
 }
 

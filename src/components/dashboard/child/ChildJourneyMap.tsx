@@ -165,7 +165,7 @@ export function ChildJourneyMap({
               {/* Module Banner Header */}
               <div
                 className={cn(
-                  "flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b",
+                  "flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b",
                   moduleDone
                     ? "bg-eswas-tealTint/70 border-secondary/25"
                     : isBoys
@@ -203,12 +203,12 @@ export function ChildJourneyMap({
               </div>
 
               {/* Winding Path Nodes */}
-              <CardContent className="p-5 sm:p-6">
+              <CardContent className="p-3.5 sm:p-6">
                 <div className="relative space-y-4">
                   {/* Connecting Path Line */}
                   <div
                     className={cn(
-                      "absolute left-7 top-6 bottom-6 w-1 rounded-full",
+                      "absolute left-6 sm:left-7 top-6 bottom-6 w-1 rounded-full",
                       moduleDone
                         ? "bg-secondary/40"
                         : isBoys
@@ -231,7 +231,7 @@ export function ChildJourneyMap({
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.22, delay: idx * 0.04 }}
-                        className={cn("relative flex items-center gap-4", stepOffset)}
+                        className={cn("relative flex items-center gap-3 sm:gap-4", stepOffset)}
                       >
                         {/* Tactile Circular Path Node */}
                         <button
@@ -239,7 +239,7 @@ export function ChildJourneyMap({
                           onClick={() => handleNodeClick(lesson)}
                           aria-label={`Open ${lesson.title}`}
                           className={cn(
-                            "relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 transition-transform active:scale-95",
+                            "relative z-10 flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-full border-4 transition-transform active:scale-95",
                             isCompleted &&
                               "border-white bg-secondary text-white shadow-[0_4px_0_0_#095960] hover:-translate-y-0.5",
                             isCurrent &&
@@ -264,7 +264,7 @@ export function ChildJourneyMap({
                           type="button"
                           onClick={() => handleNodeClick(lesson)}
                           className={cn(
-                            "flex-1 rounded-2xl border-2 p-3.5 sm:p-4 text-left transition-all flex items-center justify-between gap-3",
+                            "flex-1 min-w-0 rounded-2xl border-2 p-3 sm:p-4 text-left transition-all flex items-center justify-between gap-2.5 sm:gap-3",
                             isCompleted &&
                               "border-secondary/30 bg-eswas-tealTint/40 hover:bg-eswas-tealTint/70",
                             isCurrent &&
@@ -302,7 +302,7 @@ export function ChildJourneyMap({
                                   </Badge>
                                 )}
                               </div>
-                              <p className="font-display text-sm sm:text-base font-bold text-foreground leading-snug">
+                              <p className="font-display text-sm sm:text-base font-bold text-foreground leading-snug break-words">
                                 {lesson.title}
                               </p>
                               <p className="text-xs text-muted-foreground line-clamp-2">

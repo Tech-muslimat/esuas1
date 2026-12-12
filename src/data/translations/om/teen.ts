@@ -1,1122 +1,941 @@
-import { LocaleLessonDictionary } from "../types";
+import { buildTranslatedOverlay, LocaleLessonDictionary } from "../types";
 
-// Afaan Oromoo full translations for all 19 Teen Ethiopian Context Expansion lessons
-// (`teen-4`, `teen-em-1..6`, `teen-school-1..5`, `teen-boys-1..3`, `teen-media-1..4`).
-// Base Sections 5–8 cleanly fall back to English until the Afaan Oromoo Sections 5–8 PDF is provided.
+const TEEN_STORY_TITLE = "Seenaa Itoophiyaa";
+const TEEN_LEARN_TITLE = "Furtuu Seeraa fi Kaardii Gochaa";
+const TEEN_ACTION_LABEL = "Tarkaanfii:";
+const TEEN_ACTIVITY_TITLE = "Qormaata Murtee";
+const TEEN_CORRECT_PREFIX = "Sirriidha.";
+const TEEN_INCORRECT_PREFIX = "Sirrii miti.";
+
 export const OROMO_TEEN_LESSONS: LocaleLessonDictionary = {
-  "teen-4": {
-    moduleTitle: "Kutaa 2: Mirga Kee Seera Itoophiyaa Keessatti",
-    moduleTag: "Dhiibbaa Hiriyaa",
-    title: "5. Heera Mootummaa (Keewwata 35 fi 36) & Haala Itoophiyaa",
+  "teen-1": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 1: MKH fi heyyama hubachuu",
+    moduleTag: "Moojuulii 1",
+    title: "MKH maali",
     shortDescription:
-      "Mirga dubartootaa fi daa'immanii Heera Itoophiyaa jalatti fi gabatee haala Itoophiyaa.",
-    learningObjectives: [
-      "Tooftaawwan tasgabbiidhaan dhiibbaa hiriyaa ittiin didan fayyadamuu.",
-      "Filannoowwan gargaarsa taajjabaa nageenya qaban (Xiyyeeffannoo jijjiiruu, Ga'eessatti himuu, Qulqulleeffachuu) hojiirra oolchuu.",
+      "Miidhaa qaamaa, saalaa, miiraa, diinagdee fi toora interneetii; durbootaa fi ilmaan dhiiraa miidha.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Kilabii mana barumsaa sadarkaa lammaffaa Adaamaa tokko keessatti barattoonni miidhaan koorniyaa irratti hundaa'e (MKH) rukutaa qaamaa qofa akka hin taane—akkaataa saalaa ukkaamsuu, salphisuun itti fufaa, maallaqa ykn kaffaltii barnootaa dhorkachuu, fi sodaachisuu toora interneetii durbootaa fi ilmaan dhiiraa irratti raawwatamu akka dabalatu mari'atu.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: MKH kabaja namoomaa bu'uuraa fi eegumsa nageenyaa seera Itoophiyaa jalatti durbootaa fi ilmaan dhiiraatiif kenname ni cabsa.",
+    actionSteps: [
+      "Gosoota miidhaa 5n maqaa dhahi: qaamaa, saalaa, miiraa, diinagdee fi toora interneetii.",
+      "Gorsaa mana barumsaa, ga'oomsa amanamaa ykn lakkoofsa bilbilaa 936 / 911 quunnami.",
     ],
-    slides: [
-      {
-        title: "Haala osoo hin hammeessin cichanii dhaabbachuu",
-        body: "Jechoota kallattii akka 'Kun naaf hin mijatu' jedhaniin ykn mata duree jijjiiruudhaan gara garee nageenya qabuu deemuudhaan dhiibbaa hiriyaa tasgabbiidhaan diduu dandeessa.",
-        simpleBody: "Tasgabbiidhaan 'Kun naaf hin mijatu' jedhiitii gara garee nageenya qabuu deemi.",
-        keyTakeaway: "Daangaan ofitti amanamummaa qabu siinis ta'e hiriyoota kee ni eega.",
-      },
-      {
-        title: "Deeggarsa taajjabaa nageenya qabu (D 3n)",
-        body: "Yeroo shororkeessuun mul'atu filannoo nageenya qabu filadhu: haalicha tasgabbiidhaan addaan kutuu (Distract), barsiisaa/ga'eessa beeksisuu (Delegate), ykn booda kophaatti nama miidhame gaafachuu (Check In).",
-        simpleBody: "Gargaaraa nageenyaa ta'i: tasgabbiidhaan xiyyeeffannoo jijjiiri, barsiisaa waami ykn booda haala nama sanaa gaafadhu.",
-        keyTakeaway: "Gonkumaa balaa qaamaa keessa of hin galchin — nageenyi ni dursa.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Waa'ee miidhaa koorniyaa irratti hundaa'e (MKH) kan dhugaa ta'e isa kami?",
+    options: [
+      "Miidhaa qaamaa, saalaa, miiraa, diinagdee fi toora interneetii durbootaa fi ilmaan dhiiraa miidhu dabalata",
+      "Rukutaa qaamaa qofa jechuu dha",
+      "Ga'oomsa qofa miidha",
     ],
-    activity: {
-      title: "Yaada Dhuunfaa Taajjabaa",
-      prompt: "Marii garee keessatti barataa itti qoosame deeggaruuf wanti tasgabbiidhaan kophaatti itti himuu dandeessu tokko maali?",
-      reflectionPrompt: "Fakkeenya: 'Akkam, mariin sun sirrii hin turre. Nageenya qabdaa?' (Astaantaa kee qofa irratti olkaa'ama.)",
-    },
-    transcript:
-      "Kora: Yeroo namni tokko miidhamu wal-loluun si hin barbaachisu — xiyyeeffannoo jijjiiri, ga'eessatti himi ykn booda kophaatti gaafadhu.",
-    quiz: [
-      {
-        question: "Kutaalee gidduutti barataan tokko yeroo marfamee itti qoosamu argita. Tarkaanfiin taajjabaa nageenya qabu isa kami?",
-        options: [
-          "Waraabanii interneetii irratti maxxansuu",
-          "Tasgabbiidhaan xiyyeeffannoo jijjiiruu ykn dafanii barsiisaa amanamaa waamuu",
-          "Akka sitti hin qoosamneef waliin kolfuu",
-        ],
-        explanation: "Xiyyeeffannoo jijjiiruun ykn ga'eessa amanamaa hirmaachisuun jeequmsa osoo hin dabalin miidhaa nageenyaan dhaaba.",
-      },
-    ],
-  },
-  "teen-em-1": {
-    moduleTitle: "Kutaa 2: Mirga Kee Seera Itoophiyaa Keessatti",
-    moduleTag: "Gaa'ila Yeroo Malee • Hayyama",
-    settingTag: "Mana fi Hawaasa",
-    title: "6. Gaa'ila fedhii koo malee qophaa'e (Tigist, waggaa 14)",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "MKH bifa hedduu qaba; durbootas ta'e ilmaan dhiiraa miidhuu danda'a.",
+  }),
+
+  "teen-2": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 1: MKH fi heyyama hubachuu",
+    moduleTag: "Moojuulii 1",
+    title: "Heyyama (Consent)",
     shortDescription:
-      "Umuriin gaa'ilaaf xiqqaan waggaa 18 dha; gaa'illi fedhii bilisaa lamaan isaanii barbaada.",
-    rememberTakeaway: "Gaa'illi hayyama bilisaa fi ga'eessummaa (18+) barbaada; hiriyoota mana barumsaa dafii qunnami.",
-    learningObjectives: [
-      "Gaa'illi hayyama bilisaa fi guutuu malee taasifamu mirga bu'uuraa akka cabsu hubachuu.",
-      "Barsiisaa amanamaa ykn garee mana barumsaa dafanii beeksisuuf mala nageenya qabu adda baasuu.",
+      "Seenaa dhiibbaa hiriyyootaa wal-gaggaffii irratti. Cal'isuun ykn sodaan gonkumaa «eeyyee» miti.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Wal-ga'ii dhuma torbanii irratti hiriyoonni Roobeel Raahel gara kutaa dhuunfaatti akka seentu dhiibbaa irraan ga'u. Raahel sodaarraa kan ka'e ni goggogdi, homaas hin dubbattu. Heyyamni (Consent) eeyyee bilisa, ifa fi gammachuun kennamu jechuu dha—cal'isuun, sodaan ykn dhiibbaan gonkumaa heyyama miti.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Seera Itoophiyaa jalatti heyyamni sirriin sodaa, dirqisiisuu ykn doorsisa malee bilisaan kennamuu qaba.",
+    actionSteps: [
+      "Yeroo hundaa «Lakki», mamii ykn cal'isa akka mallattoo dhaabuutti kabaji.",
+      "Hiriyoota dhiibbaa hiriyyootaa keessa jiran bira dhaabadhuutii iddoo nageenya hin qabne waliin gadi lakkisaa.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: Yeroo karoorri maatii balbala cufame duubatti godhamu",
-        body: "Meeroon umuriin ishee 15 taate firootni mooraa keessatti makara booda qophii cidhaa yeroo haasa'an dhageessi — namni tokkollee yaada ishee hin gaafanne ykn waa'ee qormaata kutaa 9 ishee hin kaasne.",
-        simpleBody: "Meeroon firootni ishee osoo ishee hin gaafatin gaa'ila isheef karoorfatan dhageessi.",
-        keyTakeaway: "Callisuun ykn aadaan maatii gonkumaa hayyama bilisaa kee hin bakka bu'u.",
-      },
-      {
-        title: "2. Baradhu: Eegumsa hayyamaa fi umurii seeraa",
-        body: "Akkaataa Seera Maatii Itoophiyaa Foyyeeffame (Labsii Lakk. 213/2000) jalatti, gaa'illi hayyama bilisaa fi guutuu lamaan isaanii kan barbaadu yoo ta'u, umuriin gaa'ilaaf xiqqaan waggaa 18 jedhamee kaa'ameera. Waajjiraaleen raawwachiisaa fi daandiin gabaasaa aanaa hundatti mirkanaa'uu qabu.",
-        simpleBody: "Umuriin gaa'ilaa seeraa xiqqaan waggaa 18 dha, lamaan isaanii bilisaan walii galuu qabu.",
-        keyTakeaway: "Dargaggeessi waggaa 18 gadii kamuu seeraan dirqamaan gaa'ilatti galuu hin danda'u.",
-      },
-      {
-        title: "3. Qoradhu: Dafanii tarkaanfii fudhachuun filannoowwan banaa godha",
-        body: "Yeroo gaa'illi yeroo malee amma iyyuu mariirra jiru — cidha ykn imala dura — barsiisonni amanamoon, hoogganoonni kilabii durbootaa fi firootni deeggaroo ta'an maatii wajjin nageenyaan mari'achuuf yeroo qabaatu.",
-        simpleBody: "Daddaftee barsiisaa amanamaa ykn gorsaa kilabii durbootaatti himi.",
-        keyTakeaway: "Dafanii dubbachuun ga'eessota amanamootaaf nageenyaan gargaaruuf yeroo kenna.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Namni tokko waan sodaateef ykn dhiibbaaf jettee yoo cal'ise, sun heyyamaa dhaa?",
+    options: [
+      "Lakki—cal'isuun ykn sodaan gonkumaa «eeyyee» miti",
+      "Eeyyee, yoo sagaleedhaan lakki hin jenne",
+      "Eeyyee, wal-gaggaffii irratti",
     ],
-    activity: {
-      title: "Murtee Akeekkachiisa Jalqabaa",
-      prompt:
-        "Haala uumamaa: Adaadaan kee maatiin ollaa torban dhufu waa'ee gaa'ila durbii kee waggaa 15 mari'achuuf jaarsolii erguu akka barbaadan himti. Tarkaanfiin jalqabaa nageenya qabu maali?",
-      choices: [
-        {
-          label: "Suuta jedhanii barsiisaa amanamaa, gorsaa kilabii durbootaa ykn fira deeggaraa wajjin daddafanii haasa'uu",
-          feedback: "Tarkaanfii nageenya qabu. Michuu mana barumsaa ykn maatii dafanii beeksisuun gargaarsa iccitii fi nageenya qabuuf carraa kenna.",
-        },
-        {
-          label: "Hanga ganama cidhaatti eeganii kophaa ummata duratti falmuu",
-          feedback: "Hanga daqiiqaa dhumaa eeguun dhiibbaa fi balaa dabala; gargaarsi jalqabaa ga'eessota nageenyaa irraa argamu caalaatti nagaa dha.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Tarkaanfii Nageenyaa & Gargaarsa Amanamaa",
-      steps: [
-        "Daddaftee barsiisaa amanamaa, gorsaa mana barumsaa ykn qindeessituu kilabii durbootaatti iccitiin himi.",
-        "Dhiibbaa hamaa kophaa kee hin mormin; ga'eessa deeggarsa barumsaa naannoo beeku barbaaddadhu.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjira Dhimma Dubartootaa fi Daa'immanii Aanaa kee ykn barsiisaa itti gaafatamaa eegumsa daa'immanii mana barumsaa mirkaneessi.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Gaa'illi waggaa 18 dura hayyama kee malee godhamu gonkumaa sirrii ykn dirqama miti. Dafii barsiisaa amanamaa, gorsaa mana barumsaa ykn fira deeggaraa bira gahi.",
-    quiz: [
-      {
-        question: "Seerri Maatii Foyyeeffame waa'ee umurii gaa'ilaa fi hayyamaa maal jedha?",
-        options: [
-          "Jaarsoliin yoo walii galan firootni ijoollee waggaa 15f murteessuu danda'u",
-          "Umuriin seeraa xiqqaan waggaa 18 yoo ta'u hayyama bilisaa fi guutuu barbaada",
-          "Qabxiin mana barumsaa qofti gaa'ilaaf ga'umsa murteessa",
-        ],
-        explanation: "Seerri maatii Itoophiyaa waggaa 18 umurii gaa'ilaa xiqqaa godhee kaa'eera, hayyama bilisaas ni barbaada.",
-      },
-      {
-        question: "Waa'ee karoora gaa'ila hin barbaadamne barsiisaa amanamaatti himuuf yeroon nageenya qabu yoomi?",
-        options: [
-          "Akkuma mariin jalqabaa dhaga'ameen daddafanii",
-          "Gonkumaa homaa hin dubbatin",
-          "Waggoota hedduu booda qofa",
-        ],
-        explanation: "Dafanii beeksisuun michoonni mana barumsaa fi maatii nageenyaan gidduu seenuuf yeroo kenna.",
-      },
-    ],
-  },
-  "teen-em-3": {
-    moduleTitle: "Kutaa 2: Mirga Kee Seera Itoophiyaa Keessatti",
-    moduleTag: "Gaa'ila Yeroo Malee • Butamuu",
-    settingTag: "Imala Mana Barumsaa fi Hawaasa",
-    title: "7. Butamuu fi gaa'ila dirqamaa (Telefa)",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Heyyamni bilisa, ifa fi fedhiidhaan kennama; cal'isuun ykn sodaan gonkumaa heyyama miti.",
+  }),
+
+  "teen-3": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 1: MKH fi heyyama hubachuu",
+    moduleTag: "Moojuulii 1",
+    title: "Walitti dhufeenya fayyaa qabu fi hin qabne",
     shortDescription:
-      "Butamuu fi dirqisiisuun yakka ta'uu fi araarri filannoo miidhamtuu diiguu akka hin dandeenye.",
-    learningObjectives: [
-      "Telefaa/butamuun gaa'ila sirrii osoo hin taane sarbama cimaa ta'uu adda baasuu.",
-      "Qaaniifi dhiibbaa hawaasaa sana booda gaa'ila dirqamaa akka fudhattu godhamu mormuu.",
+      "Mallattoowwan akeekkachiisaa walitti dhufeenya to'atu keessatti. Rukutaan osoo hin jiru illee to'achuun miidhaa dha.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Barakkat guyyaa hundaa bilbila Maqdas ni sakatta'a, hiriyoota daree wajjin akka hin haasofne itti hima, yoo adaadaa ishee gaafachuu dhaqxes ni aara. Rukutaan osoo hin jiru illee eenyuun akka argitu ykn ergaa ergitu to'achuun miidhaa miiraa ti.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Dirqisiisuun, addaan baasuun fi doorsisuun gosoota miidhaa ti malee mallattoo kunuunsaa ykn jaalalaa miti.",
+    actionSteps: [
+      "Mallattoowwan akeekkachiisaa hubadhu: bilbila sakatta'uu, addaan baasuu, hinaaffaa fi doorsisa.",
+      "Namni tokko jireenya kee to'achuuf yoo yaale ga'oomsa amanamaa ykn hiriyaatti dubbadhu.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: Sodaachisa booda barattuu wajjin dhaabbachuu",
-        body: "Yeroo namni guddaan mana barumsaa booda butamuudhaan sodaachisu, hiriyoonni gareedhaan deemuun barbaachisaa ta'uu Tigistiif yaadachiisu — namni kamuu yoo miidhames qaanii kan ta'u gonkumaa durba miti.",
-        simpleBody: "Garee nageenya qabuun deemaa; miidhaan gonkumaa balleessaa miidhamtuu akka hin taane yaadadhaa.",
-        keyTakeaway: "Butamuun dirqisiisuu dha malee gonkumaa karaa gaa'ilaa fudhatamaa miti.",
-      },
-      {
-        title: "2. Baradhu: Seera vs. dhiibbaa miidhaa qabu",
-        body: "Seerri Yakkaa Itoophiyaa bara 2004 gaa'ilaaf butuu kan adabu yoo ta'u, fooyya'iinsi boodaa immoo qaawwa miidhamtoonni nama isaan bute akka fuudhan dirqisiisu cufeera (keewwattoonni murtaa'an: Wixinee — Mirkaneessa Seeraa Eegaa Jira). Jaarsoliin ykn taajjabdoonni miidhamtuun gaa'ilaan akka 'araaramtu' dirqisiisuu hin qaban.",
-        simpleBody: "Butamuun seeraan ala, miidhamtuun kamiyyuu nama ishee bute fuudhuu hin qabdu.",
-        keyTakeaway: "Haqaa fi nageenyi kan miidhamtuuti — araara dirqamaa miti.",
-      },
-      {
-        title: "3. Qoradhu: Tarkaanfilee nageenyaa fi gamtaa hiriyaa",
-        body: "Cimdiidhaan ykn gareedhaan daandii mul'atu irra deemaa, yeroo itti galtan maatiif himaa, namni tokko yoo bade ykn yoo sodaachifames daddaftanii ga'eessota amanamoo beeksisaa.",
-        simpleBody: "Gareedhaan deemaa, namni kamuu yoo sodaachifame daddaftanii ga'eessota amanamoo beeksisaa.",
-        keyTakeaway: "Hiriyoonni geengoo imala nageenyaa qindeessuu fi ga'eessota daddafanii beeksisuu danda'u.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Yeroo hunda bilbila sakatta'uu fi nama tokko hiriyoota irraa addaan baasuun gosa miidhaa ti?",
+    options: [
+      "Eeyyee—rukutaan osoo hin jiru illee to'annoo fi addaan baasuun miidhaa dha",
+      "Lakki, kun jaalala cimaa agarsiisa",
+      "Yoo namoota duratti ta'e qofa",
     ],
-    activity: {
-      title: "Miidhamaa Qeequu Mormuu",
-      prompt: "Ollaawwan 'Al tokko durbi yoo fudhatamte, maatiin ishee dubbii hambisuuf cidha irratti walii galuu qabu' jedhu. Dhugaan maali?",
-      choices: [
-        {
-          label: "Soba — butamuun yakka, miidhamtuun kamiyyuu nama ishee bute akka fuutu dirqisiifamuu hin qabdu",
-          feedback: "Sirrii dha. Itti gaafatamummaan kan nama butee malee miidhamtuu gaa'ilatti dirqisiisuu miti.",
-        },
-        {
-          label: "Dhugaa — gaa'illi haalicha sirreessa",
-          feedback: "Dogoggora — miidhamtuun nama ishee bute akka fuutu dirqisiisuun miidhaa dabala, seera Itoophiyaas ni cabsa.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Qajeelfama Nageenyaa Ariifachiisaa",
-      steps: [
-        "Hiriyoota kutaalee amanamoo wajjin daandii ifaa fi namni irra deemuu baay'atu irra deemaa.",
-        "Namni kamuu yoo sodaachifame ykn yoo fudhatame daddaftanii maatiitti, bulchiinsa mana barumsaa fi qaamolee naannoo mirkanaa'anitti beeksisaa.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraalee Eegumsa Dubartootaa fi Daa'immanii Poolisii naannoo mirkanaa'anii fi Giddugala Tajaajila Tokkee hospitaalaa fayyadamaa.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Telefaan gonkumaa gaa'ila sirrii miti. Miidhamaa gonkumaa hin qeeqinaa ykn namni gara mana barumsaa deemuu irratti yoo sodaachifame callisaa hin taa'inaa.",
-    quiz: [
-      {
-        question: "Namni tokko yoo butame (telefa), maqaa eeguuf jecha gaa'ilatti dirqisiifamuu qabaa?",
-        options: [
-          "Lakki — butamuun sarbama seeraan alaa yoo ta'u miidhamtuun gonkumaa balleessaa hin qabdu",
-          "Eeyyee — jaarsoliin yeroo hunda gaa'ila ni gaafatu",
-          "Yoo mana barumsaa hafte qofa",
-        ],
-        explanation: "Butamuun dhorkamaa dha; miidhamtoonni nageenya, deeggarsa fi bilisummaa argachuu qabu.",
-      },
-    ],
-  },
-  "teen-em-2": {
-    moduleTitle: "Kutaa 2: Mirga Kee Seera Itoophiyaa Keessatti",
-    moduleTag: "Gaa'ila Yeroo Malee • Sababoota",
-    settingTag: "Maatii fi Fayyaa",
-    title: "8. Maaliif maatiin kana godhu, dhugumaan immoo maal ta'a",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Walitti dhufeenyi fayyaa qabu amantaa fi bilisummaa irratti ijaarama malee to'annoo irratti miti.",
+  }),
+
+  "teen-4": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 1: MKH fi heyyama hubachuu",
+    moduleTag: "Moojuulii 1",
+    title: "Humna fi sababoota saalaa",
     shortDescription:
-      "Barnoota addaan citu, ulfa yeroo malee fi fistulaa — jaalala durbaaf qabnu barnoota fi fayyaa ishee eegnaan agarsiifna.",
-    learningObjectives: [
-      "Maatiin maaliif al tokko tokko gaa'ila yeroo malee akka yaadan (hiyyummaa, sodaa, aadaa) hubachuu.",
-      "Miidhaa fayyaa, barnootaa fi of danda'uu gaa'illi yeroo malee fidu beekuu.",
+      "Yaadota dogoggoraa akka «Dhiirri dhugaa gargaarsa hin gaafatu».",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Yoonaataan dargaggoo guddaa tokkoon ukkaamfamuu isaa yeroo dubbatu itti qoosama. Yaadonni dogoggoraa miidhaa qaban kan akka «dhiirri dhugaa cal'isee obsa» ykn «durboonni cal'isanii ajajamuu qabu» jedhan miidhaa raawwattoota eegu, miidhamtootas ni cal'isiisu.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Namni hundi—durboonnis ta'e ilmaan dhiiraa—nageenya, kabajaa fi deeggarsa argachuuf mirga wal-qixaa qabu.",
+    actionSteps: [
+      "Yaadota dogoggoraa miidhamtoota komatan ykn ilmaan dhiiraa cal'isiisan mormi.",
+      "Nama miidhaan irra ga'aa jiru kamiyyuu nageenyaan akka dubbatu jajjabeessi.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: Sodaa akka eegumsaatti fakkaatu",
-        body: "Maatiin hedduun waa'ee hiyyummaa, nageenya imala dheeraa gara mana barumsaa ykn oduu hawaasaa waan yaadda'aniif durba dafanii heerumsiisuun ishee eega ykn maatii soora jedhanii dogoggoraan amanu.",
-        simpleBody: "Maatiin yeroo baay'ee miidhaa fidu illee yaaddoo maallaqaa ykn nageenyaa irraa ka'anii murteessu.",
-        keyTakeaway: "Yaaddoo maatii hubachuun michoonni kabaja qaban ogummaadhaan deebii akka kennan gargaara.",
-      },
-      {
-        title: "2. Baradhu: Dhugumaan dargaggoota irratti maal ta'a",
-        body: "Gaa'illi yeroo malee yeroo baay'ee barnoota addaan kuta, qaamni dargaggootaa amma iyyuu guddachaa waan jiruuf balaa ulfa yeroo malee dabala, akkasumas dargaggoonni ogummaa galii malee hirkattuu akka ta'an godha. Lakkoofsonni biyyaalessaa naannoo fi bara qorannootiin garaagarummaa qabu (Wixinee — Mirkaneessa Seeraa Eegaa Jira).",
-        simpleBody: "Gaa'illi yeroo malee barnoota addaan kuta, fayyaa fi bilisummaa dargaggootaa balaa irra buusa.",
-        keyTakeaway: "Mana barumsaa keessa turuun fayyaa yeroo dheeraa fi kabaja maatii eega.",
-      },
-      {
-        title: "3. Qoradhu: Eegumsi caalu jira",
-        body: "Durbootaa fi ilmaan dhiiraa mana barumsaa keessatti tursuun, imala mana barumsaa nageenya qabu ijaaruu fi maatii rakkatu deeggarsa barnootaa hawaasaa wajjin walqunnamsiisuun ijoollummaa osoo hin dhaabin nageenya dhugaa kenna.",
-        simpleBody: "Deeggarsi mana barumsaa fi imalli nageenya qabu gaa'ila yeroo malee caalaa dargaggoota eega.",
-        keyTakeaway: "Barnootni dargaggootaa fi maatii lamaaniifuu wabii dhugaa ijaara.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Yaadni dogoggoraa «Dhiirri dhugaa gargaarsa hin gaafatu» jedhu maaliif miidhaa qaba?",
+    options: [
+      "Ilmaan dhiiraa miidhaman qaanessuun deeggarsa akka hin arganne ittisa",
+      "Ilmaan dhiiraa nageenyaan akka turan gargaara",
+      "Kutaan seera Itoophiyaa ti",
     ],
-    activity: {
-      title: "Yaada Marii Hawaasaa",
-      prompt: "Jaarsi tokko 'Gaa'illi yeroo malee egeree durbaa eega' yoo jedhe, yaadni tasgabbaa'aan waa'ee mana barumsaa fi fayyaa ga'eessi amanamaan qooduu danda'u maali?",
-      reflectionPrompt: "Astaantaa dargaggeessaa kee qofa irratti iccitiin olkaa'ama.",
-    },
-    safeActionCard: {
-      title: "Daandii Deeggarsaa",
-      steps: [
-        "Waa'ee balaa fayyaa ulfa yeroo malee gorsaa mana barumsaa ykn hojjetaa ekisteenshinii fayyaa naannoo wajjin haasa'i.",
-        "Ga'eessa amanamaa waa'ee sagantaalee deeggarsa kaffaltii barumsaa ykn meeshaalee naannoo gaafadhu.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Hojjettoota ekisteenshinii fayyaa mirkanaa'anii fi itti gaafatamtoota barattoota tursiisuu mari'achiisi.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Maatiin gaa'illi yeroo malee eegumsa fida jedhanii yoo yaadan iyyuu, fayyaa ta'anii turuu fi mana barumsaa xumuruun egeree cimaa ijaara.",
-    quiz: [
-      {
-        question: "Maatiin waa'ee nageenyaa ykn maallaqaa yoo yaadda'an illee maaliif gaa'illi yeroo malee miidhaa fida?",
-        options: [
-          "Barnoota addaan kuta, dargaggoota guddachaa jiraniifis balaa fayyaa cimaa dabala",
-          "Battalumatti kolleejjii seenuu mirkaneessa",
-          "Barnoota irratti dhiibbaa homaa hin qabu",
-        ],
-        explanation: "Gaa'illi yeroo malee barnoota, of danda'uu fi fayyaa dargaggootaa jeeqa.",
-      },
-    ],
-  },
-  "teen-em-4": {
-    moduleTitle: "Kutaa 2: Mirga Kee Seera Itoophiyaa Keessatti",
-    moduleTag: "Gaa'ila Yeroo Malee • Dhiibbaa Dinagdee",
-    settingTag: "Dinagdee Maatii",
-    title: "9. Dhiibbaa gaa'ilaa: gaadhee, dhaala fi liqii",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Ilmaan dhiiraas ta'e durboonni miidhamuu danda'u; qaanii malee deeggarsa argachuunis isaaniif mala.",
+  }),
+
+  "teen-5": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 2: Mirgi kee seera Itoophiyaa keessatti",
+    moduleTag: "Moojuulii 2",
+    title: "Heera Mootummaa",
     shortDescription:
-      "Daa'imni waan kaffaltiin jijjiiramu miti — filannoowwan akka nyaata mana barumsaa fi deggersa hawaasaa.",
-    learningObjectives: [
-      "Liqiin, gaadheen ykn dhaalni akkamitti akka meeshaa dhiibbaa miiraatti fayyadamamuu danda'u hubachuu.",
-      "Daa'immanii fi dargaggoonni liqii maatii kaffaluuf jijjiiramuu akka hin dandeenye beekuu.",
+      "Mirgi dubartootaa (Keewwata 35) fi mirgi daa'immanii (Keewwata 36).",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Bahaar Daaritti daree barnoota lammummaa keessatti barattoonni Keewwata 35 fi Keewwata 36 Heera Mootummaa Itoophiyaa dubbisu. Keewwattoonni kun dubartootaaf mirga wal-qixaa mirkaneessu; daa'imman immoo miidhaa, dagatamuu fi hojii humnaa saamichaa irraa eegu.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Heera Mootummaa RFDI Keewwata 35 (Mirga Dubartootaa) fi Keewwata 36 (Mirga Daa'immanii) kabaja, wal-qixxummaa fi nageenya eegu.",
+    actionSteps: [
+      "Eegumsa heera mootummaa kee Keewwata 35 fi 36 jalatti jiran beeki.",
+      "Qajeelfama mirgaaf waajjira dhimma koorniyaa mana barumsaa ykn EWLA (7711) quunnami.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: 'Yeroo hongee nu gargaaran'",
-        body: "Eessumni Haanaa bara darbe yuniformii mana barumsaa fi midhaan kaffalee, sana booda Haanaan ilma michuu isaa fuudhuudhaan abboomamuu akka qabdu akeeke. Haanaan galata kaffaluuf qabamteetti — hanga gorsaan mana barumsaa ishee kennaan jireenya namaa akka hin binne ibsutti.",
-        simpleBody: "Kennaan maatii ykn liqiin gonkumaa mirga filannoo dargaggeessaa bituu hin danda'u.",
-        keyTakeaway: "Galanni ykn liqiin nama kamiifuu abbummaa egeree kee irratti hin kennu.",
-      },
-      {
-        title: "2. Baradhu: Dhiibbaa dinagdee adda baasuu",
-        body: "Kennaan, maallaqni callaa, horiin ykn liqiin maatii hin kaffalamne gonkumaa akka waliigaltee dargaggeessa gaa'ilaaf dirqisiisuutti ilaalamuu hin qabu. Hayyamni bilisaa dhiibbaa malee ta'uu qaba.",
-        simpleBody: "Kennaan ykn maallaqni hayyama bilisaa dhiibbaa hin qabne bakka bu'uu hin danda'u.",
-        keyTakeaway: "Kabajni namummaa liqiidhaan bitamuu ykn jijjiiramuu hin danda'u.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Keewwattoonni Heera Mootummaa Itoophiyaa mirga dubartootaa fi daa'immanii eegan kamfa'i?",
+    options: [
+      "Keewwata 35 fi 36",
+      "Keewwata 1 fi 2",
+      "Seera naannoo qofa",
     ],
-    activity: {
-      title: "Dhiibbaa Maallaqaa Adda Baasuu",
-      prompt: "Firri tokko 'Kaffaltii mana barumsaa kee kaffalleerra, kanaaf amma gaa'ila kana fudhachuu qabda' jedha. Kana akkamitti ilaaluu qabda?",
-      choices: [
-        {
-          label: "Dhiibbaa dinagdee sirrii hin taane — kennaan ykn kaffaltiin mirga fi hayyama dargaggeessaa hin haqu",
-          feedback: "Sirrii dha. Deeggarsi barumsaa gonkumaa to'annoo jireenya dargaggeessaa irratti hin bitu.",
-        },
-        {
-          label: "Waljijjiirraa haqa qabeessa dargaggeessi hundi fudhachuu qabu",
-          feedback: "Namni kamuu kaffaltii, kennaa ykn liqiidhaan jijjiiramuu hin danda'u.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Tarkaanfii Yeroo Liqiidhaan Dhiibamtu",
-      steps: [
-        "Waa'ee sodaachisa maallaqaa barsiisaa amanamaatti, gorsaa mana barumsaa ykn miseensa maatii deeggaraatti ifatti himi.",
-        "Gaa'ila dirqamaa fudhachuu mannaa ga'eessota waa'ee gargaarsa kaffaltii mana barumsaa seera qabeessaa ykn sagantaalee deeggarsa dargaggootaa gaafadhu.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Kennaan, gaadheen ykn liqiin gonkumaa hayyama dargaggeessaa hin bitu. Yoo maallaqni si dhiibuuf oole gorsaa amanamaa ykn fira irraa gargaarsa gaafadhu.",
-    quiz: [
-      {
-        question: "Liqiin maatii ykn kennaan dargaggeessa waggaa 18 gadii seeraan gaa'ilatti dirqisiisuu danda'aa?",
-        options: [
-          "Lakki — dargaggoonni maallaqa, kennaa ykn liqii irraa kan ka'e gaa'ilatti dirqisiifamuu hin danda'an",
-          "Eeyyee — yoo yaadannoo keessatti barreeffame",
-          "Yeroo boqonnaa mana barumsaa qofa",
-        ],
-        explanation: "Hayyamni maallaqaan, gaadheedhaan ykn liqiidhaan dirqisiifamuu hin danda'u.",
-      },
-    ],
-  },
-  "teen-em-6": {
-    moduleTitle: "Kutaa 2: Mirga Kee Seera Itoophiyaa Keessatti",
-    moduleTag: "Gaa'ila Yeroo Malee • Deeggarsa & Deebi'uu",
-    settingTag: "Fayyaa fi Barnoota Itti Fufaa",
-    title: "10. Dura heerumte ykn haadha dargaggoo ta'uu",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Keewwanni 35 mirga dubartootaa, Keewwanni 36 immoo mirga daa'immanii ilaallata.",
+  }),
+
+  "teen-6": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 2: Mirgi kee seera Itoophiyaa keessatti",
+    moduleTag: "Moojuulii 2",
+    title: "Gaa'elaa fi umurii",
     shortDescription:
-      "Tajaajila fayyaa eessaa argachuu, akkamitti gara barnootaatti deebi'uu fi nageenya mana keessaa.",
-    learningObjectives: [
-      "Tuffii dargaggoota duraan heeruman ykn haadholii dargaggoo irratti godhamu mormuu.",
-      "Tarkaanfilee qabatamaa gara tajaajila fayyaa, nageenya miidhaa irraa fi barnoota itti fufuutti geessan beekuu.",
+      "Seenaa durba gaa'elaaf dirqisiifamtu. Seerri Maatii umurii gadi aanaa waggaa 18 kaa'a; gaa'elli heyyama bilisaa gaafata.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Firoonni Tigist umuriin ishee waggaa 15 taatee gaa'ela dafaa qopheessu. Tigist itti gaafatamaa mana barumsaa ishee fi ogeessa dhimma dubartootaa naannoo wajjin dubbatti; isaanis waggaa 18 dura gaa'elli seeraan ala ta'uu ibsu.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Seerri Maatii Fooyya'e umurii gaa'elaa gadi aanaa waggaa 18 kaa'a; heyyama bilisaa fi guutuu fuudhaa fi heerumtuu ni gaafata.",
+    actionSteps: [
+      "Namni waggaa 18 gadi ta'e kamiyyuu seeraan gaa'elaaf dirqisiifamuu akka hin dandeenye yaadadhu.",
+      "Dhiibbaa gaa'ela dafaa ykn dirqamaa barsiisota, poolisii (911) ykn EWLA (7711) tti gabaasi.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: Kabajaan deebi'uu",
-        body: "Qaalkidaan umuriin ishee 17 taate bara darbe erga deessee booda barnoota galgalaa ykn deebi'ee seenuutti yoo deebite barattoonni kutaan natti kolfu jettee sodaattee turte. Gargaarsa hojjetaa fayyaa fi itti gaafatamaa mana barumsaa deeggaraa ta'aniin amma iyyuu mana barumsaa keessatti iddoo akka qabdu barte.",
-        simpleBody: "Qaalkidaan deeggarsa fayyaa argatti, qaanii malees gara mana barumsaatti deebiti.",
-        keyTakeaway: "Sababa heerumteef ykn daa'ima guddistuuf gonkumaa gatii kee ykn mirga barachuu kee hin dhabdu.",
-      },
-      {
-        title: "2. Baradhu: Fayyaa, of danda'uu fi eegumsa miidhaa",
-        body: "Heerumuun jechuun miidhaan, salphinni ykn tajaajila fayyaa dhorkachuun fudhatama qaba jechuu MITI. Haadholiin dargaggoo fi dargaggoonni heeruman daawwannaa fayyaa ulfaa fi da'umsa boodaa, gargaarsa kunuunsa daa'immanii fi eegumsa miidhaa irraa argachuu qabu.",
-        simpleBody: "Gaa'illi gonkumaa miidhaa ykn tajaajila fayyaa fi barnoota dhorkachuu hin hayyamu.",
-        keyTakeaway: "Kabajni, kunuunsi fayyaa fi eegumsi miidhaa irraa nama hundaaf ni mala.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Seera Maatii Fooyya'e Itoophiyaa jalatti gaa'ela sirriif maaltu barbaachisa?",
+    options: [
+      "Lamaanuu yoo xiqqaate waggaa 18 ta'uu fi heyyama bilisaa fi guutuu kennuu qabu",
+      "Umurii 15tti waliigaltee maatii qofatu barbaachisa",
+      "Heyyamni dirqama miti",
     ],
-    activity: {
-      title: "Haadholii Dargaggoo Baga Nagaan Deebitan Jechuu",
-      prompt: "Hiriyoonni waggaa 16 kan dhiheenya haadha taate ammas mana barumsaa deemuuf yaaluu qabaa laata jettee si gaafatti. Ergaan baay'ee gargaaru maali?",
-      choices: [
-        {
-          label: "Barnoonni ishee amma iyyuu barbaachisaa ta'uu jaalalaan jajjabeessii barsiisaa deeggaraa ykn hojjetaa fayyaa wajjin akka haasoftu gargaari",
-          feedback: "Deeggarsi hiriyaa jajjabeessaa fi loogii irraa bilisa ta'e balbaloota banaa godha!",
-        },
-        {
-          label: "Haadholii dargaggootiif manni barumsaa xumurameera jedhii itti himi",
-          feedback: "Loogiin dargaggoota nageenyaa fi egeree amma iyyuu isaanif malu irraa fageessa.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Deeggarsa Dargaggoota Heerumanii fi Haadholii Dargaggootiif",
-      steps: [
-        "Waa'ee deeggarsa fayyaa haadholii fi dargaggootaa nageenya qabu keellaa fayyaa naannoo ykn narsii kilinikaa gaafadhu.",
-        "Filannoowwan barumsaa mijatoo/deebi'anii seenuu irratti itti gaafatamaa mana barumsaa ykn gorsaa wajjin haasa'i.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Yoo dargaggummaatti duraan heerumte ykn daa'ima guddiftu ta'es, egereen kee hin xumuramne. Kunuunsa fayyaa, nageenya miidhaa irraa fi karaa simannaa gara barnootaatti deebi'u argachuu qabda.",
-    quiz: [
-      {
-        question: "Yoo shamarreen tokko duraan heerumte ykn haadha dargaggoo taate, dhugaan itti fufu maali?",
-        options: [
-          "Amma iyyuu kunuunsa fayyaa, miidhaa irraa bilisa ta'uu fi barnoota itti fufuuf deeggarsa argachuu qabdi",
-          "Mirga gargaarsa yaalaa ni dhabdi",
-          "Miidhaan gaa'ila keessaa dhuunfaa waan ta'eef gargaaramuu hin danda'u",
-        ],
-        explanation: "Dargaggeessi hundi kabaja namummaa guutuu, tajaajila fayyaa fi miidhaa irraa bilisummaa qaba.",
-      },
-    ],
-  },
-  "teen-school-1": {
-    moduleTitle: "Kutaa 3: Mana Barumsaa fi Jireenya Guyyaa Guyyaa",
-    moduleTag: "Nageenya Mana Barumsaa • Aangoo Seeraan Ala Fayyadamuu",
-    settingTag: "Kutaa Barumsaa fi Qabxii",
-    title: "11. Qabxii argachuuf saalaa fi «Sugar Daddy»",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Umuriin gadi aanaa seeraa waggaa 18 dha; gareen lamaanuu bilisaan heyyamuu qabu.",
+  }),
+
+  "teen-7": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 2: Mirgi kee seera Itoophiyaa keessatti",
+    moduleTag: "Moojuulii 2",
+    title: "Aadaa miidhaa qabu",
     shortDescription:
-      "Gadi-fageessuu aangoo ta'uu, barataan gonkumaa balleessaa hin qabne, fi waajjira dubartootaa/poolisitti gabaasuu.",
-    learningObjectives: [
-      "Qabxii argachuuf saal-qunnamtii gaafachuu ykn sodaachisa qabxii akka sarbama aangoo cimaatti adda baasuu.",
-      "Hojjetaa amala hin taane qabu kutaa duwwaa keessatti kophaa gonkumaa wal-arguu dhiisuu beekuu.",
+      "Butuu (butaa), Faana (FGM) fi gaa'ela dirqamaa: maaliif yakka ta'an, hawaasni akkamitti jijjiirama jiru.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Hoggantoonni dargaggootaa fi jaarsoliin Affaar fi Oromiyaa keessatti marii hawaasaa gaggeessuun Faana (FGM), butuun (butaa) fi gaa'elli dirqamaa fayyaa fi barnoota maaliif akka miidhan—akkasumas seerri Itoophiyaa maaliif akka yakkaatti akka ilaalu ibsu.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Seerri Yakkaa Itoophiyaa Faana (FGM), butuu gaa'elaaf ta'u, fi gaa'ela dirqamaa ykn dafaa akka yakkaatti adaba.",
+    actionSteps: [
+      "Marii hawaasaa fayyaa fi barnoota durbootaa eegu deeggari.",
+      "Sodaachisa FGM ykn butuu kutaa Dubartootaa fi Daa'immanii Poolisii (911) ykn 936 tti gabaasi.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: Dhiibbaa balbala waajjiraa duubaa",
-        body: "Qormaata walakkaa erga kufee booda, leenjisaan guddaan tokko sa'aatii hojii booda gamoo kuusaa duubatti kophaatti yoo na argite 'qabxii Tigist sirreessuu' nan danda'a jedhee akeeka. Tigist qabxiin kan argamu qo'annoodhaan malee gatii dhuunfaatiin akka hin taane yaadatti.",
-        simpleBody: "Barsiisaan tokko faayidaa dhuunfaatiin qabxii jijjiiruu akeeka — kun aangoo seeraan ala fayyadamuu dha.",
-        keyTakeaway: "Barsiisaan ykn hojjetaan kamuu mirga faayidaa dhuunfaatiif qabxii jijjiiruu hin qabu.",
-      },
-      {
-        title: "2. Baradhu: Aangoo seeraan ala fayyadamuun gonkumaa balleessaa barataa miti",
-        body: "Barattoonni qabxii fi eebbaaf barsiisota irratti waan hirkatanif, qabxiidhaan sodaachisuun haqa irraa kan fagaate dha. Itti gaafatamummaan %100 ga'eessa aangoo seeraan ala fayyadamu irra jira.",
-        simpleBody: "Aangoo seeraan ala fayyadamuun yeroo hunda balleessaa ga'eessichaa ti — gonkumaa kan barataa miti.",
-        keyTakeaway: "Yeroo ga'eessi tokko sirrii hin taaneen dhihaatu gonkumaa kutaa adda baafame kophaa hin deemin.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Seerri Itoophiyaa Faana (FGM), butuu fi gaa'ela dirqamaa akkamitti ilaala?",
+    options: [
+      "Seera Yakkaa jalatti yakka dha",
+      "Jaarsoliin yoo walii galan hayyamamaa dha",
+      "Seera malee dhimma dhuunfaa ti",
     ],
-    activity: {
-      title: "Deebii Nageenyaa Dhiibbaa Qabxiitiif",
-      prompt: "Barsiisaan tokko 'waa'ee qabxii qormaataa mari'achuuf' mooraa alatti kophaatti akka wal-argitan ergaa siif erga. Nageenyi caalu maali?",
-      choices: [
-        {
-          label: "Wal-arguu kophaa diduu, ergaawwan nageenyaan olkaa'uu fi maatii ykn barsiisaa dubartii/daayireektara amanamaa wajjin gabaasuu",
-          feedback: "Nageenya qabaa fi cimaa! Ragaalee eeguun fi michoota mana barumsaa/maatii amanamoo hirmaachisuun si eega.",
-        },
-        {
-          label: "Barsiisicha akka hin mufachiisneef dafanii kophaa deemuu",
-          feedback: "Nama daangaa qoratu wajjin iddoo kophaa keessatti gonkumaa kophaa hin argamin.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Tarkaanfilee Nageenyaa Sarbama Aangoo",
-      steps: [
-        "Marii barnootaatiif yeroo hunda balballi banaa ta'uu ykn hiriyaa kutaa/maatii fiduu cimsii gaafadhu.",
-        "Ergaawwan/yaadannoowwan olkaa'ii barsiisaa amanamaa, daayireektara mana barumsaa ykn maatiin gabaasi.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Qabxiidhaaf saal-qunnamtii gaafachuun aangoo seeraan ala fayyadamuu dha. Wal-ga'ii kophaa irraa fagaadhu, ergaawwan nageenyaan olkaa'i, maatii ykn hooggana mana barumsaa amanamaa wajjin dubbadhu.",
-    quiz: [
-      {
-        question: "Hojjetaan tokko kophaatti yoo hin argamne ykn faayidaa hin barbaadamne yoo hin fudhanne qabxii nan gadi buusa jedhee yoo sodaachise balleessaan kan eenyuuti?",
-        options: [
-          "Hojjetaa aangoo seeraan ala fayyadamu — ga'eessota amanamoo wajjin nageenyaan gabaasi",
-          "Barataa cimsee qo'ate",
-          "Lamaanuu walqixa",
-        ],
-        explanation: "Aangoo seeraan ala fayyadamuun guutummaatti itti gaafatamummaa nama aangoo qabuu ti.",
-      },
-    ],
-  },
-  "teen-school-4": {
-    moduleTitle: "Kutaa 3: Mana Barumsaa fi Jireenya Guyyaa Guyyaa",
-    moduleTag: "Nageenya Mana Barumsaa • Nagaa",
-    settingTag: "Naamusa Mana Barumsaa fi Hiriyoota",
-    title: "12. Adaba qaamaa, ofitti tuffii fi shororkeessuu",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Aadaan miidhaa qaban kan akka FGM fi butuu yakka seeraan adabamu dha.",
+  }),
+
+  "teen-8": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 2: Mirgi kee seera Itoophiyaa keessatti",
+    moduleTag: "Moojuulii 2",
+    title: "Seera miidhaa saalaa",
     shortDescription:
-      "Adaba fi miidhaa addaan baasuu; akkamitti nageenya qabuun gabaasuun akka danda'amu.",
-    learningObjectives: [
-      "Adabni qaamaa fi tuffiin nageenya fi barnoota akka miidhan hubachuu.",
-      "Karaalee gaarii manneen barnootaa fi barattoonni buleeyyiin barattoota haaraa ittiin simatan beekuu.",
+      "Dirqisiisanii wal-quunnamuu fi miidhaa saalaa Seera Yakkaa jalatti. Namni miidhame gonkumaa dogoggora hin qabu.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Miidhaa booda Meeroon namoonni uffata ishee ykn sa'aatii guyyaa ni komatu jedhee yaaddofti. Gorsaan Giddugala Tajaajila Tokkoo (One-Stop Center) ishee jajjabeessa: seera jalatti kan itti gaafatamu miidhaa raawwataa qofa—namni miidhame gonkumaa dogoggora hin qabu.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Dirqisiisanii wal-quunnamuun fi miidhaan saalaa Seera Yakkaa Itoophiyaa jalatti yakka cimaa dha. Miidhamtoonni gonkumaa dogoggora hin qaban.",
+    actionSteps: [
+      "Sa'aatii 72 keessatti Giddugala Tajaajila Tokkoo hospitaala mootummaatti yaalii fayyaa argadhu.",
+      "Ofii kee ykn miidhamaa gonkumaa hin komatin—poolisiitti ykn gargaarsa seeraatti (7711) gabaasi.",
     ],
-    slides: [
-      {
-        title: "1. Baradhu: Naamusa kabaja qabu vs. miidhaa qaamaa",
-        body: "Heerri Mootummaa FDRI Keewwata 36 daa'imman manneen barnootaa fi dhaabbilee keessatti adaba qaamaa ykn gocha gara-jabeessaa fi namummaa hin qabne irraa eega (qajeelfamoonni sadarkaa mana barumsaa: Wixinee — Mirkaneessa Seeraa Eegaa Jira). Barattoota rukutuun ykn salphisuun barumsa dhugaa osoo hin taane sodaa uuma.",
-        simpleBody: "Keewwatni 36 dargaggoota adaba qaamaa irraa eega; sodaan gonkumaa barumsa dhugaa hin gargaaru.",
-        keyTakeaway: "Hokkarri mana barumsaa keessaa — ga'eessotaan ta'e barattoota tuffataniin — fudhatama hin qabu.",
-      },
-      {
-        title: "2. Qoradhu: Tuffii fi shororkeessuu buleeyyii dhaabuu",
-        body: "Barattoonni buleeyyiin maallaqa gaafachuun, humnaan boorsaa baachisuun ykn barattoota kutaa 9 haaraa sodaachisuun shororkeessuu dha malee 'aadaa' miti. Buleeyyii kabaja qaban wajjin dhaabbadhaa, sodaachisa itti fufiinsa qabu hojjettoota mana barumsaa amanamootti himaa.",
-        simpleBody: "Barattoota haaraa dararuun shororkeessuu dha malee aadaa miti — hiriyoota deeggaraatii hojjettoota amanamootti himaa.",
-        keyTakeaway: "Barattoonni buleeyyiin dararuu mannaa gorsituu ta'uu filachuu danda'u.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question: "Miidhaan saalaa yeroo raawwatamu eenyutu itti gaafatama?",
+    options: [
+      "Miidhaa raawwataa qofa—namni miidhame gonkumaa dogoggora hin qabu",
+      "Yoo galgala deemaan turan miidhamaa dha",
+      "Namoonni lamaanuu wal-qixa",
     ],
-    activity: {
-      title: "Marsaa Dararaa Cabsuu",
-      prompt: "Barattoonni buleeyyiin kutaa keessaniin 'Barataan haaraan hundi ji'a tokkoof boorsaa keenya baachuu fi maallaqa ciree kaffaluu qaba' jedhu. Tarkaanfii gaariin maali?",
-      choices: [
-        {
-          label: "Hiriyoota wajjin gareedhaan turuu, saamicha tasgabbiidhaan diduu fi barsiisaa amanamaa ykn maatii beeksisuu",
-          feedback: "Sirrii dha! Dararuun kophaa ta'uu fi callisuu irratti guddada — hiriyoonni + hojjettoonni amanamoon ni dhaabu.",
-        },
-        {
-          label: "Amma fudhatanii barattoota kutaa 9 bara dhufuu irratti waan wal fakkaatu gochuu",
-          feedback: "Dararuu irra deebi'uun mana barumsaa nageenya qabu ijaaruu mannaa shororkeessuu itti fufsiisa.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Yeroo Shororkeessuun Mana Barumsaa ykn Adabni Cimaan Si Mudatu",
-      steps: [
-        "Mooraa mana barumsaa kophaa ta'e keessatti kophaa hin ta'in; kutaalee fi barsiisota bira turi.",
-        "Yeroo dararuun ykn miidhaan qaamaa raawwatamu maatii fi hooggana mana barumsaa amanamaa wajjin haasa'i.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Adabni qaamaa fi dararuun buleeyyii barumsaa fi nageenya miidhu. Sodaachisuu irra gorsummaa filadhuutii hojjettoota amanamootti himi.",
-    quiz: [
-      {
-        question: "Itoophiyaa keessatti daa'immanii fi dargaggoota adaba gara-jabeessa ykn qaamaa irraa kan eegu maali?",
-        options: [
-          "Heera Mootummaa FDRI Keewwata 36",
-          "Aadaa kilabii barattoota buleeyyii",
-          "Qabxii qormaataa",
-        ],
-        explanation: "Heerri Keewwata 36 ifatti daa'imman adaba qaamaa ykn salphina irraa eega.",
-      },
-    ],
-  },
-  "teen-school-2": {
-    moduleTitle: "Kutaa 3: Mana Barumsaa fi Jireenya Guyyaa Guyyaa",
-    moduleTag: "Nageenya Mana Barumsaa • Imala",
-    settingTag: "Imala Mana Barumsaa",
-    title: "13. Karaa dheeraa gara mana barumsaa fi hojii sobaa",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Itti gaafatamummaan yeroo hunda miidhaa raawwataa irra jira malee miidhamaa irra miti.",
+  }),
+
+  "teen-9": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 2: Mirgi kee seera Itoophiyaa keessatti",
+    moduleTag: "Moojuulii 2",
+    title: "Miidhaa mana keessaa",
     shortDescription:
-      "Garee ta'anii deemuu, bilbila ga'eessota amanamoo fi of-eeggannoo hojii sobaa.",
-    learningObjectives: [
-      "Ollaawwanii fi hiriyoota kutaa wajjin sagantaa imala garee qindeessuu.",
-      "Konkolaachistoota mana barumsaa biraa irraa geejjiba ykn tola hin gaafatamne diduu.",
+      "Maaliif yakka malee dhimma maatii qofa hin taane, eegumsi maal akka jiru.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Ollaawwan mana dhiyoo tokko keessatti iyyaa fi miidhaa yeroo dhaga'an namni tokko «gidduu hin seenin, dhimma maatii ti» jedha. Itoophiyaa keessatti miidhaan mana keessaa yakka dha; miidhamtoonnis eegumsaa fi gargaarsa barbaaduu danda'u.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Seerri Yakkaa Keewwanni 564 miidhaa hiriyaa gaa'elaa ykn miseensa maatii irratti raawwatamu ni adaba—kun yakka malee dhimma dhuunfaa miti.",
+    actionSteps: [
+      "Miidhaan mana keessaa seeraan ala ta'uu fi gargaarsi akka jiru beeki.",
+      "Kutaa Eegumsa Dubartootaa fi Daa'immanii Poolisii (911) ykn EWLA (7711) quunnami.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: Sulula qaxxaamuranii daqiiqaa 45 deemuu",
-        body: "Barattoonni aduun ba'uun dura ykn galgala booda fageenya dheeraa deeman yeroo baay'ee shororkeessuu daandii ykn konkolaachistoota hiriyyummaaf 'geejjiba bilisaa' dhiheessan ni mudatu. Garee imala ganamaa qindeessuun waan hunda jijjiira.",
-        simpleBody: "Imalli garee fi daandiiwwan karoorfaman imala dheeraa gara mana barumsaa irratti balaa ni hir'isu.",
-        keyTakeaway: "Hiriyoota wajjin deemuu fi geejjiba hin karoorfamne irraa fagaachuun imala nagaa godha.",
-      },
-      {
-        title: "2. Baradhu: Itti gaafatamummaa hawaasaa daandiiwwan irratti",
-        body: "Iddoowwan nageenyaa beekamoo — abbootiin suuqii amanamoon, firootni daandii irraa fi hojjettoonni balbala mana barumsaa — yoo hordofaman ykn dararaman iddoo amansiisaa barattoonni seenan kennu.",
-        simpleBody: "Daandii kee irratti suuqota nagaa ykn iddoo maatii yeroo kamuu itti gortu adda baafadhu.",
-        keyTakeaway: "Daandii dheeraa osoo hin deemin dura iddoowwan nageenyaa kee beeki.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Seera Itoophiyaa jalatti miidhaan mana keessaa dhimma maatii dhuunfaa qofa dhaa?",
+    options: [
+      "Lakki—yakka dha (Seera Yakkaa Keewwata 564), eegumsis ni jira",
+      "Eeyyee, poolisiin mana maatii keessa gargaaruu hin danda'u",
+      "Yoo lafeen cabe qofa",
     ],
-    activity: {
-      title: "Karoora Imala Nageenyaa",
-      prompt: "Konkolaachisaan mootorsayikilii ykn minibaasii barattoota lamaan gara manaatti deeman bira dhaabbatee gaaffii dhuunfaa gaafachaa torban hunda geejjiba bilisaa dhiheessa. Filannoo gaariin maali?",
-      choices: [
-        {
-          label: "Tasgabbiidhaan diduu, daandii guddaa irra waliin deemuu itti fufuu fi maatii fi barsiisota beeksisuu",
-          feedback: "Filannoo ogummaa qabu. Tolli bilisaa konkolaachistoota hin beekamne irraa dhufu yeroo baay'ee eegumsa dhokataa qaba.",
-        },
-        {
-          label: "Daqiiqaa 20 qusachuuf kophaa kee geejjiba fudhachuu",
-          feedback: "Kophaa konkolaataa hin beekamne seenuun balaa nageenyaa cimaa dabala.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Tarree Mirkaneeffannaa Nageenya Imalaa",
-      steps: [
-        "Hiriyoota imala ganamaa fi waaree boodaa ollaa ykn kilabii mana barumsaa wajjin qindeessi.",
-        "Ga'eessonni akka to'atan ykn yeroo akka sirreessan bakkeewwan murtaa'oon daandii irratti balaa yoo qabaatan maatii/koree mana barumsaa beeksisi.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Hiriyoota kutaa wajjin deemi, daandii irra iddoo nageenyaa karoorfadhu, geejjiba bilisaa hin mirkanoofne didi.",
-    quiz: [
-      {
-        question: "Imala baadiyyaa ykn magaalaa dheeraa gara mana barumsaatti balaa kan hir'isu maali?",
-        options: [
-          "Gareedhaan daandii guddaa irra deemuu fi iddoo nageenya ga'eessaa adda baasuu",
-          "Namoota hin beekamne irraa geejjiba bilisaa fudhachuu",
-          "Eenyuttis osoo hin himin dukkana keessa kophaa deemuu",
-        ],
-        explanation: "Imalli garee fi iddoon ga'eessota beekamoo nageenya imalaa fooyyessu.",
-      },
-    ],
-  },
-  "teen-school-3": {
-    moduleTitle: "Kutaa 3: Mana Barumsaa fi Jireenya Guyyaa Guyyaa",
-    moduleTag: "Nageenya Mana Barumsaa • Kabaja",
-    settingTag: "Meeshaalee Mana Barumsaa fi Kabaja",
-    title: "14. Ji'a-ji'aa, mana fincaanii fi qaanii dhaabuu",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Miidhaan mana keessaa yakka seeraan adabamu dha; miidhamtoonnis eegumsa ni malu.",
+  }),
+
+  "teen-10": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 2: Mirgi kee seera Itoophiyaa keessatti",
+    moduleTag: "Moojuulii 2",
+    title: "Mirga daa'immanii",
     shortDescription:
-      "Qeequun shororkeessuu ta'uu fi mana barumsaa irraa deggersa gaafachuu.",
-    learningObjectives: [
-      "Qaanii marsaa laguu diduu — laguun fayyaa idilee dha malee sababa qoosaa miti.",
-      "Kilabiiwwan mana barumsaa karaa mana fincaanii cufamu, adda baafame, dhuunfaa fi paadii ariifachiisaa gaafachuu.",
+      "Mirga nageenyaan jiraachuu, barachuu fi dhaggeeffamuu; akkasumas hojii daa'immanii fi of-eeggannoo dhabuu.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Saamu'eel umuriin isaa waggaa 14 ta'e guyyaa guutuu xuubii ijaarsaa akka baatuuf mana barumsaa akka dhaabu godhame. Barsiisaan isaa Saamu'eel nageenyaan gara dareetti akka deebi'u maatii isaa deeggarsa hawaasaa wajjin wal-qunnamsiisa.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Heera Mootummaa Keewwanni 36 dargaggoota waggaa 18 gadi ta'an hojii daa'immanii balaa qabu, dagatamuu fi barnoota dhorkamuu irraa eega.",
+    actionSteps: [
+      "Hojii daa'immanii balaa qabuu fi barnoota irraa dagatamuu adda baasi.",
+      "Gargaarsaaf bilbila gargaarsa daa'immanii 936 bilbili ykn gorsaa mana barumsaatti dubbadhu.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: Ji'a hunda guyyoota afur hafuu",
-        body: "Yeroo laguun ishee jalqabu hunda Salaam mana turti sababiin isaas manni fincaanii durbootaa balbala cabe, bishaan hin qabu, ilmaan dhiiraas daandicha bira dhaabbatu. Guyyoota hafuun laguun guutummaatti idilee ta'us suuta suutaan qabxii ishee gadi buusa.",
-        simpleBody: "Manni fincaanii mana barumsaa cabe fi qoosuu barattoonni osoo hin barbaachisin kutaa akka hafan godha.",
-        keyTakeaway: "Manni fincaanii qulqulluu, dhuunfaa fi cufamu fedhii bu'uuraa nageenyaa fi kabaja mana barumsaa ti.",
-      },
-      {
-        title: "2. Baradhu: Kabaja ilmaan dhiiraa irraa fi meeshaalee nageenya qaban",
-        body: "Durbootatti waa'ee laguu qoosuu gosa shororkeessuu barattoota barnootaa baasu dha. Ilmaan dhiiraa fi durboonni bakka mana barumsaa kabaja qabu ijaaruu fi itti gaafatamtoota/koree PTA cufaa, bishaanii fi paadii ariifachiisaa gaafachuu danda'u.",
-        simpleBody: "Qoosaa laguu dhaabii mana fincaanii nageenya qabuu fi cufamuuf dubbadhu.",
-        keyTakeaway: "Dargaggeessi kamuu sababa mana fincaanii balaa qabuu ykn qoosaa tiin barnoota hafuu hin qabu.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question: "Keewwanni 36 dargaggoota waggaa 18 gadii maali irraa eega?",
+    options: [
+      "Hojii balaa qabu, dagatamuu fi miidhaa irraa, barnootaa fi nageenya isaanii eegaa",
+      "Mana barumsaa deemuu irraa",
+      "Hiriyoota wajjin ispoortii taphachuu irraa",
     ],
-    activity: {
-      title: "Kabaja Mana Barumsaa Keessatti",
-      prompt: "Fooyya'iinsi qabatamaan tokko barattoonni fi PTAn manni fincaanii mana barumsaa nama hundaaf caalaatti nagaa fi dhuunfaa akka ta'u gaafachuu danda'an maali?",
-      reflectionPrompt: "Fakkeenya: Cufaa balbalaa hojjetu, gamoowwan adda baafaman, bishaan argachuu fi seera achi dhaabbachuu dhorku.",
-    },
-    safeActionCard: {
-      title: "Deeggarsa Kabaja Mana Barumsaa",
-      steps: [
-        "Callistee mana barumsaatii bahuu mannaa meeshaalee argachuuf kutaa kilabii durbootaa, narsii mana barumsaa ykn barsiisaa dubartii amanamtuu bira deemi.",
-        "Yeroo gara mana fincaanii fagootti deemtu hiriyaa wajjin deemi.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Laguun fayyaa fi idilee dha. Manni fincaanii balaa qabuu fi hin cufamne akkasumas qoosuu barnoota miidha — hoggantoota mana barumsaa meeshaa nageenya qabuu fi dhuunfaa gaafadhaa.",
-    quiz: [
-      {
-        question: "Maaliif hiriyoota kutaa waa'ee laguu qoosuu ykn manni fincaanii balaa qabaachuun dhimma mana barumsaa cimaa ta'a?",
-        options: [
-          "Kabaja cabsa, barattoonnis guyyoota barnootaa akka hafan taasisa",
-          "Barattoonni cimaniitu akka qo'atan gargaara",
-          "Qoosaa miidhaa hin qabne dha",
-        ],
-        explanation: "Kabajni, dhuunfaan fi hiriyoonni kabaja qaban barataa hunda kutaa keessa tursuuf gargaaru.",
-      },
-    ],
-  },
-  "teen-school-5": {
-    moduleTitle: "Kutaa 3: Mana Barumsaa fi Jireenya Guyyaa Guyyaa",
-    moduleTag: "Nageenya Mana Barumsaa • Cufamuu",
-    settingTag: "Addaan Cituu Barnootaa",
-    title: "15. Mana barumsaa yeroo nageenya hin qabne ykn cufamu",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Daa'immanii fi dargaggoonni nageenya, barnootaa fi kunuunsaaf mirga heera mootummaa qabu.",
+  }),
+
+  "teen-11": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 3: Mana barumsaa fi jireenya guyyaa guyyaa",
+    moduleTag: "Moojuulii 3",
+    title: "Mana barumsaa keessatti ukkaamsuu",
     shortDescription:
-      "Waraanaa, buqqa'insaa fi hongee keessatti iddoo daa'imman mijaa'aa argachuu fi barnootatti deebi'uu.",
-    learningObjectives: [
-      "Yeroo manni barumsaa yeroof cufamu balaawwan dabalan (gaa'ila yeroo malee, hojii balaa qabu, kophaa ta'uu) adda baasuu.",
-      "Yeroo boqonnaa barnootaa adeemsa barachuu fi qunnamtii ga'eessota amanamoo itti fufsiisuu.",
+      "Waajjira Dhimma Koorniyaa, gorsaa ykn poolisiitti gabaasi.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Barattuun Hawaasaa tokko naannoo kortoo mana barumsaatti tuqaa hin barbaadamnee fi doorsisa mudatti. Guyyoota barreessitee qabatti, hiriyaa amanamtuu fidatti, waajjira dhimma koorniyaa mana barumsaa fi gorsaatti gabaasti.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Manni barumsaa iddoo barumsaa nageenya qabu kan ukkaamsuu saalaa ykn jechaa irraa bilisa ta'e dhiyeessuu qaba.",
+    actionSteps: [
+      "Guyyoota, iddoowwan fi ragaawwan nageenyaan galmeessi.",
+      "Waajjira dhimma koorniyaa mana barumsaa, gorsaa ykn poolisiitti (911) gabaasi.",
     ],
-    slides: [
-      {
-        title: "1. Baradhu: Cufamuun maaliif saaxilamummaa dabala",
-        body: "Yeroo manni barumsaa boqonnaa dheeraaf, walitti bu'iinsaan ykn rakkina dinagdeetiin cufamu, dargaggoonni iddoo nageenyaa guyyaa guyyaa fi barsiisota amanamoo dhabu — kunis yaada gaa'ila yeroo malee, godaansa hojii balaa qabuu fi dhiibbaa daandii dabala.",
-        simpleBody: "Cufamuun mana barumsaa dheeraan eegumsa guyyaa guyyaa balleessa, balaa gaa'ila yeroo malee ykn hojii balaa qabu dabala.",
-        keyTakeaway: "Gareewwan barnootaa hawaasaa fi qunnamtiiwwan nageenyaa itti fufsiisuun cufamuu mana barumsaa darbuuf gargaara.",
-      },
-      {
-        title: "2. Qoradhu: Nageenyaan walqunnamaa turuu",
-        body: "Dubbisa of-line ykn gareewwan barnootaa raadiyoo/SMS hiriyoota amanamoo wajjin itti fufi, firoota nageenya qaban ykn gorsitoota dargaggootaa wajjin wal-argi, akkasumas carraa hojii tasaa magaalaa biraa keessatti dhiyaatu kamuu qoradhu.",
-        simpleBody: "Gorsitoota nageenya qaban wajjin qunnami, carraa hojii magaalaa alaa tasaa dhufus gaafadhu.",
-        keyTakeaway: "Adeemsi nageenya qabuu fi gorsitoonni amanamoon hanga kutaan banamutti egeree lubbuun tursiisu.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Mana barumsaa keessatti ukkaamsuu eessatti gabaasuu dandeessa?",
+    options: [
+      "Waajjira dhimma koorniyaa mana barumsaa, gorsaa, barsiisaa amanamaa ykn poolisiitti",
+      "Eessayyuu miti—barattoonni obsuu qabu",
+      "Miidiyaa hawaasaa ummataa irratti qofa",
     ],
-    activity: {
-      title: "Karoora Itti Fufiinsaa",
-      prompt: "Manni barumsaa ji'a lamaaf yoo dhaabate, maatii ykn ollaa kee keessaa eenyutu kitaabotaa fi gochaalee nageenya qaban wajjin walqunnamtee akka turtu si gargaaruu danda'a?",
-      reflectionPrompt: "Astaantaa dargaggeessaa kee qofa irratti iccitiin olkaa'ama.",
-    },
-    safeActionCard: {
-      title: "Yeroo Manni Barumsaa Cufamu",
-      steps: [
-        "Barsiisota amanamoo, gorsitoota hawaasaa ykn ga'eessota maatii nageenya qaban wajjin yeroo hunda walqunnami.",
-        "Osoo hin imalin dura himannaa hojii ykn bakka jijjiiruu kamuu maatii fi jaarsolii hawaasaa amanamoo wajjin mirkaneessi.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Gamoowwan mana barumsaa yoo cufaman illee, nageenyi kee fi barnoonni kee barbaachisaa dha. Gorsitoota amanamoo wajjin qunnami, carraa imala tasaa balaa qabus gaafadhu.",
-    quiz: [
-      {
-        question: "Maaliif cufamuun mana barumsaa nageenya dargaggootaaf xiyyeeffannoo dabalataa barbaada?",
-        options: [
-          "Dargaggoonni to'annoo barsiisaa guyyaa guyyaa dhabu, dhiibbaa gaa'ila yeroo malee ykn hojii balaa qabuu olaanaas ni mudatu",
-          "Gamoowwan yoo cufaman balaawwan ni badu",
-          "Yeroo cufamuu seeronni ni dhaabatu",
-        ],
-        explanation: "Gorsitoota nageenya qabanii fi gareewwan qo'annoo wajjin walqunnamuun balaa cufamuu hir'isuuf gargaara.",
-      },
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Waajjirri dhimma koorniyaa mana barumsaa, gorsitoonnii fi poolisiin karaa gabaasa seeraa ti.",
+  }),
+
+  "teen-12": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 3: Mana barumsaa fi jireenya guyyaa guyyaa",
+    moduleTag: "Moojuulii 3",
+    title: "Gidirsuu fi miidhaa garee",
+    shortDescription: "Nageenyaan dhaabbadhu: galmeessi, himi, deeggari.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Gareen barattoota gurguddoo mana barumsaa booda mucaa xiqqaa tokko marsan. Namoonni bira turan balaa dabaluu dhiisanii barsiisaa waamuun, bal'ina isaa nageenyaan galmeessuun fi barataa sana gara kutaa nageenya qabuutti geessuun gargaaru.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Doorsisaa fi miidhaan garee adabamuu qaba; gochi namoota bira jiranii nageenya qabu hiriyoota eeguuf gargaara.",
+    actionSteps: [
+      "Gidduu hin seenin ykn miidhaa hin hammeessin—dursa nageenya kee eegi.",
+      "Dhugaawwan galmeessi, ga'oomsa amanamaatti himi, barataa miidhamus deeggari.",
     ],
-  },
-  "teen-boys-1": {
-    moduleTitle: "Kutaa 1: Miidhaa Saalaa (GBV) fi Walii Galtee Hubachuu",
-    moduleTag: "Ilmaan Dhiiraa • Dhiirummaa Fayyaa Qabu",
-    settingTag: "Dhiibbaa Hiriyaa fi Hawaasaa",
-    title: "4. Ilmaan Dhiiraa: Dhiibbaa dhugaatii, jimaa fi dhiirummaa",
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Hiriyaa daree gidirsuu garee mudate gargaaruuf karaan hundarra nageenya qabu isa kami?",
+    options: [
+      "Nageenya kee eegi, barsiisaa/ga'oomsa beeksisi, bal'ina galmeessi, hiriyaa darees deeggari",
+      "Lola guddaa kaasi",
+      "Toora interneetii irratti qoosuu dhaaf waraabi",
+    ],
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Gochi namoota bira jiranii nageenya qabu—galmeessuu, himuu fi deeggaruun—gidirsuu dhaabuuf gargaara.",
+  }),
+
+  "teen-13": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 3: Mana barumsaa fi jireenya guyyaa guyyaa",
+    moduleTag: "Moojuulii 3",
+    title: "Imala fi hojii nageenya qabu",
     shortDescription:
-      "Dhiirummaa dhugaa ta'uu mirkaneessuuf dhugaatii, jimaa ykn wal-lolaa irratti dhiibbaa jiru diiguu.",
-    learningObjectives: [
-      "Dhiibbaa miidhaa qabu kan ilmaan dhiiraa loluu, dhugaatii, jimaa ykn mo'achuudhaan dhiirummaa akka mirkaneessan himu adda baasuu.",
-      "Fayyaa miiraa fi of-to'annoo tasgabbaa'aa akka cimina dhugaatti beekuu.",
+      "Hojii manaa, mana barumsaatti imaluu, daldala namootaa (trafficking) fi dhiyeessii hojii sobaa.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Namni hin beekne tokko Salaamaawititti yoo warra isheetti hin himin yeruma san imalte «hojii magaalaa mindaa guddaa qabu» dhiyeessa. Adaadaan ishee dhiyeessiin hojii sobaa fi imalli ariifachiisaan kiyyoo daldala namootaa (trafficking) beekamaa ta'uu ishee akeekkachiifti.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Seerri farra daldala namootaa qacarrii gowwoomsaa, hojii manaa dirqamaa fi saamicha daa'immanii ni dhorka.",
+    actionSteps: [
+      "Dhiyeessii hojii kamiyyuu maatii amanamaa ykn waajjira hojii naannoo wajjin mirkaneeffadhu.",
+      "Yoo shakkisiise bilbila farra daldala namootaa 8797 (24/7) bilbili.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: Mana kubbaa taphaa ala barumsa booda",
-        body: "Dargaggoonni gurguddoon Yonaas waggaa 15 'Kottaa nu wajjin dhugaa fi jimaa qama'aa — ijoolleen xixiqqoon qofti qo'achuuf kallattiin gara manaatti galu!' jedhanii qoru. Yonaas dhugaatiin alkoolii fi lolli galma kubbaa miilaa fi murtii ifaa isaa akka balleessan beeka.",
-        simpleBody: "Dargaggoonni gurguddoon Yonaas cimaa fakkaachuuf akka dhugu, jimaa qama'u ykn lolu qoru.",
-        keyTakeaway: "Qormaata balaa qabutti lakki jechuun harka kennachuu caalaa onnee barbaada.",
-      },
-      {
-        title: "2. Baradhu: Ciminni dhugaan fayyaa sammuu fi qaamaa eega",
-        body: "Eegumsi miidhaa qabu dargaggoonni dhiiraa dhiphina akka dhoksan, qormaata balaa qabu akka hordofan ykn durboota akka badhaasaatti akka ilaalan hima. Ciminni dhugaan fayyaa kee eeguu, hayyama kabajuu, aarii abbootii malee to'achuu fi galma kee irratti xiyyeeffachuu dha.",
-        simpleBody: "Ciminni dhugaan sammuu keef yaaduu, warra kaan kabajuu fi of to'achuu dha.",
-        keyTakeaway: "Dhiirummaan qulqullinaa fi kunuunsaan madaalama malee wantoota sammuu hadoochan ykn lolaan miti.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Mallattoon akeekkachiisaa guddaan daldala namootaa ykn kiyyoo hojii nageenya hin qabnee maali?",
+    options: [
+      "Namni hin beekne dhiyeessii hojii iccitii dhugaa hin fakkaanneef dafii akka imaltu si ariifachiisuu",
+      "Leenjii hojii mana barumsaa mirkanaa'e kan hayyama warraa fi barsiisaa qabu",
+      "Gareedhaan mana barumsaa deemuu",
     ],
-    activity: {
-      title: "Tooftaa Ba'umsaa Tasgabbaa'aa",
-      prompt: "Hiriyoonni barumsa booda alkoolii ykn jimaa diduu keetiif sitti kolfu. Deebiin tasgabbaa'aan kabaja kee eeguu fi nageenyaan bahu maali?",
-      choices: [
-        {
-          label: "'Har'a anaaf hin ta'u — shaakala/qo'annoo qaba' jedhii gara hiriyoota nageenya qaban ykn manaatti deemi",
-          feedback: "Ba'umsa cimaa! Osoo hin falmin murtoo kee tasgabbiidhaan qabachuun nageenya kee eega.",
-        },
-        {
-          label: "Namni dadhabaa akka siin hin jenneef al tokko harka kennachuu",
-          feedback: "Qormaata balaa qabuuf harka kennachuun hiriyoonni filannoo kee irratti to'annoo akka argatan godha.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Dhiibbaa Araadaa fi Jabinaa To'achuu",
-      steps: [
-        "Jecha ba'umsaa gabaabaa fi tasgabbaa'aa qopheeffadhuutii gara hiriyoota nageenya qaban, leenjisaatti ykn manaatti deemi.",
-        "Yoo dhiphinni ykn dhiibbaan hiriyaa ulfaate leenjisaa, barsiisaa ykn jaarsa maatii wajjin ifatti haasa'i.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Ciminni dhugaan abbootiidhaan, alkooliidhaan, jimaadhaan ykn dhaadachuudhaan hin mirkanaa'u. Sammuu kee eegi, galma kee qabadhu, hiriyoota daangaa kee kabajan filadhu.",
-    quiz: [
-      {
-        question: "Himni khuraafaata dhiirummaa miidhaa qabu mormu isa kami?",
-        options: [
-          "Ciminni dhugaan of-to'annoo, hayyama kabajuu fi fayyaa sammuuf yaaduu dabalata",
-          "Ilmaan dhiiraa dhugaan loluu fi dhuguudhaan jabina mirkaneessu",
-          "Gargaarsa gaafachuun dadhabina agarsiisa",
-        ],
-        explanation: "Qaroominni miiraa, hayyamni fi fayyaan cimina dhugaa calaqqisiisu.",
-      },
-    ],
-  },
-  "teen-boys-2": {
-    moduleTitle: "Kutaa 5: Haqa, Deeggarsa & Bilbila Gargaarsaa",
-    moduleTag: "Ilmaan Dhiiraa • Gargaarsa Barbaaduu",
-    settingTag: "Nageenya Dhuunfaa fi Amanamummaa",
-    title: "18. Gargaarsa gaafachuun humna — Dargaggoota gurguddoo irraa eeguu",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Dhiyeessiin hojii gowwoomsaa fi iccitiin mallattoowwan akeekkachiisaa daldala namootaa beekamoo dha.",
+  }),
+
+  "teen-14": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 3: Mana barumsaa fi jireenya guyyaa guyyaa",
+    moduleTag: "Moojuulii 3",
+    title: "Alkoolii, qorsaa fi heyyama",
     shortDescription:
-      "Tikaa horii, mana jireenyaa ykn jireenya daandii irratti miidhaa himuu fi gargaarsa argachuu.",
-    learningObjectives: [
-      "Ilmaan dhiiraa fi dargaggoonnis miidhaa, dirqisiisuu fi saamicha saalaa mudachuu akka danda'an beekuu.",
-      "Qaanii mo'anii ga'eessota amanamoo, hojjettoota fayyaa ykn gorsitoota bira nageenyaan gahuu.",
+      "Namni machoo'e heyyama kennuu hin danda'u. Hiriyoota kee eegi.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Kabaja eebbifamuu irratti namni tokko dhugaatii hiriyaa tokkotti alkoolii dabalataa naqa. Hiriyoonni mataan ishee akka naanna'e hubatanii cinaa ishee turu, namni kamiyyuu akka ishee hin fudhanne dhoowwu, obboleettii ishee guddoo waamanii nageenyaan mana geessu.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Namni machoo'e, qorsaan qabame ykn of wallaale seeraan heyyama kennuu hin danda'u.",
+    actionSteps: [
+      "Hiriyaan kee yoo machoo'e ykn dhukkubsate gonkumaa kophaa hin dhiisin.",
+      "Dhugaatii kee eegi, namoota amanamoo wajjin geejjiba nageenya qabu qopheessi.",
     ],
-    slides: [
-      {
-        title: "1. Baradhu: Ilmaan dhiiraas eegumsa argachuu qabu",
-        body: "Hawaasni yeroo baay'ee sobaan ilmaan dhiiraa 'miidhamuu hin danda'an' ykn 'waan hunda callisaan danda'uu qabu' jedhee yaada. Dhugaatti garuu dargaggoonni gurguddoon, leenjiftoonni, hojjechiistonni ykn ga'eessonni dargaggoota dhiiraa miidhuu, sodaachisuu ykn saamuu danda'u — miidhaan immoo gonkumaa balleessaa miidhamaa miti.",
-        simpleBody: "Ilmaan dhiiraas dargaggoota gurguddoo ykn ga'eessota irraa miidhaa ykn dhiibbaa mudachuu danda'u — gonkumaa balleessaa kee miti.",
-        keyTakeaway: "Callisuun miidhaa geessistoota eega; dubbachuun si eega.",
-      },
-      {
-        title: "2. Qoradhu: Qaanii malee gargaarsa nageenya qabu",
-        body: "Bal'ina hundumaa nama hundumaaf qooduun si hin barbaachisu — ga'eessa amanamaa TOKKO (maatii, gorsaa mana barumsaa, narsii, eessuma ykn leenjisaa) filadhuutii salphaatti jalqabi: 'Namni tokko nageenyi akka natti hin dhagahamne godhaa jira, gargaarsa nan barbaada.'",
-        simpleBody: "Ga'eessa amanamaa tokko — maatii, narsii, gorsaa ykn barsiisaa — filadhuutii iccitiin dubbadhu.",
-        keyTakeaway: "Deeggarsa barbaaduun tarkaanfiiwwan onnee qabeeyyii dargaggeessi fudhachuu danda'u keessaa tokko dha.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Namni machoo'e ykn of wallaale heyyama kennuu ni danda'aa?",
+    options: [
+      "Lakki—namni machoo'e heyyama kennuu hin danda'u",
+      "Eeyyee, yoo duraan seeqe",
+      "Eeyyee, yoo wal-gaggaffii dhufe",
     ],
-    activity: {
-      title: "Ga'eessa Amanamaa Adda Baasuu",
-      prompt: "Yoo dhiibbaan ykn balaan sitti dhagahame iccitiin wajjin haasa'uu dandeessu ga'eessa amanamaa tokko (maatii, eessuma, barsiisaa, leenjisaa ykn hojjetaa fayyaa) moggaasi.",
-      reflectionPrompt: "Astaantaa dargaggeessaa kee qofa irratti iccitiin olkaa'ama.",
-    },
-    safeActionCard: {
-      title: "Deeggarsa Dargaggoota Dhiiraatiif",
-      steps: [
-        "Yaadadhu: miidhaan ykn dirqisiisuun gonkumaa karaa keetiin mallattoo dadhabinaa ykn balleessaa miti.",
-        "Ga'eessa amanamaa, gorsaa mana barumsaa ykn hojjetaa fayyaa dargaggootaaf mijatu wajjin iccitiin haasa'i.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Miidhaan hiriyoota gurguddoo ykn ga'eessota irraa dhufu ilmaan dhiiraa irrattis ni raawwatama — gonkumaa balleessaa kee miti. Ga'eessa amanamaa tokkotti himuun callisuu nageenyaan cabsa.",
-    quiz: [
-      {
-        question: "Dargaggeessi guddaan ykn ga'eessi tokko gurbaa dargaggoo tokko yoo sodaachise, yoo dirqisiise ykn yoo miidhe dhugaan maali?",
-        options: [
-          "Gonkumaa balleessaa gurbaa miti, ga'eessa amanamaa ykn hojjetaa fayyaatti himuun onnee fi sirrii dha",
-          "Ilmaan dhiiraa miidhaa kophaa callisaan dandamachuu qabu",
-          "Gargaarsa gaafachuun akka dargaggeessaatti kufuu jechuu dha",
-        ],
-        explanation: "Saala osoo hin qoodin dargaggeessi hundi eegumsa, amanamuu fi gargaarsa nageenya qabu argachuu qaba.",
-      },
-    ],
-  },
-  "teen-boys-3": {
-    moduleTitle: "Kutaa 5: Haqa, Deeggarsa & Hiriyaa Eeguu",
-    moduleTag: "Ilmaan Dhiiraa • Itti Gaafatamummaa",
-    settingTag: "Tarkaanfii Hawaasaa fi Hiriyaa",
-    title: "20. Gochaalee garee miidhaa qabu (butuu, tuffii) lakki jechuu",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Heyyamni sammuu ifaa fi fayyaa qabu barbaada. Hiriyoota kee eegi.",
+  }),
+
+  "teen-15": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 4: Jireenya dijitaalaa",
+    moduleTag: "Moojuulii 4",
+    title: "Miidhaa toora interneetii fi sodaachisuu (Blackmail)",
     shortDescription:
-      "Akkamitti nageenya qabuun dhiibbaa garee diduun jijjiirama fiduu akka danda'amu.",
-    learningObjectives: [
-      "Hirmaannaa garee shororkeessuu, shororkeessuu daandii ykn butuu gargaaruu diduu.",
-      "Namni tokko balaa keessa yeroo jiru jaarsolii, barsiisota ykn maatii amanamoo nageenyaan beeksisuu.",
+      "Suuraa dhuunfaa heyyama malee tamsaasamu. Ragaa kuusi, ugguri (block), gabaasi.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Wal-dhabdee booda hiriyaan duraanii yoo isheen hin ajajamne suuraa dhuunfaa Haanaa akka tamsaasu sodaachisa. Haanaan kaffaluu ykn ajajamuu diddi—doorsisa sana iskirinshootii gootee kuusti, akkaawuntii uggurti, haadha ishee fi poolisiitti himti.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Heyyama malee suuraa qooduu fi toora interneetii irratti sodaachisuun (blackmail) Labsii Yakka Kompiyuutaraa fi Seera Yakkaa Itoophiyaa jalatti yakka dha.",
+    actionSteps: [
+      "Sodaachisaaf hin kaffalin ykn hin ajajamin—iskirinshootii akka ragaatti kuusi.",
+      "Akkaawuntii ugguri, ga'oomsa amanamaatti himi, kutaa yakka saayibarii poolisiitti gabaasi.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: 'Golee irra dhaabbadhuutii eegi qofa'",
-        body: "Namni guddaan beekamu tokko Birhaanuu waggaa 17 'qoosaa ykn dhiibbaa gaa'ilaaf qofa' shamarree gara manaatti galtu marsuuf akka gargaaru gaafata. Birhaanuun miidhaa gargaaruun qaama hokkaraa isa taasisa jedhee hubatee ni dida, duubatti deebi'a, battalumattis barsiisaa amanamaa beeksisa.",
-        simpleBody: "Hiriyoonni gurguddoon Birhaanuu nama tokko dararuuf ykn cufuuf akka gargaaru gaafatu — Birhaanuun didee ga'eessa amanamaa beeksisa.",
-        keyTakeaway: "Butuu fi shororkeessuu keessatti hirmaachuun ykn dhoksuun jireenya miidha — didii ga'eessota nageenyaa beeksisi.",
-      },
-      {
-        title: "2. Baradhu: Amanamummaan gonkumaa warra kaan miidhuu miti",
-        body: "Hiriyyummaan dhugaan gonkumaa hiriyoota kutaa akka sodaachiftu, karaa namaa akka cuftu, durbootatti akka qooftu ykn telefaa keessatti akka gargaartu si hin gaafatu. Fagaachuun fi ga'eessa amanamaa beeksisuun lola malee miidhaa ittisa.",
-        simpleBody: "Hiriyoonni dhugaan gonkumaa nama kamuu akka tuffattu, darartu ykn buttu si hin gaafatan.",
-        keyTakeaway: "Qulqullina filadhuutii ga'eessota nageenyaa dafii beeksisi.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Namni tokko yoo hin ajajamne suuraa dhuunfaa kee akka tamsaasu yoo si sodaachise maal gochuu qabda?",
+    options: [
+      "Ragaa kuusi, ugguri, ga'oomsa amanamaatti himi, poolisiittis gabaasi",
+      "Akka dhaabuuf maallaqa ykn suuraa dabalataa ergi",
+      "Ragaa hunda haqiitii cal'isi",
     ],
-    activity: {
-      title: "Dhiibbaa Garee Miidhaa Qabu Diduu",
-      prompt: "Gareen dargaggoota gurguddoo barataa xiqqaa osoo sodaachisanii kutaalee gidduu akka cuftu si gaafatu. Maal gochuu qabda?",
-      choices: [
-        {
-          label: "Hirmaachuu didi, battalumatti iddoo sana gadhiisii deemi, barsiisaa ykn waardiyyaa dhihoo jiru beeksisi",
-          feedback: "Onnee qabeessaa fi naamusa qabeessa! Diduun fi gargaarsa ga'eessaa argachuun barataa miidhamaa eega.",
-        },
-        {
-          label: "Akka amanamummaa dhabdetti hin mul'anneef dhaabbadhuutii eegi",
-          feedback: "Eeguun shororkeessuu gargaara, balaa seeraa fi safuu miidhaa qabu keessas si galcha.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Yeroo Nama Miidhuuf Dhiibamtu",
-      steps: [
-        "Battalumatti deemi — gonkumaa shororkeessuu ykn butuuf akka eegduutti ykn gargaaraatti hin dhaabbatin.",
-        "Namni tokko balaa irra yoo jiraate battalumatti barsiisaa amanamaa, maatii ykn jaarsa nageenyaa/hawaasaa beeksisi.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Amanamummaan dhugaan gonkumaa akka tuffattu, darartu ykn nama miidhuuf akka gargaartu hin gaafatu. Cimsii didiitii gargaarsa ga'eessa amanamaa fidi.",
-    quiz: [
-      {
-        question: "Hiriyoonni nama tokko dararuuf ykn marsuuf akka gargaaru yoo gaafatan gurbaan dargaggoo maal gochuu qaba?",
-        options: [
-          "Hirmaachuu diduu, nageenyaan deemuu fi barsiisaa ykn ga'eessa amanamaa beeksisuu",
-          "Hiriyyummaa eeguuf al tokko gargaaruu",
-          "Gidduu osoo hin seenin waliin kolfuu",
-        ],
-        explanation: "Miidhaa gargaaruu diduun fi ga'eessa amanamaa beeksisuun nageenya eega.",
-      },
-    ],
-  },
-  "teen-media-1": {
-    moduleTitle: "Kutaa Bal'ate: Poornoograafii fi Miidiyaan Mana Barumsaa",
-    moduleTag: "Balaa Miidiyaa fi Dijitaalaa",
-    settingTag: "Bilbila Mana Barumsaa fi Suuqota",
-    title: "1. Dargaggoonni Itoophiyaa akkamitti argu (Bluetooth, Telegram, Mana Viidiyoo)",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Sodaachisaaf gonkumaa hin jilbeeffatin. Ragaa kuusi, ugguri, gabaasi.",
+  }),
+
+  "teen-16": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 4: Jireenya dijitaalaa",
+    moduleTag: "Moojuulii 4",
+    title: "Qooduu fi iccitii",
     shortDescription:
-      "Yoo argite dogoggora kee miti; cufi, hin dabarsin, ga'eessa amanamaa himi.",
-    learningObjectives: [
-      "Faayiloonni saal-qunnamtii hin barbaadamne akkamitti Bluetooth, memory card, Telegram, TikTok fi mana viidiyoo naannootiin akka tamsa'an hubachuu.",
-      "Hawwiin gara qaanii ykn balaa osoo hin jijjiiramin daangaa tasgabbaa'aa kaa'uu.",
+      "Maal hin maxxansin, sirreeffamoota iccitii, fi gadi buusuu (takedown).",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Daawit sirreeffamoota miidiyaa hawaasaa isaa sakatta'a: piroofaayilii isaa gara dhuunfaatti jijjiira, mallattoo iddoo (location) naannoo mana barumsaa cufa, namni tokko hayyama malee suuraa isaa yoo maxxanse akkamitti akka gadi buusisu (takedown) barata.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Suuraa fi odeeffannoo dhuunfaa kee kan to'atu si'i; waltajjiileen fi seera raawwachiistonni qabiyyee miidhaa gadi buusuu (takedown) ni deeggaru.",
+    actionSteps: [
+      "Akkaawuntii dhuunfaa godhii qabadhu; yuuniformii mana barumsaa ykn iddoo manaa maxxansuu irraa of qusadhu.",
+      "Namni kamiyyuu heyyama malee suuraa kee yoo qoode meeshaa gabaasa/gadi buusuu waltajjii fayyadami.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: Barumsa booda buufata taaksii biratti",
-        body: "Yeroo boqonnaa, hiriyoonni kutaa memory card irratti muuziqaa wal-jijjiiru, chaanaalota Telegram hin to'atamnes ni banu; barumsa booda ilmaan dhiiraa gurguddoon Daawitiin gara mana viidiyoo dukkanaa'aa mooraa biraa jiruutti waamu. Daawit akka hin mijanne hubatee gowwaa osoo hin fakkaatin karaa salphaa ittiin bahu barbaada.",
-        simpleBody: "Barattoonni al tokko tokko viidiyoowwan saal-qunnamtii memory card, Bluetooth, Telegram ykn mana viidiyoo dhihoo jiruun argu.",
-        keyTakeaway: "Iskiriinii ykn mana viidiyoo hin mijanne dhiisanii bahuun of-kabajuu qaroo dha.",
-      },
-      {
-        title: "2. Baradhu: Miidiyaan saal-qunnamtii maaliif walitti dhufeenya dhugaa jallisa",
-        body: "Poornoograafiin daldalaa tapha qopheeffame malee hayyama dhugaa, kabaja ykn kunuunsa fayyaa qabu miti. Viidiyoo hin barbaadamne tasa arguun 'badaa' ykn kan cabe si hin taasisu; dabarsuus ta'e ilaaluu itti fufuu hin qabdu.",
-        simpleBody: "Qabiyyee hin barbaadamne arguun badaa si hin taasisu — cufuu fi tasgabbiidhaan irra darbuu dandeessa.",
-        keyTakeaway: "Hawwiin idilee dha, garuu miidiyaan fayyaa hin qabne kabaja hin barsiisu.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question: "Amalli kamtu iccitii dijitaalaa kee hundarra gaarii eega?",
+    options: [
+      "Sirreeffamoota akkaawuntii dhuunfaa fayyadamuu fi iddoo manaa/mana barumsaa ykn suuraa dhuunfaa qooduu dhiisuu",
+      "Hordoftoota hin beekamne hunda simachuu",
+      "Jecha iccitii (password) kee hiriyootaaf qooduu",
     ],
-    activity: {
-      title: "Faayiloota Qoodaman Nageenyaan Qabachuu",
-      prompt: "Namni tokko garee Telegram kutaa keessatti viidiyoo saal-qunnamtii erga ykn barumsa booda SD card guutame dhiheessa. Tarkaanfiin fayyaa qabu maali?",
-      choices: [
-        {
-          label: "Faayilicha haquu/callisuu, qindaa'ina dhuunfaa afeerraa garee sirreessuu fi osoo hin dabarsin irraa fagaachuu",
-          feedback: "Filannoo gaarii. Gonkumaa dabarsuu dhiisuun hiriyoota nageenyaan eega, dhuunfaa kees ni tiksa.",
-        },
-        {
-          label: "Maal akka ta'e gaafachuuf qofa hiriyoota sadiif dabarsuu",
-          feedback: "Dabarsuun miidhaa tamsaasa, daa'imman umuriin hin geenyees qabiyyee miidhaa qabu ykn seeraan alaaf saaxiluu danda'a.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Qulqullina Dijitaalaa Qabatamaa",
-      steps: [
-        "Telegram/WhatsApp keessatti ofumaan buusuu (auto-download) cufi, bakka ummataattis Bluetooth dhoksi.",
-        "Qabiyyee jeequuf saaxilamteetta ykn mana interneetii/viidiyoo keessatti dhiibamteetta yoo ta'e, tasgabbiidhaan bahiitii ga'eessa amanamaa ykn narsii mana barumsaa wajjin haasa'i.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Buufata ofumaan Bluetooth/Telegram cufi, mana viidiyoo balaa qabu dhiisi, yaadadhu: yeroo irraa fagaattu waan hin barbaadamne arguun gonkumaa qaanii hin fidu.",
-    quiz: [
-      {
-        question: "Bilbila hiriyaa ykn miidiyaa hawaasaa irratti tasa poornoograafii yoo argite dhugaan maali?",
-        options: [
-          "Ati nama badaa miti — tasgabbiidhaan cufuu, dabarsuu diduu fi yoo jeeqamte ga'eessa amanamaatti himuu dandeessa",
-          "Hiriyoonni akka guddatte akka yaadan ilaaluu itti fufuu qabda",
-          "Hiriyoota kutaatiif dabarsuu qabda",
-        ],
-        explanation: "Qaanii ykn dabarsuu malee tasgabbiidhaan irraa fagaachuun nama hunda eega.",
-      },
-    ],
-  },
-  "teen-media-2": {
-    moduleTitle: "Kutaa Bal'ate: Poornoograafii fi Miidiyaan Mana Barumsaa",
-    moduleTag: "Gowwoomsuu & Kiyoowwan",
-    settingTag: "Interneetii fi Kaafeewwan",
-    title: "4. Mallattoowwan gowwoomsuu fi hojii/carraa barnootaa sobaa",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Sirreeffamoonni iccitii cimaa fi of-eeggannoon qooduun balaa toora interneetii hir'isa.",
+  }),
+
+  "teen-17": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 5: Haqa argachuu fi deeggarsa",
+    moduleTag: "Moojuulii 5",
+    title: "Akkamitti gabaasuu",
     shortDescription:
-      "Kennaa bilisaa, icciitii fi dhiibbaa — hin kaffalin, ragaa olkaa'i, ga'eessa amanamaa himi.",
-    learningObjectives: [
-      "Tarkaanfilee gowwoomsuu (grooming) adda baasuu: faarsuu garmalee, kaardii bilbilaa/kennaa, icciitii fi adda baasuu.",
-      "Carraa barnootaa ykn hojii karaa mana barumsaa seera qabeessaan qofa mirkaneessuu.",
+      "Kutaa Poolisii Dubartootaa fi Daa'immanii, buufata fayyaa, fi qorannoon fayyaa fi ragaan maaliif barbaachisaa ta'e.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Ogeessi fayyaa Giddugala Tajaajila Tokkoo Yaadannoo Gaandii keessatti hojjetu, sa'aatii 72 keessatti hospitaala deemuu qoricha hatattamaa (PEP/EC), deeggarsa miiraa fi waraqaa ragaa fayyaa seeraa poolisii fi mana murtiif ta'u akka kennu ibsa.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Giddugaloonni Tajaajila Tokkoo hospitaala mootummaa fi Kutaaleen Eegumsa Dubartootaa fi Daa'immanii Poolisii kunuunsa iccitii fi galmee seeraa ni kennu.",
+    actionSteps: [
+      "Hanga danda'ametti dafii (filannoon sa'aatii 72 keessatti) Giddugala Tajaajila Tokkootti yaalii fayyaa argadhu.",
+      "911 (Poolisii), 936 (Bilbila Gargaarsa Daa'immanii) ykn 7711 (Gargaarsa Seeraa EWLA) bilbili.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: 'Gorsaa carraa barnootaa' TikTok irraa",
-        body: "Akaawuntiin 'carraa barnootaa dargaggoota Finfinnee fi naannoo' deeggaruu himatu Meqdasif daataa bilisaa dhiheessee 'ga'umsa mirkaneessuuf' suuraa dhuunfaa akka ergituu fi haasaa isaanii maatii ishee irraa akka dhoksitu gaafata.",
-        simpleBody: "Namni hin beekamne suuraa dhuunfaa fi icciitii gaafachaa daataa mobaayilaa fi carraa barnootaa dhiheessa.",
-        keyTakeaway: "Carraan barnootaa dhugaa GONKUMAA suuraa dhuunfaa ykn icciitii hin gaafatu.",
-      },
-      {
-        title: "2. Baradhu: Gowwoomsuun (Grooming) akkamitti hojjeta",
-        body: "Ga'eessonni ykn namoonni gurguddoon dargaggoota gowwoomsan yeroo baay'ee kennaa xixiqqoo (kaardii bilbilaa, ciree, geejjiba) kennu, garmalee deeggaraa fakkaatu, suuta suutaan gaaffii dhuunfaa/qaamaa gaafatu, 'Maatii keetti hin himin — si hin hubatan' jedhaniis dirqisiisu.",
-        simpleBody: "Gowwoomsuun kennaa, xiyyeeffannoo sobaa, daangaa qoruu fi icciitii cimaa walitti maka.",
-        keyTakeaway: "Icciitii + kennaa + gaaffiin suuraa dhuunfaa yeroo hunda mallattoo diimaa guddaa dha.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Dafanii buufata fayyaa ykn Giddugala Tajaajila Tokkoo deemuun maaliif baay'ee barbaachisaa dha?",
+    options: [
+      "Yaalii fayyaa hatattamaa kenna, haqaafis ragaa seeraa eega",
+      "Barbaachisummaa nageenyaa bakka bu'a",
+      "Maallaqa yoo fidde qofa deemuu dandeessa",
     ],
-    activity: {
-      title: "Carraa Sobaa Adda Baasuu",
-      prompt: "Hojjechiisaan interneetii tokko yoo halkan turtee haasofte fi barsiisota irraa iccitiin qabde carraa barnootaa addunyaa ykn hojii moodeelii kaffaltii olaanaa waadaa gala. Maal ta'aa jira?",
-      choices: [
-        {
-          label: "Kiyoo gowwoomsuu/gowwoomsaa beekamaa — battalumatti cufi, carraawwan maatii ykn daayireektara mana barumsaa wajjin mirkaneessi",
-          feedback: "Eeyyee! Carraan dhugaan hirmaannaa maatii fi barsiisaa ni simata.",
-        },
-        {
-          label: "Af-gaaffii dhuunfaa idilee",
-          feedback: "Hojiin dhugaa fi carraan barnootaa dargaggootaa iftoomina maatii/guddistuu fi ragaalee seera qabeessaa barbaadu.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Yeroo Namni Tokko Interneetii Irratti Daangaa Kee Qoru",
-      steps: [
-        "Battalumatti deebii kennuu dhaabiitii suuraa fuulduraatti osoo hin dabarsin sodaachisa/odeeffannoo akaawuntii iskirinshoot godhi.",
-        "Akka si eeganiif barsiisaa amanamaa, maatii ykn gorsaa mana barumsaatti agarsiisi.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Kennaan, daataan mobaayilaa fi carraan barnootaa sobaa icciitii wajjin hidhaman tooftaa gowwoomsuu ti. Carraan dhugaan ga'eessota amanamoo ni simata.",
-    quiz: [
-      {
-        question: "Mallattoon ergaan carraa barnootaa ykn hojii tokko balaa qabaachuu mirkaneessu isa kami?",
-        options: [
-          "Suuraa dhuunfaa, bilbila viidiyoo halkanii ykn haasaa maatii irraa dhoksuu gaafata",
-          "Gabatee beeksisa mana barumsaa kee seera qabeessaa irratti barsiisota tarreeffaman waliin maxxanfameera",
-          "Maatiin unka hayyamaa akka mallatteessan gaafata",
-        ],
-        explanation: "Icciitiin fi gaaffiin miidiyaa dhuunfaa mallattoolee diimaa gowwoomsuu ti.",
-      },
-    ],
-  },
-  "teen-media-3": {
-    moduleTitle: "Kutaa Bal'ate: Poornoograafii fi Miidiyaan Mana Barumsaa",
-    moduleTag: "Sextortion & Dhuunfaa",
-    settingTag: "Miidiyaa Hawaasaa fi Ergaa",
-    title: "5. Sekstingii, suuraawwan mana barumsaa fi seera",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Kunuunsi dafaa fayyaa eega; yoo gabaasuu filattes ragaa fayyaa kenna.",
+  }),
+
+  "teen-18": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 5: Haqa argachuu fi deeggarsa",
+    moduleTag: "Moojuulii 5",
+    title: "Mana murtii deemuu",
     shortDescription:
-      "Suuraawwan saalaa nama waggaa 18 gadii hin ergin, hin dabarsin, hin olkaa'in [abukaatiin mirkaneessuu qaba].",
-    learningObjectives: [
-      "Suuraa dhuunfaa nama kamiyyuu hayyama malee qooduun miidhaa cimaa akka fidu hubachuu.",
-      "Yeroo maallaqa/suuraan sodaachifamtu (sextortion) tarkaanfilee hatattamaa hordofuu.",
+      "Gargaarsa seeraa, ol'aantummaa, hawaasa dubartootaa, hojii dhuga-baatuun hojjetu, fi eenyummaa eegsisuu.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Dhuga-ba'uu dura dhuga-baatuun dargaggoo tokko abukaatoo gargaarsa seeraa EWLA wajjin wal-arga; abukaatichis mana murtii, abbaan alangaa akkamitti ragaa akka dhiyeessu fi dargaggoonni miidhaman akkamitti eegumsa iccitii gaafachuu akka danda'an ibsa.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Gargaarsi seeraa bilisaa (akka EWLA 7711) fi tarkaanfiiwwan eegumsa daa'immanii/miidhamtootaa miidhamtoonni nageenyaan mana murtii akka adeeman gargaaru.",
+    actionSteps: [
+      "Karaa EWLA (7711) ykn waajjiraalee haqaa naannoo gargaarsa seeraa bilisaa gaafadhu.",
+      "Dhuga-baatonni dargaggoon iccitii fi deeggarsa nama amanamaa irraa gaafachuu akka danda'an beeki.",
     ],
-    slides: [
-      {
-        title: "1. Seenaa: Sodaachisa dhiibbaa",
-        body: "Hiriyaa erga amanee booda, barataan tokko ergaa sodaachisaa argata: 'Hanga har'a galgalaatti qarshii 1,000 ykn suuraa dabalataa ergi, yookaan garee mana barumsaa kee hundaaf nan maxxansa.' Naasuun miidhamtoonni kophaa akka itti dhagahamu godha — garuu kaffaluun GONKUMAA sodaachisa hin dhaabu.",
-        simpleBody: "Sodaachistoonni maallaqa ykn suuraa dabalataa gaafatu, garuu kaffaluun gonkumaa isaan hin dhaabu.",
-        keyTakeaway: "Gonkumaa hin kaffalin, suuraa dabalataa hin ergin, battalumattis gargaarsa ga'eessa amanamaa argadhu.",
-      },
-      {
-        title: "2. Baradhu: Suuraa dhuunfaa warra kaanii qooduu diduu",
-        body: "Namni biraan suuraa dhuunfaa gara gareetti erge yoo ta'e illee, dabarsuun ykn itti kolfuun qaama miidhaa si taasisa. Haqi, oduuf gonkumaa iskirinshoot hin godhin, hiriyaa miidhames deeggari.",
-        simpleBody: "Gonkumaa suuraa dhuunfaa hiriyoota kutaa hin dabarsin — haqiitii miidhaa dhaabi.",
-        keyTakeaway: "Suuraa dhuunfaa namaa hayyama malee qooduun yeroo hunda dogoggora.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Miidhamtootaaf gorsa seeraa bilisaa fi deeggarsa mana murtii eenyutu kennuu danda'a?",
+    options: [
+      "Dhaabbilee gargaarsa seeraa akka EWLA (7711), abbootii alangaa fi waldaalee dubartootaa",
+      "Abukaatota dhuunfaa gatii guddaa qaban qofa",
+      "Mana murtii keessatti dargaggoota namni gargaaru hin jiru",
     ],
-    activity: {
-      title: "Karoora Deebii Sextortion",
-      prompt: "Dargaggeessi tokko akaawuntiin tokko yoo suuraa dabalataa hin ergine suuraa dhuunfaa baasuuf waan sodaachiseef naasuudhaan gara kee dhufa. Gorsi baay'ee gargaaru maali?",
-      choices: [
-        {
-          label: "Deebii kennuu dhaabi, maallaqa ykn suuraa dabalataa hin ergin, ragaa nageenyaan olkaa'ii battalumatti ga'eessa amanamaa fidi",
-          feedback: "Deebii sirrii dha. Quunnamtii dhaabuu fi ga'eessota amanamoo hirmaachisuun qabannaa sodaachisaa cabsa.",
-        },
-        {
-          label: "Isa jalqabaa akka haqan waadaa akka galaniif suuraa tokko dabalataa erguu",
-          feedback: "Sodaachistoonni yeroo baay'ee suuraa hin haqan; dabalata erguun humna dabalataa qofa isaanif kenna.",
-        },
-      ],
-    },
-    safeActionCard: {
-      title: "Tarkaanfilee Gochaa Sextortion",
-      steps: [
-        "Deebii hundumaa dhaabi — maallaqa, kaardii mobaayilaa ykn suuraa dabalataa hin ergin.",
-        "Iskirinshootii sodaachisaa nageenyaan olkaa'ii battalumatti maatii, gorsaa mana barumsaa ykn ga'eessa amanamaa wajjin haasa'i.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Namni kamuu suuraa dhuunfaa kee qooduuf yoo sodaachise, deebii dhaabi, gonkumaa hin kaffalin ykn suuraa dabalataa hin ergin, ragaa nageenyaan olkaa'ii battalumatti ga'eessa amanamaatti himi.",
-    quiz: [
-      {
-        question: "Maallaqa yoo hin kaffalle suuraa dhuunfaa kee qooduuf namni tokko yoo sodaachise maal gochuu qabda?",
-        options: [
-          "Deebii dhaabuu, kaffaluu ykn suuraa dabalataa erguu dhiisuu, ragaa nageenyaan olkaa'uu fi ga'eessa amanamaatti himuu",
-          "Callisaan kaffaluu",
-          "Mana barumsaa keessaa nama hunda irraa bara baraan dhokachuu",
-        ],
-        explanation: "Gonkumaa sodaachisaaf hin bitamin; battalumatti gargaarsa ga'eessa amanamaa barbaadi.",
-      },
-    ],
-  },
-  "teen-media-4": {
-    moduleTitle: "Kutaa Bal'ate: Poornoograafii fi Miidiyaan Mana Barumsaa",
-    moduleTag: "Khuraafaata Hayyamaa & Gargaarsa",
-    settingTag: "Fayyaa fi Gorsa",
-    title: "7. Amantaa sobaa diiguu fi ga'eessa amanamaa wajjin haasa'uu",
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Gargaarsi seeraa bilisaa fi tajaajilli deeggarsa miidhamtootaa mirga kee eeguuf jiru.",
+  }),
+
+  "teen-19": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 5: Haqa argachuu fi deeggarsa",
+    moduleTag: "Moojuulii 5",
+    title: "Hiriyaa deeggaruu",
     shortDescription:
-      "Amantaa sobaa kabajaa fi walii galteedhaan bakka buusuu fi gorsaa ykn ogeessa fayyaa wajjin dubbachuu.",
-    learningObjectives: [
-      "Khuraafaata miidhaa qabu kan poornoograafiin babal'isu (fkn. 'lakki jechuun cimsitee yaali jechuu dha') fashaleessuu.",
-      "Qaanii malee barsiisaa amanamaa, maatii ykn hojjetaa fayyaa wajjin tasgabbiidhaan haasa'uu shaakaluu.",
+      "Dhaggeeffadhu, amani, seenaa hin tamsaasin, gargaarsa akka argatu gargaari.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Saaraan waa'ee miidhaa tokkoo hiriyaa ishee baay'ee jaallattu Beetiitti yeroo himtu, Beetiin tasgabbiidhaan dhaggeeffatti, «Sin amana, dogoggora kees miti» jetti, odeeffannoo hamii irraa iccitiin eegdi, gorsaa biras waliin deemuu dhiyeessiti.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Deeggarsi miidhamaa giddugaleessa godhate amanuu, iccitii eeguu fi miidhamaan tarkaanfii itti aanu akka filatu hayyamuu dha.",
+    actionSteps: [
+      "«Sin amana. Dogoggora kee miti» jedhi.",
+      "Oduu hin tamsaasin; ga'oomsa amanamaa ykn bilbila gargaarsaa wajjin wal-qunnamsiisuuf gargaari.",
     ],
-    slides: [
-      {
-        title: "1. Baradhu: Hayyama dhugaa vs. asoosama miidiyaa",
-        body: "Viidiyoowwan saal-qunnamtii yeroo baay'ee dhiibbaa, daangaa cabsamee fi hokkara hayyama dhugaa malee agarsiisu. Walitti dhufeenya namaa dhugaa keessatti garuu, 'Lakki', shakkiin ykn mijachuu dhabuun YEROO HUNDA battalumatti dhaabuu jechuu dha.",
-        simpleBody: "Asoosamni miidiyaa hayyama tuffata; jireenya dhugaa keessatti 'Lakki' ykn mijachuu dhabuun yeroo hunda dhaabuu jechuu dha.",
-        keyTakeaway: "Kabajni, gara-laafumni fi hayyamni fedhiidhaan kennamu walitti dhufeenya fayyaa qabu ibsu.",
-      },
-      {
-        title: "2. Qoradhu: Qaanii malee ga'eessa amanamaatti dubbachuu",
-        body: "Gaaffii fayyaa qabaattus, qabiyyee nama burjaajessu argitus ykn waa'ee dhiibbaa interneetii yaaddoftus, hojjetaan fayyaa mana barumsaa amanamaan, narsiin, barsiisaan ykn maatiin achi kan jiran tasgabbiidhaan deebii kennuuf malee si qaanessuuf miti.",
-        simpleBody: "Barsiisonni amanamoon, maatiin fi hojjettoonni fayyaa kilinikaa osoo si hin qaanessin gaaffiiwwan deebisu.",
-        keyTakeaway: "Gaaffii dhugaa gaafachuun nageenyaa fi beekumsa kee eega.",
-      },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Yeroo hiriyaan tokko miidhaa ibsitu deebiin jalqabaa hundarra gaarii maali?",
+    options: [
+      "Tasgabbiidhaan dhaggeeffadhu, amani, iccitii eegi, deeggarsa akka argattu gargaari",
+      "Daree guutuutti himi",
+      "Maaliif akka hin lolle gaafadhu",
     ],
-    activity: {
-      title: "Banaa Gargaarsa Gaafachuu Shaakaluu",
-      prompt: "Muuxannoo interneetii hin mijanne irratti yoo gargaarsa barbaadde narsii mana barumsaa ykn barsiisaa amanamaatti himuu dandeessu hima salphaa tokko barreessi.",
-      reflectionPrompt: "Fakkeenya: 'Barsiisaa, waa'ee waan Telegram irratti nama burjaajessu tokkoo iccitiin gargaarsa gaafachuu nan danda'aa?'",
-    },
-    safeActionCard: {
-      title: "Gargaarsa Iccitii",
-      steps: [
-        "Yeroo odeeffannoo fayyaa ykn nageenyaa sirrii barbaaddu narsii mana barumsaa, hojjetaa kilinikaa dargaggootaaf mijatu ykn gorsaa tasgabbiidhaan gaafadhu.",
-        "Oduuwwan miidiyaa hawaasaa hin mirkanoofne waa'ee hayyamaa ykn fayyaa irraa fagaadhu.",
-      ],
-      helpGuidance:
-        "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    },
-    verificationNote:
-      "Wixinee — Mirkaneessa Seeraa Eegaa Jira: Waajjiraaleen gabaasaa naannoo, bilbiloonni gargaarsaa fi qajeelfamoonni naannoo hojiirra ooluun dura mirkanaa'uu qabu.",
-    transcript:
-      "Kora: Walitti dhufeenyi fayyaa qabu kabaja irratti hundaa'a malee khuraafaata miidiyaa irratti miti. Barsiisaa, maatii ykn hojjetaa fayyaa bira gahuun bilchina dhugaa fudhata.",
-    quiz: [
-      {
-        question: "Yoo miidiyaan ykn dhiibbaan interneetii si burjaajesse ykn si yaaddesse namni nageenya qabu wajjin haasoftu eenyu?",
-        options: [
-          "Barsiisaa amanamaa, maatii, gorsaa mana barumsaa ykn hojjetaa fayyaa kilinikaa",
-          "Nama hin beekamne Telegram irraa",
-          "Eenyuttis — qaanii irraa kan ka'e dhoksi",
-        ],
-        explanation: "Ga'eessonni amanamoon fi hojjettoonni fayyaa ogummaa qaban deeggarsa sirrii fi kabaja qabu kennu.",
-      },
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Komii malee dhaggeeffachuun fi iccitii eeguun miidhamtoonni gargaarsa akka barbaadan gargaara.",
+  }),
+
+  "teen-20": buildTranslatedOverlay({
+    moduleTitle: "Moojuulii 5: Haqa argachuu fi deeggarsa",
+    moduleTag: "Moojuulii 5",
+    title: "Geeddaruu fidaa ta'i",
+    shortDescription: "Kilaboota mana barumsaa, garee hiriyyootaa fi sagalee hawaasaa.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Barattoonni Maqalee keessatti kilabii mana barumsaa «Kabajaa fi Nageenya» jedhu jalqabu. Poostaroota heyyamaa qopheessu, lakkoofsota bilbila gargaarsaa afaan naannootiin qoodu, jaarsolii fi warraas barnoota durbootaa akka deeggaran affeeru.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Hoggansi dargaggootaa kilaboota mana barumsaa fi garee hiriyyootaa keessatti hawaasa nageenya qabuu fi miidhaa irraa bilisa ta'e ijaara.",
+    actionSteps: [
+      "Kilabii nageenya mana barumsaa ykn humneessuu durbootaa/ilmaan dhiiraatti makami ykn jalqabi.",
+      "Lakkoofsota bilbila gargaarsaa mirkanaa'an (911, 936, 7711, 8335) hiriyootaaf qoodi.",
     ],
-  },
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Dargaggoonni mana barumsaa fi naannoo isaanii keessatti MKH ittisuuf akkamitti gargaaruu danda'u?",
+    options: [
+      "Kilaboota mana barumsaatti makamuun, kabaja agarsiisuun, hiriyoota deeggaruun fi madda gargaarsaa qooduun",
+      "Ukkaamsuu naannoo isaanii tuffachuun",
+      "Miidhamtoota komachuun",
+    ],
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Hoggansi hiriyyootaa fi hubannoo waliinii jijjiirama hawaasaa itti fufaa fida.",
+  }),
+
+  "teen-extra-1": buildTranslatedOverlay({
+    moduleTitle:
+      "Moojuulii dabalataa: Suuraa saalaa (Pornography), miidiyaa fi nageenya kee",
+    moduleTag: "Moojuulii dabalataa",
+    title: "Maali, maaliif jireenya dhugaa hin taane",
+    shortDescription:
+      "Qabiyyee dhiyeessiin sirreeffame, qaamni dhugaa hin taane, heyyamni dhugaa hin jiru.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Qajeelfamni tasgabbaa'aa fi ifaan kun suuraan saalaa (pornography) miidiyaa taphatame, barreeffame fi gulaalame ta'uu isaa ibsa—walitti dhufeenya dhugaa, qaama dhugaa ykn heyyama waliinii dhugaa hin agarsiisu.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Yaada Ijoo: Suuraan saalaa agarsiisa daldalaa ti malee walitti dhufeenya dhihoo namaa ykn kabaja dhugaaf fakkeenya miti.",
+    actionSteps: [
+      "Miidiyaan daldalaa qophaa'ee fi gulaalame ta'uu isaa yaadadhu.",
+      "Waa'ee walitti dhufeenya fayyaa qabuu barsiisota amanamoo fi madda fayyaa irraa baradhu.",
+    ],
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Suuraan saalaa maaliif waa'ee walitti dhufeenyaa fakkii sobaa kenna?",
+    options: [
+      "Heyyama dhugaa ykn kabaja waliinii malee taphatamee fi gulaalamee waan qophaa'uuf",
+      "Waa'ee jaalala dhugaa dookimantarii waan ta'eef",
+      "Jireenya dhugaa keessatti namni hundi akkasitti waan hojjetuuf",
+    ],
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Miidiyaan ilaalamuu dhaaf qophaa'a malee walitti dhufeenya fayyaa qabuu fi heyyama irratti hundaa'e hin calaqqisiisu.",
+  }),
+
+  "teen-extra-2": buildTranslatedOverlay({
+    moduleTitle:
+      "Moojuulii dabalataa: Suuraa saalaa (Pornography), miidiyaa fi nageenya kee",
+    moduleTag: "Moojuulii dabalataa",
+    title: "Yaada fi walitti dhufeenya irratti dhiibbaa",
+    shortDescription:
+      "Yaada fayyaa hin qabne waa'ee heyyamaa, bifa qaamaa fi abdii. Walitti dhiyeenyi dhugaa kabaja, heyyama fi wal-hubannoo irratti hundaa'a.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Qabiyyee saalaa irra deddeebi'anii ilaaluun waa'ee qaamaa abdii dhugaa hin taane uumuu, hiriyoota dhiibuu fi heyyama burjaajessuu danda'a. Walitti dhiyeenyi dhugaa kabaja, heyyama ifaa fi wal-hubannoo dhugaa irratti ijaarama.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Yaada Ijoo: Walitti dhufeenyi fayyaa qabu kabaja, wal-quunnamtii fi heyyama irratti hirkata—gonkumaa dhiibbaa irratti miti.",
+    actionSteps: [
+      "Miidiyaan bifa qaamaa fi abdii akkamitti akka jal'isu hubadhu.",
+      "Hiriyummaa fi walitti dhufeenya keessatti wal-quunnamtii banaa fi kabaja waliiniif gatii kenni.",
+    ],
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question: "Walitti dhiyeenyi dhugaa maal irratti hundaa'a?",
+    options: [
+      "Kabaja, heyyama bilisaa fi wal-quunnamtii dhugaa",
+      "Viidiyoo saalaa keessaa fakkii garagalchuu",
+      "Fudhatama argachuuf nama dhiibuu",
+    ],
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Kabajni, heyyamni fi wal-quunnamtiin bu'uura walitti dhufeenya fayyaa qabuu ti.",
+  }),
+
+  "teen-extra-3": buildTranslatedOverlay({
+    moduleTitle:
+      "Moojuulii dabalataa: Suuraa saalaa (Pornography), miidiyaa fi nageenya kee",
+    moduleTag: "Moojuulii dabalataa",
+    title: "Yoo tasa argite",
+    shortDescription:
+      "Dogoggora kee miti. Cufi, hin qoodin, ga'oomsa amanamaa tokkotti himi, sodaa malee gaaffii gaafadhu.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Yeroo tokko tokko pop-up ykn liinkiin garee haasaa keessatti tasa qabiyyee saalaa bana. Waan dogoggoraa hin hojjenne. Yeruma san cufi, hin dabarsin, yoo burjaajofte ykn aarte ga'oomsa amanamaa wajjin haasa'i.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Yaada Ijoo: Tasa arguun gonkumaa dogoggora kee miti—cufi, hin qoodin, ga'oomsa amanamaa gaafadhu.",
+    actionSteps: [
+      "Fuula sana cufi ykn yeruma san haasaa sana keessaa bahi.",
+      "Gonkumaa hin dabarsin; warra, barsiisaa ykn gorsaa amanamaa wajjin haasa'i.",
+    ],
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Yoo qabiyyeen saalaa tasa iskiriinii kee irratti mul'ate maal gochuu qabda?",
+    options: [
+      "Yeruma san cufi, hin qoodin, sodaa malee ga'oomsa amanamaa wajjin haasa'i",
+      "Hiriyootaaf dabarsi",
+      "Namni siif ergullee qaana'ii dhoksi",
+    ],
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Cufuu fi ga'oomsa amanamaa wajjin haasa'uun nageenyaa fi hubannoo kee eega.",
+  }),
+
+  "teen-extra-4": buildTranslatedOverlay({
+    moduleTitle:
+      "Moojuulii dabalataa: Suuraa saalaa (Pornography), miidiyaa fi nageenya kee",
+    moduleTag: "Moojuulii dabalataa",
+    title: "Yoo namni sitti agarsiise ykn si dhiibe",
+    shortDescription:
+      "Kun gowwoomsuu (grooming) ykn miidhaa ta'uu danda'a. «Lakki» jedhi, bahi, nama tokkotti himi.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Dargaggoon guddaan ykn ga'oomsi tokko akka sitti hin tolle gochuuf ykn daangaa kee qoruuf viidiyoo saalaa yoo sitti agarsiise, sun mallattoo akeekkachiisaa gowwoomsuu (grooming) ykn miidhaa ti. Lakki jedhi, yeruma san bahi, ga'oomsa amanamaatti himi.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Daa'immanii fi dargaggoota qabiyyee saalaatiif saaxiluun ykn dhiibuun seera eegumsa daa'immanii jalatti gowwoomsuu (grooming) fi miidhaa dha.",
+    actionSteps: [
+      "Jabeenyaan lakki jedhiitii gara iddoo ummataa ykn maatii nageenya qabuutti siqi.",
+      "Yeruma san ga'oomsa amanamaatti, barsiisaatti himi ykn 936 bilbili.",
+    ],
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Namni tokko viidiyoo saalaa sitti agarsiisee yoo si dhiibe, sun mallattoo maaliiti?",
+    options: [
+      "Gowwoomsuu (grooming) ykn miidhaa ta'uu mala—lakki jedhi, bahi, ga'oomsa amanamaatti himi",
+      "Hiriyummaa idilee",
+      "Waan iccitii gochuu qabdu",
+    ],
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Daangaa laaffisuuf miidiyaa saalaa fayyadamuun tooftaa gowwoomsuu ti; ga'oomsa nageenya qabutti himi.",
+  }),
+
+  "teen-extra-5": buildTranslatedOverlay({
+    moduleTitle:
+      "Moojuulii dabalataa: Suuraa saalaa (Pornography), miidiyaa fi nageenya kee",
+    moduleTag: "Moojuulii dabalataa",
+    title: "Suuraa, ergaa saalaa (sexting) fi seera",
+    shortDescription:
+      "Suuraan saalaa nama umuriin isaa waggaa 18 gadi ta'e kan qabu akka qabiyyee miidhaa saalaa daa'immanii ilaalama. Hin ergin, hin darbin, hin qabaatin. Abukaatoon keewwattoota Labsii Yakka Kompiyuutaraa fi Seera Yakkaa sirriitti mirkaneessuu qaba.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Namni tokko «akka na amantu mirkaneessuuf» suuraa dhuunfaa yoo gaafatellee, suuraa saalaa nama waggaa 18 gadii qooduun ykn dabarsuun seera jalatti akka qabiyyee miidhaa saalaa daa'immaniitti ilaalama. Gonkumaa hin kaasin, hin ergin, hin dabarsin.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Labsiin Yakka Kompiyuutaraa fi Seerri Yakkaa suuraa saalaa daa'immanii (<18) oomishuu, qabaachuu ykn qooduu ni dhorku.",
+    actionSteps: [
+      "Suuraa dhuunfaa ykn saalaa kan kee ykn hiriyootaa gonkumaa hin ergin, hin dabarsin.",
+      "Suuraa hin gaafatamne gargaarsa ga'oomsa amanamaatiin haqi/gabaasi.",
+    ],
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Dargaggoonni suuraa saalaa nama waggaa 18 gadii maaliif gonkumaa erguu, dabarsuu ykn qabaachuu hin qabne?",
+    options: [
+      "Seera eegumsa daa'immanii fi yakka saayibarii jalatti seeraan ala waan ta'eef, dargaggootas balaaf saaxila",
+      "Haasaa dhuunfaa keessatti yoo ergame miidhaa hin qabu",
+      "Seerri iccitii ga'oomsaa qofa eega",
+    ],
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Suuraan saalaa daa'immanii seeraan akka qabiyyee miidhaa saalaa daa'immaniitti ilaalama.",
+  }),
+
+  "teen-extra-6": buildTranslatedOverlay({
+    moduleTitle:
+      "Moojuulii dabalataa: Suuraa saalaa (Pornography), miidiyaa fi nageenya kee",
+    moduleTag: "Moojuulii dabalataa",
+    title: "Sodaachisuu saalaa (Sextortion)",
+    shortDescription:
+      "Hin kaffalin, hin ajajamin. Ragaa kuusi, ugguri, ga'oomsa amanamaa tokkotti himi, kutaa yakka saayibarii poolisiitti gabaasi. Seera cabsaa jiru sodaachisaadha.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Gowwoomsitoonni toora interneetii yeroo baay'ee akka hiriyaa fakkaatanii suuraa gaafatu, sana booda maallaqa ykn suuraa dabalataa gaafatu. Hin kaffalin, hin ajajamin—seera cabsaa kan jiru isa sodaachisu dha. Iskirinshootii kuusi, ugguri, gabaasi.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Seeraa: Sodaachisuun saalaa (sextortion) fi doorsisni yakka cimaa dha. Seera cabsaa kan jiru sodaachisaa dha malee miidhamaa miti.",
+    actionSteps: [
+      "Wal-quunnamtii hunda dhaabi, gonkumaa maallaqa hin kaffalin ykn suuraa dabalataa hin ergin.",
+      "Ragaa kuusi, ga'oomsa amanamaatti himi, kutaa yakka saayibarii poolisiitti (911) gabaasi.",
+    ],
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Akkaawuntiin toora interneetii tokko suuraadhaan yoo si sodaachise eenyutu seera cabsaa jira?",
+    options: [
+      "Sodaachisaa—ragaa kuusi, ugguri, ga'oomsa amanamaa wajjin gabaasi",
+      "Si'i, kanaaf cal'istee kaffaluu qabda",
+      "Eenyullee miti, haasaan toora interneetii seera hin qabu",
+    ],
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Sodaachisuun fi sextortion yakka dha; poolisiin fi ga'oomsi amanamoon dhaabuuf gargaaruu danda'u.",
+  }),
+
+  "teen-extra-7": buildTranslatedOverlay({
+    moduleTitle:
+      "Moojuulii dabalataa: Suuraa saalaa (Pornography), miidiyaa fi nageenya kee",
+    moduleTag: "Moojuulii dabalataa",
+    title: "Suuraa saalaa fi miidhaa",
+    shortDescription:
+      "Miidhaan akka waan idilee ykn bareedaatti yoo agarsiifame, walitti dhufeenya dhugaaf fakkeenya miti.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Viidiyoowwan saalaa baay'een aarii, salphisuun ykn humna akka waan idileetti agarsiisu. Jireenya dhugaa keessatti miidhaan fi tuffiin miidhaa qaba, seeraan alas. Kunuunsi dhugaa gonkumaa nama hin miidhu, hin xureessus.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Yaada Ijoo: Miidhaan ykn dirqisiisuun walitti dhufeenya dhugaa keessatti gonkumaa idilee, jaalala ykn fudhatama hin qabu.",
+    actionSteps: [
+      "Miidiyaa miidhaa ykn tuffii akka waan idileetti ilaalu tuffadhu.",
+      "Hiriyoonni nama miidhuu ykn dirqisiisuu irratti yoo qoosan dubbadhu.",
+    ],
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Viidiyoon tokko miidhaa ykn humna akka waan idileetti yoo agarsiise maal yaadachuu qabda?",
+    options: [
+      "Soba fi miidhaa qaba—walitti dhufeenyi dhugaa nageenyaa fi kabaja irratti hundaa'a",
+      "Ga'oomsi idileen akkasitti wal-keessummeessa",
+      "Lamaanuu yoo gurguddaa ta'an rakkoo hin qabu",
+    ],
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Miidhaan gonkumaa walitti dhufeenya fayyaa qabu ykn seera qabeessaaf fakkeenya miti.",
+  }),
+
+  "teen-extra-8": buildTranslatedOverlay({
+    moduleTitle:
+      "Moojuulii dabalataa: Suuraa saalaa (Pornography), miidiyaa fi nageenya kee",
+    moduleTag: "Moojuulii dabalataa",
+    title: "Amala fi gargaarsa argachuu",
+    shortDescription:
+      "Mallattoowwan rakkoo ta'aa jiraachuu fi tarkaanfiiwwan hojiirra oolan. Gorsaan ykn doktarri adaba malee gargaaruu danda'a.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Namni tokko qabiyyee saalaa ilaaluu keessatti qabamuu yoo itti dhaga'ame—hirriba dhabuu, bilbila dhoksuu ykn dhiphina dhaga'uu—isaan hamaa ykn cabaa miti. Tarkaanfiiwwan hojiirra oolan kan akka halkan meeshaa malee rafuu fi gorsaa ykn doktara wajjin haasa'uu adaba malee gargaaru.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Deeggarsaa: Gorsitoonni, doktaroonnii fi bilbilli gargaarsaa 8335 qaanii ykn adaba malee deeggarsa iccitii ni kennu.",
+    actionSteps: [
+      "Halkan bilbila kutaa ciisichaa keessaa baasii, filtaroota qabiyyee fayyadami.",
+      "Gorsaa mana barumsaa, doktara ykn Bilbila Fayyaa Sammuu 8335 quunnami.",
+    ],
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Amala hin barbaadamneef gorsaa ykn doktara irraa gargaarsa yoo gaafatte maaltu ta'a?",
+    options: [
+      "Adaba malee deeggarsa hojiirra ooluu fi iccitii kennuu danda'u",
+      "Mana barumsaa irraa ari'amta",
+      "Amala toora interneetii irratti namni gargaaruu danda'u hin jiru",
+    ],
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Gorsitoonnii fi doktaroonni kabajaa fi iccitiidhaan fayyaa kee deeggaru.",
+  }),
+
+  "teen-extra-9": buildTranslatedOverlay({
+    moduleTitle:
+      "Moojuulii dabalataa: Suuraa saalaa (Pornography), miidiyaa fi nageenya kee",
+    moduleTag: "Moojuulii dabalataa",
+    title: "Ga'oomsa amanamaa wajjin haasa'uu",
+    shortDescription:
+      "Shaakala haasaa fi yoo nama jalqabaa si hin dhaggeeffatin maal gochuu.",
+    storyTitle: TEEN_STORY_TITLE,
+    storyBody:
+      "Jechoota salphaadhaan jalqabuu dandeessa: «Toora interneetii irratti wanta natti hin tolle argeera, gorsan barbaada.» Ga'oomsi jalqabaa yoo hojiin qabame ykn si hin dhaggeeffatin, ga'oomsa amanamaa biraa, gorsaa mana barumsaa ykn bilbila gargaarsaa yaali.",
+    learnTitle: TEEN_LEARN_TITLE,
+    actionLabel: TEEN_ACTION_LABEL,
+    keyTakeaway:
+      "Furtuu Gochaa: Namni si dhaggeeffatee gargaarutti ga'oomsa amanamoo ykn bilbiloota gargaarsaa (936 / 8335) quunnamuu itti fufi.",
+    actionSteps: [
+      "Ga'oomsa amanamaa gorsa gaafachuuf sarara jalqabaa tasgabbaa'aa shaakali.",
+      "Ga'oomsi tokko yoo si hin dhaggeeffatin gorsaa, barsiisaa ykn bilbila gargaarsaa wajjin haasa'i.",
+    ],
+    activityTitle: TEEN_ACTIVITY_TITLE,
+    question:
+      "Ga'oomsi jalqabaa itti haasofte yoo si hin dhaggeeffatin maal gochuu qabda?",
+    options: [
+      "Ga'oomsa amanamaa biraa, gorsaa mana barumsaa ykn bilbila gargaarsaa wajjin haasa'i",
+      "Abdii kutadhuutii gonkumaa lammata hin gaafatin",
+      "Waan hunda iccitii godhi",
+    ],
+    correctIndex: 0,
+    correctPrefix: TEEN_CORRECT_PREFIX,
+    incorrectPrefix: TEEN_INCORRECT_PREFIX,
+    explanation:
+      "Yeroo hunda ga'oomsi amanamoon biroo fi gorsitoonni dhaggeeffachuuf qophaa'an jiru.",
+  }),
 };

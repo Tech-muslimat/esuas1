@@ -222,11 +222,12 @@ export default function SettingsPage() {
           size="sm"
           disabled={clearingData}
           onClick={() => {
-            if (ageGroup === "child" && childSessionLocked) {
+            if (ageGroup === "child") {
               setGrownUpCheckOpen(true);
               return;
             }
-            void runClearAllDeviceData();
+            clearAllDeviceData();
+            router.push("/yourspace");
           }}
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -241,19 +242,8 @@ export default function SettingsPage() {
         onVerified={() => {
           setGrownUpCheckOpen(false);
           unlockChildSession();
-          void runClearAllDeviceData();
-        }}
-      />
-
-      <ExperienceSwitchDialog
-        open={switchTargetLabel !== null}
-        kind="confirm-switch"
-        targetLabel={switchTargetLabel ?? "another experience"}
-        onCancel={() => setSwitchTargetLabel(null)}
-        onConfirm={() => {
-          setSwitchTargetLabel(null);
-          endSession("switched");
-          router.push("/#paths");
+          clearAllDeviceData();
+          router.push("/yourspace");
         }}
       />
     </div>

@@ -62,12 +62,56 @@ interface LearningPathCardData {
   imageAlt: string;
 }
 
-const PATH_IMAGE_ALTS = [
-  "Teacher reading a storybook to four young children sitting together",
-  "Youth seated around a table with open books and the scales of justice",
-  "Two young adults with a book and a laptop under a graduation cap icon",
-  "Smiling Ethiopian family portrait with parents and children",
-] as const;
+const LEARNING_PATHS: LearningPathCardData[] = [
+  {
+    age: "Ages 5–10",
+    title: "Little Learners",
+    description:
+      "An animated guide, stories, songs and games teach body safety, feelings and who to tell, covering every kind of abuse, for girls and boys.",
+    ctaLabel: "20 lessons",
+    href: "/yourspace?path=child",
+    icon: Heart,
+    iconTone: "amber",
+    image: littleLearnersImg,
+    imageAlt: "Teacher reading a storybook to four young children sitting together",
+  },
+  {
+    age: "Ages 11–18",
+    title: "Know Your Rights",
+    description:
+      "Real stories and choose-your-path scenarios on consent, school life, online safety and Ethiopian law.",
+    ctaLabel: "20 lessons + media safety",
+    href: "/yourspace?path=teen",
+    icon: Scale,
+    iconTone: "plum",
+    image: knowYourRightsImg,
+    imageAlt: "Youth seated around a table with open books and the scales of justice",
+  },
+  {
+    age: "Adults 18+ · unmarried",
+    title: "Campus and Work",
+    description:
+      "Consent, harassment, workplace rights, digital safety and how to report and support others.",
+    ctaLabel: "20 lessons",
+    href: "/yourspace?path=adult-campus",
+    icon: BookOpen,
+    iconTone: "teal",
+    image: campusWorkImg,
+    imageAlt: "Two young adults with a book and a laptop under a graduation cap icon",
+  },
+  {
+    age: "Adults 18+ · married",
+    title: "Home and Family",
+    description:
+      "Healthy marriage, recognising abuse, family rights, parenting and a private safety plan.",
+    ctaLabel: "20 lessons",
+    href: "/yourspace?path=adult-family",
+    icon: Users,
+    iconTone: "plum",
+    image: homeFamilyImg,
+    imageAlt: "Smiling Ethiopian family portrait with parents and children",
+  },
+];
 
 function IconBox({
   icon: Icon,
@@ -176,6 +220,7 @@ export default function LandingPage() {
       title: t("paths.kidTitle"),
       description: t("paths.kidDesc"),
       ctaLabel: t("paths.kidCta"),
+      href: "/yourspace?path=child",
       icon: Heart,
       iconTone: "amber",
       image: littleLearnersImg,
@@ -186,6 +231,7 @@ export default function LandingPage() {
       title: t("paths.teenTitle"),
       description: t("paths.teenDesc"),
       ctaLabel: t("paths.teenCta"),
+      href: "/yourspace?path=teen",
       icon: Scale,
       iconTone: "plum",
       image: knowYourRightsImg,
@@ -196,6 +242,7 @@ export default function LandingPage() {
       title: t("paths.unTitle"),
       description: t("paths.unDesc"),
       ctaLabel: t("paths.unCta"),
+      href: "/yourspace?path=adult-campus",
       icon: BookOpen,
       iconTone: "teal",
       image: campusWorkImg,
@@ -206,6 +253,7 @@ export default function LandingPage() {
       title: t("paths.marTitle"),
       description: t("paths.marDesc"),
       ctaLabel: t("paths.marCta"),
+      href: "/yourspace?path=adult-family",
       icon: Users,
       iconTone: "plum",
       image: homeFamilyImg,
@@ -294,8 +342,14 @@ export default function LandingPage() {
                 ))}
               </select>
 
-              <a
-                href="#paths"
+              <Link
+                href="/register"
+                className="inline-flex items-center rounded-xl border border-[#ead8e8] bg-white px-3.5 py-2 text-sm font-semibold text-[#2b1a2e] no-underline transition-colors hover:bg-[#f1dff0]/60"
+              >
+                {t("nav.register")}
+              </Link>
+              <Link
+                href="/yourspace"
                 className="inline-flex items-center rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-4 py-2 text-[0.95rem] font-semibold text-white no-underline transition-opacity hover:opacity-95 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#f5a300]"
               >
                 {tCommon("quickStart")}
@@ -327,8 +381,8 @@ export default function LandingPage() {
               </p>
 
               <div className="mb-2.5 mt-6 flex flex-wrap gap-3">
-                <a
-                  href="#paths"
+                <Link
+                  href="/yourspace"
                   className="inline-block rounded-xl border border-[#7a2e7e] bg-[#7a2e7e] px-6 py-3.5 text-[1.05rem] font-semibold text-white no-underline transition-opacity hover:opacity-95"
                 >
                   {t("hero.ctaPrimary")}
@@ -725,8 +779,8 @@ export default function LandingPage() {
             <p className="mx-auto mb-5 mt-2 max-w-[34em] text-[1.05rem] opacity-95">
               {t("finalCta.subtitle")}
             </p>
-            <a
-              href="#paths"
+            <Link
+              href="/yourspace"
               className="inline-block rounded-xl bg-white px-7 py-3.5 text-[1.05rem] font-bold text-[#7a2e7e] no-underline transition-opacity hover:opacity-95"
             >
               {t("finalCta.button")}

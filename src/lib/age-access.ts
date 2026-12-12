@@ -99,6 +99,7 @@ export function isRouteAllowedForAge(
   if (
     normalized === "/" ||
     normalized === "/login" ||
+    normalized === "/yourspace" ||
     normalized === "/register"
   ) {
     return true;

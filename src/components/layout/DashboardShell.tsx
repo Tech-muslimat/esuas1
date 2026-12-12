@@ -35,6 +35,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isPublicRoute =
     normalizedPath === "/" ||
     normalizedPath === "/login" ||
+    normalizedPath === "/yourspace" ||
     normalizedPath === "/register";
   const isGeneralSafetyRoute = GENERAL_SAFETY_PREFIXES.some(
     (prefix) => normalizedPath === prefix || normalizedPath.startsWith(`${prefix}/`)
@@ -82,15 +83,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!hasHydrated) return;
-    if ((isPublicRoute || isNeutralExitRoute || isAdminRoute) && vaultUnlocked) {
-      lockVault();
-    }
-    if (needsActiveSessionRedirect) {
-      router.replace("/");
+    if (!isPublicRoute && !isAdminRoute && isLoggedOut) {
+      router.replace("/yourspace");
       return;
     }
     if (isAgeRestricted) {
-      router.replace("/dashboard");
+      router.replace(isLoggedOut ? "/yourspace" : "/dashboard");
     }
   }, [
     hasHydrated,

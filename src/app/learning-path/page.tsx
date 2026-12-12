@@ -32,13 +32,22 @@ export default function LearningPathPage() {
     ageGroup === "child" && resolvedChildPath
       ? CHILD_PATH_META[resolvedChildPath]
       : null;
+  const lockedChildPath: ChildLearningPath | null =
+    activeChild?.gender === "boy"
+      ? "boys"
+      : activeChild?.gender === "girl"
+        ? "girls"
+        : activeChild?.learningPath ?? null;
+  const visibleChildren = lockedChildPath
+    ? managedChildren.filter((c) => c.learningPath === lockedChildPath)
+    : managedChildren;
 
   const handleChoosePath = (path: ChildLearningPath) => {
     selectChildPath(path);
   };
 
   return (
-    <div className="max-w-4xl space-y-6 pb-8">
+    <div className="max-w-4xl w-full min-w-0 space-y-6 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight">
@@ -70,7 +79,33 @@ export default function LearningPathPage() {
         </div>
       </div>
 
-      {ageGroup === "child" && !resolvedChildPath && (
+      {ageGroup === "child" && visibleChildren.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-white/90 px-4 py-2.5">
+          <span className="text-xs font-semibold text-muted-foreground mr-1">
+            Switch Child:
+          </span>
+          {visibleChildren.map((child) => {
+            const selected = activeChild?.id === child.id;
+            return (
+              <button
+                key={child.id}
+                type="button"
+                onClick={() => selectActiveChild(child.id)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-semibold transition ${
+                  selected
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-background text-foreground hover:border-primary/40"
+                }`}
+              >
+                <ChildPathIcon path={child.learningPath} className="h-3.5 w-3.5" />
+                <span>{child.nickname}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {ageGroup === "child" && !activeChild?.learningPath && (
         <Card className="border-primary/25 bg-[#f6e9f4]/50">
           <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div className="text-xs sm:text-sm">

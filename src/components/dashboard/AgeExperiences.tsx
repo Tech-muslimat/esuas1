@@ -51,6 +51,7 @@ import {
   ProgressRing,
 } from "./Illustrations";
 import { LearningPathPreview } from "./LearningPathPreview";
+import { ChildProfileSwitcherBar } from "./child/ChildSharedWidgets";
 import { GirlsDashboard } from "./child/GirlsDashboard";
 import { BoysDashboard } from "./child/BoysDashboard";
 import { LegacyChildDashboard } from "./child/LegacyChildDashboard";
@@ -256,7 +257,17 @@ export function ChildOverview() {
             {learningPath === "boys" ? ui.active : ui.open}
           </span>
         </button>
-      </div>
+        </div>
+      )}
+
+      <ChildProfileSwitcherBar
+        managedChildren={sameSectionChildren}
+        activeChildId={activeChild?.id ?? null}
+        onSelectChild={(childId) => {
+          setSectionOverride(null);
+          selectActiveChild(childId);
+        }}
+      />
 
       {learningPath === "girls" ? (
         <GirlsDashboard
@@ -461,7 +472,7 @@ export function TeenOverview() {
                 </p>
                 <div className="pt-1 flex flex-wrap items-center gap-2.5">
                   <Button
-                    className="shadow-[0_3px_0_0_rgba(122,46,126,0.35)]"
+                    className="shadow-[0_3px_0_0_rgba(122,46,126,0.35)] whitespace-normal text-center h-auto min-h-[40px] py-2 max-w-full"
                     onClick={() => router.push(`/lessons/${currentLesson.id}`)}
                   >
                     <Play className="h-4 w-4 fill-current" />
@@ -734,7 +745,7 @@ export function AdultOverview() {
             {isCampusWork ? extra.adultCampusTrackNote : extra.adultHomeTrackNote}
           </span>
         </div>
-        <div className="inline-flex rounded-xl border border-border bg-muted p-1 gap-1">
+        <div className="inline-flex flex-wrap max-w-full rounded-xl border border-border bg-muted p-1 gap-1">
           <button
             type="button"
             onClick={() => {

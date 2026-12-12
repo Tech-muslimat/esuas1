@@ -38,6 +38,7 @@ export function GirlsDashboard({
     totalCandies: number;
     completedModulesCount: number;
     totalModulesCount: number;
+    totalLessonsCount?: number;
   };
   onSelectLesson: (lesson: LessonItem) => void;
 }) {
@@ -71,10 +72,10 @@ export function GirlsDashboard({
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-3xl border border-primary bg-primary p-6 sm:p-8 text-white shadow-xl"
+        className="relative overflow-hidden rounded-3xl border border-primary bg-primary p-5 sm:p-8 text-white shadow-xl"
       >
         <div className="relative flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="space-y-3.5 text-center sm:text-left max-w-xl">
+          <div className="space-y-3.5 text-center sm:text-left max-w-xl min-w-0 w-full">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
               <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm px-3.5 py-1 text-xs font-bold">
                 <Sparkles className="h-3.5 w-3.5 text-[#ffd5ca]" />
@@ -89,7 +90,7 @@ export function GirlsDashboard({
               </div>
             </div>
 
-            <h2 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
+            <h2 className="font-display text-xl sm:text-3xl font-bold leading-tight break-words">
               {ui.girlsHeroTitlePrefix} {childName}! {ui.girlsHeroSuffix}
             </h2>
             <p className="text-sm sm:text-base text-white/95">
@@ -101,16 +102,16 @@ export function GirlsDashboard({
                 <Button
                   variant="amber"
                   size="lg"
-                  className="rounded-2xl font-bold shadow-[0_4px_0_0_#b23d28] hover:-translate-y-0.5 transition-transform"
+                  className="rounded-2xl font-bold shadow-[0_4px_0_0_#b23d28] hover:-translate-y-0.5 transition-transform whitespace-normal text-center h-auto min-h-[44px] py-2.5 px-4 max-w-full w-full sm:w-auto"
                   onClick={() => onSelectLesson(activeStory)}
                 >
-                  <Play className="h-4 w-4 fill-current" />
-                  {ui.playPrefix} {activeStory.title}
+                  <Play className="h-4 w-4 fill-current shrink-0" />
+                  <span>{ui.playPrefix} {activeStory.title}</span>
                 </Button>
                 <Button
                   variant="outline"
                   size="lg"
-                  className="rounded-2xl bg-white/15 border-white/30 text-white hover:bg-white/25"
+                  className="rounded-2xl bg-white/15 border-white/30 text-white hover:bg-white/25 w-full sm:w-auto"
                   onClick={() =>
                     speakText(
                       extra.childGirlsHeroListen(childName, profile.mascotName),
@@ -226,7 +227,7 @@ export function GirlsDashboard({
         <div className="lg:col-span-4 space-y-5">
           <CandyJarWidget
             totalCandies={candySummary.totalCandies}
-            totalGoalCandies={candySummary.totalModulesCount}
+            totalGoalCandies={candySummary.totalLessonsCount ?? candySummary.totalModulesCount}
             completedModulesCount={candySummary.completedModulesCount}
             totalModulesCount={candySummary.totalModulesCount}
             variant="girls"

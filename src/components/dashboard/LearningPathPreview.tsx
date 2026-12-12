@@ -133,7 +133,7 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
               type="button"
               onClick={() => handleLessonClick(lesson)}
               className={cn(
-                "ml-5 group flex w-[calc(100%-1.25rem)] items-center justify-between gap-3 border p-4 text-left transition-all",
+                "ml-4 sm:ml-5 group flex w-[calc(100%-1rem)] sm:w-[calc(100%-1.25rem)] min-w-0 items-center justify-between gap-2.5 sm:gap-3 border p-3.5 sm:p-4 text-left transition-all",
                 ageGroup === "child"
                   ? "rounded-3xl"
                   : ageGroup === "adult"
@@ -174,12 +174,12 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
                     <Badge className="text-[10px] py-0 px-2">{ui.active}</Badge>
                   )}
                 </div>
-                <p className="font-display text-sm sm:text-base font-semibold text-foreground truncate">
+                <p className="font-display text-sm sm:text-base font-semibold text-foreground leading-snug break-words">
                   {lesson.moduleTitle && lesson.moduleTitle !== lesson.title
                     ? `${lesson.moduleTitle} — ${lesson.title}`
                     : lesson.title}
                 </p>
-                <p className="text-xs text-muted-foreground inline-flex items-center gap-2">
+                <p className="text-xs text-muted-foreground inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3 w-3" /> {lesson.durationMinutes} {extra.childMinLabel}
                   </span>
@@ -287,7 +287,7 @@ export function LearningPathPreview({ compact = false }: { compact?: boolean }) 
           )}
         </CardHeader>
 
-        <CardContent className="p-5 sm:p-6 space-y-3">
+        <CardContent className="p-3.5 sm:p-6 space-y-3">
           {lockedNotice && (
             <div className="flex items-center justify-between gap-2 rounded-xl border border-eswas-coral/35 bg-eswas-coralTint px-3.5 py-2.5 text-xs text-[#9b311b] dark:border-accent/35 dark:bg-accent/15 dark:text-[#ffb4a2]">
               <span className="inline-flex items-center gap-1.5 font-medium">

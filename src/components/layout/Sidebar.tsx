@@ -281,7 +281,12 @@ export function Sidebar() {
             type="button"
             onClick={() => {
               if (isMobile) setMobileMenuOpen(false);
-              setSwitchOpen(true);
+              if (ageGroup === "child") {
+                setGrownUpCheckOpen(true);
+                return;
+              }
+              logout();
+              router.push("/yourspace");
             }}
             className={cn(
               "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors",
@@ -331,15 +336,15 @@ export function Sidebar() {
         )}
       </AnimatePresence>
 
-      <ExperienceSwitchDialog
-        open={switchOpen}
-        kind="confirm-switch"
-        targetLabel="another learning experience"
-        onCancel={() => setSwitchOpen(false)}
-        onConfirm={() => {
-          setSwitchOpen(false);
-          endSession("switched");
-          router.push("/#paths");
+      <GrownUpCheckModal
+        open={grownUpCheckOpen}
+        targetLabel="switch learning profiles"
+        onCancel={() => setGrownUpCheckOpen(false)}
+        onVerified={() => {
+          setGrownUpCheckOpen(false);
+          unlockChildSession();
+          logout();
+          router.push("/yourspace");
         }}
       />
     </>
